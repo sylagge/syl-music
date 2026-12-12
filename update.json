@@ -1,6 +1,6 @@
 {
-  "version": "1.6.1",
-  "notes": "- Minimizar el reproductor deslizando hacia abajo desde cualquier parte, también sobre la portada: sigue tu dedo y la portada vuela al mini reproductor\n- Lo que está detrás del reproductor ya no se mueve mientras lo arrastras",
-  "apk": "releases/Musica-1.6.1.apk",
-  "size": 117109
+  "version": "1.7",
+  "notes": "- Nuevo tema Liquid Glass: barras, tarjetas y botones de vidrio sobre los colores de la canción (Ajustes › Tema y estilo)\n- Reproduciendo en: muestra tus audífonos o parlante (por ejemplo realme Buds Air 5); tócalo para cambiar la salida\n- Ecualizador por dispositivo: recuerda un ajuste para cada audífono y lo cambia solo\n- Calidad real de cada canción: insignias Hi-Res y Lossless con bits y kHz\n- Copia de seguridad: exporta e importa listas, favoritas, ecualizador y más\n- Bibliotecas enormes sin trabarse e índice A–Z al costado\n- Abre o comparte archivos de audio con Música, y las canciones nuevas aparecen solas en tu biblioteca",
+  "apk": "releases/Musica-1.7.apk",
+  "size": 125301
 }

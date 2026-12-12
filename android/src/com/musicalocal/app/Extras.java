@@ -1,0 +1,202 @@
+package com.musicalocal.app;
+
+import android.content.Context;
+import android.content.Intent;
+import android.database.ContentObserver;
+import android.database.Cursor;
+import android.media.AudioDeviceCallback;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
+import android.media.MediaMetadataRetriever;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.OpenableColumns;
+import android.provider.Settings;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Output device, quality info, "open with", backups and library watching. */
+class Extras {
+    final MainActivity a;
+    final AudioManager am;
+    final Map<String, Uri> ext = new HashMap<>();
+    final List<String> pendingJs = new ArrayList<>();
+    boolean ready;
+    int extN = 0;
+    String pendingBackup;
+    static final int REQ_SAVE = 31, REQ_OPEN = 32;
+
+    Extras(MainActivity a) {
+        this.a = a;
+        am = (AudioManager) a.getSystemService(Context.AUDIO_SERVICE);
+        am.registerAudioDeviceCallback(new OutCb(this), new Handler(Looper.getMainLooper()));
+        a.getContentResolver().registerContentObserver(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true, new LibObserver(this));
+    }
+
+    // ---------- output device ----------
+    static int rank(int t) {
+        switch (t) {
+            case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP: return 10;
+            case 26: case 27: return 9;          // BLE headset / speaker (API 31)
+            case AudioDeviceInfo.TYPE_HEARING_AID: return 8;
+            case AudioDeviceInfo.TYPE_USB_HEADSET: case AudioDeviceInfo.TYPE_USB_DEVICE: return 7;
+            case AudioDeviceInfo.TYPE_WIRED_HEADPHONES: case AudioDeviceInfo.TYPE_WIRED_HEADSET: return 6;
+            case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER: return 1;
+            default: return 0;
+        }
+    }
+
+    String output() {
+        AudioDeviceInfo best = null;
+        for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) if (best == null || rank(d.getType()) > rank(best.getType())) best = d;
+        JSONObject o = new JSONObject();
+        try {
+            int t = best == null ? AudioDeviceInfo.TYPE_BUILTIN_SPEAKER : best.getType();
+            String type = t == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || t == 26 || t == 27 || t == AudioDeviceInfo.TYPE_HEARING_AID ? "bt"
+                    : t == AudioDeviceInfo.TYPE_USB_HEADSET || t == AudioDeviceInfo.TYPE_USB_DEVICE ? "usb"
+                    : t == AudioDeviceInfo.TYPE_WIRED_HEADPHONES || t == AudioDeviceInfo.TYPE_WIRED_HEADSET ? "wired" : "speaker";
+            String name = best == null || type.equals("speaker") ? "" : String.valueOf(best.getProductName());
+            if (name.isEmpty() || name.equals("null")) name = type.equals("bt") ? "Bluetooth" : type.equals("wired") ? "Audífonos con cable" : type.equals("usb") ? "Audio USB" : "Este teléfono";
+            o.put("type", type);
+            o.put("name", name);
+        } catch (Exception ignored) { }
+        return o.toString();
+    }
+
+    void pushOutput() { a.js("window.nativeOutput&&nativeOutput(" + output() + ")"); }
+
+    void showSwitcher() {
+        try {
+            if (Build.VERSION.SDK_INT >= 34) {
+                if (android.media.MediaRouter2.getInstance(a).showSystemOutputSwitcher()) return;
+            } else if (Build.VERSION.SDK_INT >= 30) {
+                Intent i = new Intent("com.android.systemui.action.LAUNCH_MEDIA_OUTPUT_DIALOG").setPackage("com.android.systemui").putExtra("package_name", a.getPackageName());
+                a.sendBroadcast(i);
+                return;
+            }
+        } catch (Exception ignored) { }
+        try { a.startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); } catch (Exception ignored) { }
+    }
+
+    // ---------- quality ----------
+    String info(Uri u) {
+        JSONObject o = new JSONObject();
+        MediaMetadataRetriever r = new MediaMetadataRetriever();
+        try {
+            r.setDataSource(a, u);
+            put(o, "bitrate", r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE));
+            put(o, "mime", r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_MIMETYPE));
+            if (Build.VERSION.SDK_INT >= 31) {
+                put(o, "rate", r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_SAMPLERATE));
+                put(o, "bits", r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITS_PER_SAMPLE));
+            }
+            put(o, "title", r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE));
+            put(o, "artist", r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST));
+            put(o, "album", r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM));
+        } catch (Exception ignored) {
+        } finally { try { r.release(); } catch (Exception ignored) { } }
+        return o.toString();
+    }
+
+    static void put(JSONObject o, String k, String v) { try { if (v != null) o.put(k, v); } catch (Exception ignored) { } }
+
+    // ---------- open with / share ----------
+    void handle(Intent i) {
+        if (i == null) return;
+        Uri u = null;
+        if (Intent.ACTION_VIEW.equals(i.getAction())) u = i.getData();
+        else if (Intent.ACTION_SEND.equals(i.getAction())) u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+        if (u == null) return;
+        List<String> seg = u.getPathSegments();
+        if ("media".equals(u.getAuthority()) && seg.size() >= 4 && "audio".equals(seg.get(seg.size() - 3))) {
+            run("window.nativeOpenId&&nativeOpenId(" + JSONObject.quote(seg.get(seg.size() - 1)) + ")");
+            return;
+        }
+        String id = "x" + (++extN);
+        ext.put(id, u);
+        String name = "";
+        try (Cursor c = a.getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) name = c.getString(0);
+        } catch (Exception ignored) { }
+        try {
+            JSONObject o = new JSONObject(info(u));
+            o.put("id", id);
+            o.put("name", name == null ? "" : name);
+            run("window.nativeOpenExt&&nativeOpenExt(" + o + ")");
+        } catch (Exception ignored) { }
+    }
+
+    void run(String code) { if (ready) a.js(code); else pendingJs.add(code); }
+
+    void ready() {
+        ready = true;
+        for (String c : pendingJs) a.js(c);
+        pendingJs.clear();
+        pushOutput();
+    }
+
+    // ---------- backups (Storage Access Framework) ----------
+    void save(String json, String name) {
+        pendingBackup = json;
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name);
+        a.startActivityForResult(i, REQ_SAVE);
+    }
+
+    void open() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        a.startActivityForResult(i, REQ_OPEN);
+    }
+
+    void result(int req, int res, Intent data) {
+        Uri u = data == null ? null : data.getData();
+        if (req == REQ_SAVE) {
+            boolean ok = false;
+            if (res == android.app.Activity.RESULT_OK && u != null && pendingBackup != null) {
+                try (OutputStream os = a.getContentResolver().openOutputStream(u, "wt")) { os.write(pendingBackup.getBytes("UTF-8")); ok = true; } catch (Exception ignored) { }
+            }
+            pendingBackup = null;
+            a.js("window.nativeBackupSaved&&nativeBackupSaved(" + ok + ")");
+        } else if (req == REQ_OPEN && res == android.app.Activity.RESULT_OK && u != null) {
+            try (InputStream in = a.getContentResolver().openInputStream(u)) {
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) > 0 && bo.size() < 20_000_000) bo.write(buf, 0, n);
+                a.js("window.nativeRestore&&nativeRestore(" + JSONObject.quote(bo.toString("UTF-8")) + ")");
+            } catch (Exception e) { a.js("window.nativeError&&nativeError('No se pudo leer la copia de seguridad')"); }
+        }
+    }
+
+    // ---------- library watching ----------
+    final Runnable rescan = new Rescan(this);
+    void libraryChanged() { a.ui.removeCallbacks(rescan); a.ui.postDelayed(rescan, 4000); }
+}
+
+class OutCb extends AudioDeviceCallback {
+    final Extras x;
+    OutCb(Extras x) { this.x = x; }
+    @Override public void onAudioDevicesAdded(AudioDeviceInfo[] d) { x.pushOutput(); }
+    @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] d) { x.pushOutput(); }
+}
+
+class LibObserver extends ContentObserver {
+    final Extras x;
+    LibObserver(Extras x) { super(new Handler(Looper.getMainLooper())); this.x = x; }
+    @Override public void onChange(boolean self) { x.libraryChanged(); }
+}
+
+class Rescan implements Runnable {
+    final Extras x;
+    Rescan(Extras x) { this.x = x; }
+    @Override public void run() { if (x.a.hasAudioPermission()) x.a.scan(); }
+}

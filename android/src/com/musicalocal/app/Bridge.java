@@ -74,6 +74,15 @@ public class Bridge {
         a.artCache.evictAll();
         a.js("window.nativeCover&&nativeCover(" + org.json.JSONObject.quote(albumId) + ",true)");
     }
+    @JavascriptInterface public void ready() { a.ui.post(() -> a.extras.ready()); }
+    @JavascriptInterface public String output() { return a.extras.output(); }
+    @JavascriptInterface public void showOutputSwitcher() { a.ui.post(() -> a.extras.showSwitcher()); }
+    @JavascriptInterface public String trackInfo(String id) {
+        try { return a.extras.info(android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, Long.parseLong(id))); }
+        catch (Exception e) { return "{}"; }
+    }
+    @JavascriptInterface public void saveBackup(String json, String name) { a.ui.post(() -> a.extras.save(json, name)); }
+    @JavascriptInterface public void openBackup() { a.ui.post(() -> a.extras.open()); }
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }

@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     static MainActivity instance;
     WebView web;
     Updater updater;
+    Extras extras;
     final Handler ui = new Handler(Looper.getMainLooper());
     final ArtCache artCache = new ArtCache();
 
@@ -52,6 +53,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         instance = this;
         updater = new Updater(this);
+        extras = new Extras(this);
         Window w = getWindow();
         w.setStatusBarColor(0xFF000000);
         w.setNavigationBarColor(0xFF000000);
@@ -72,6 +74,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Client(this));
         setContentView(web);
         web.loadUrl("https://" + HOST + "/index.html");
+        extras.handle(getIntent());
     }
 
     // ---------- local "server" ----------
@@ -86,6 +89,7 @@ public class MainActivity extends Activity {
         }
         if (p.startsWith("/media/")) return media(Long.parseLong(p.substring(7)), h);
         if (p.startsWith("/art/")) return art(Long.parseLong(p.substring(5)));
+        if (p.startsWith("/ext/")) { Uri eu = extras.ext.get(p.substring(5)); return eu == null ? status(404) : media(eu, h); }
         return status(404);
     }
 
@@ -96,7 +100,10 @@ public class MainActivity extends Activity {
     }
 
     WebResourceResponse media(long id, Map<String, String> h) throws IOException {
-        Uri uri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id);
+        return media(ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id), h);
+    }
+
+    WebResourceResponse media(Uri uri, Map<String, String> h) throws IOException {
         ContentResolver cr = getContentResolver();
         String mime = cr.getType(uri);
         if (mime == null) mime = "audio/mpeg";
@@ -303,6 +310,19 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.nativeBack?nativeBack():false", v -> {
             if (!"true".equals(v)) moveTaskToBack(true);
         });
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        if (extras != null) extras.handle(i);
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (extras != null) extras.result(req, res, data);
     }
 
     @Override
