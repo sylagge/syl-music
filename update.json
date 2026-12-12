@@ -1,6 +1,6 @@
 {
-  "version": "1.9.1",
-  "notes": "- Arreglado: al tocar la portada de un álbum ahora sí se abre el álbum\n- Cola mejorada: en 'A continuación' ves las próximas 3 canciones y las quitas con la ×\n- En la cola completa: desliza una canción a la izquierda para quitarla o arrastra ≡ para cambiar el orden\n- Menú ⋯: nueva opción 'Quitar de la cola'",
-  "apk": "releases/Musica-1.9.1.apk",
-  "size": 149877
+  "version": "1.9.2",
+  "notes": "Auto-DJ mejorado: elige canciones que combinan (tonalidad y ritmo) de toda tu biblioteca, analiza bien los FLAC con el decodificador del teléfono y mezcla al compás de la frase con intercambio de graves y tempo que vuelve suave.",
+  "apk": "releases/Musica-1.9.2.apk",
+  "size": 153973
 }

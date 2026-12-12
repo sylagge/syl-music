@@ -110,6 +110,15 @@ public class Bridge {
             } catch (Exception ignored) { }
         });
     }
+    /** Decodes part of a song off the UI thread; answers through window.nativePcm(id, json). */
+    @JavascriptInterface public void pcm(final String id, final String mediaId, final double start, final double dur, final int rate) {
+        new Thread(() -> {
+            String r;
+            try { r = Decoder.decode(a, android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, Long.parseLong(mediaId)), start, dur, rate); }
+            catch (Exception e) { r = "{\"error\":\"id\"}"; }
+            a.js("window.nativePcm&&nativePcm(" + org.json.JSONObject.quote(id) + "," + r + ")");
+        }).start();
+    }
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }

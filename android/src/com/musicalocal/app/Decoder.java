@@ -1,0 +1,100 @@
+package com.musicalocal.app;
+
+import android.content.Context;
+import android.media.AudioFormat;
+import android.media.MediaCodec;
+import android.media.MediaExtractor;
+import android.media.MediaFormat;
+import android.net.Uri;
+import android.util.Base64;
+
+import org.json.JSONObject;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+
+/** Decodes a stretch of a song to mono 16-bit PCM with Android's own codecs (FLAC, MP3, AAC…) for tempo/key analysis. */
+class Decoder {
+    static String decode(Context c, Uri uri, double startSec, double durSec, int outRate) {
+        MediaExtractor ex = new MediaExtractor();
+        MediaCodec dec = null;
+        JSONObject o = new JSONObject();
+        try {
+            ex.setDataSource(c, uri, null);
+            int tr = -1;
+            MediaFormat f = null;
+            for (int i = 0; i < ex.getTrackCount(); i++) {
+                MediaFormat fi = ex.getTrackFormat(i);
+                String m = fi.getString(MediaFormat.KEY_MIME);
+                if (m != null && m.startsWith("audio/")) { tr = i; f = fi; break; }
+            }
+            if (tr < 0) throw new Exception("sin pista de audio");
+            ex.selectTrack(tr);
+            double total = f.containsKey(MediaFormat.KEY_DURATION) ? f.getLong(MediaFormat.KEY_DURATION) / 1e6 : 0;
+            double start = Math.max(0, Math.min(startSec, total > 0 ? total - durSec - 1 : startSec));
+            if (start > 0) ex.seekTo((long) (start * 1e6), MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
+            dec = MediaCodec.createDecoderByType(f.getString(MediaFormat.KEY_MIME));
+            dec.configure(f, null, null, 0);
+            dec.start();
+            int inRate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE), ch = f.getInteger(MediaFormat.KEY_CHANNEL_COUNT), enc = AudioFormat.ENCODING_PCM_16BIT;
+            short[] out = new short[(int) (durSec * outRate)];
+            int n = 0;
+            double acc = 0, phase = 0;
+            int cnt = 0;
+            long firstPts = -1;
+            boolean inEos = false, outEos = false;
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+            long t0 = System.currentTimeMillis();
+            while (!outEos && n < out.length && System.currentTimeMillis() - t0 < 20000) {
+                if (!inEos) {
+                    int ii = dec.dequeueInputBuffer(5000);
+                    if (ii >= 0) {
+                        ByteBuffer ib = dec.getInputBuffer(ii);
+                        int sz = ex.readSampleData(ib, 0);
+                        if (sz < 0) { dec.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEos = true; }
+                        else { dec.queueInputBuffer(ii, 0, sz, ex.getSampleTime(), 0); ex.advance(); }
+                    }
+                }
+                int oi = dec.dequeueOutputBuffer(info, 5000);
+                if (oi == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    MediaFormat of = dec.getOutputFormat();
+                    inRate = of.getInteger(MediaFormat.KEY_SAMPLE_RATE);
+                    ch = of.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
+                    if (of.containsKey(MediaFormat.KEY_PCM_ENCODING)) enc = of.getInteger(MediaFormat.KEY_PCM_ENCODING);
+                } else if (oi >= 0) {
+                    if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) outEos = true;
+                    ByteBuffer ob = dec.getOutputBuffer(oi);
+                    if (ob != null && info.size > 0) {
+                        if (firstPts < 0) firstPts = info.presentationTimeUs;
+                        ob.position(info.offset);
+                        ob.limit(info.offset + info.size);
+                        ByteBuffer bb = ob.slice().order(ByteOrder.nativeOrder());
+                        boolean flt = enc == AudioFormat.ENCODING_PCM_FLOAT;
+                        int frames = info.size / ((flt ? 4 : 2) * ch);
+                        for (int fr = 0; fr < frames && n < out.length; fr++) {
+                            double s = 0;
+                            for (int k = 0; k < ch; k++) s += flt ? bb.getFloat() : bb.getShort() / 32768.0;
+                            acc += s / ch;
+                            cnt++;
+                            phase += outRate;
+                            if (phase >= inRate) { phase -= inRate; out[n++] = (short) Math.max(-32768, Math.min(32767, acc / cnt * 32767)); acc = 0; cnt = 0; }
+                        }
+                    }
+                    dec.releaseOutputBuffer(oi, false);
+                }
+            }
+            byte[] b = new byte[n * 2];
+            for (int i = 0; i < n; i++) { b[2 * i] = (byte) out[i]; b[2 * i + 1] = (byte) (out[i] >> 8); }
+            o.put("start", firstPts < 0 ? start : firstPts / 1e6);
+            o.put("rate", outRate);
+            o.put("total", total);
+            o.put("pcm", Base64.encodeToString(b, Base64.NO_WRAP));
+        } catch (Exception e) {
+            try { o.put("error", String.valueOf(e.getMessage())); } catch (Exception ignored) { }
+        } finally {
+            try { if (dec != null) { dec.stop(); dec.release(); } } catch (Exception ignored) { }
+            ex.release();
+        }
+        return o.toString();
+    }
+}
