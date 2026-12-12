@@ -22,6 +22,7 @@ public class PlaybackService extends Service {
     PowerManager.WakeLock wake;
     String title = "", artist = "", album = "", albumId = "";
     boolean playing;
+    long dur, pos, posAt;
     Bitmap art;
 
     @Override
@@ -50,6 +51,9 @@ public class PlaybackService extends Service {
             artist = nz(i.getStringExtra("artist"));
             album = nz(i.getStringExtra("album"));
             playing = i.getBooleanExtra("playing", false);
+            dur = i.getLongExtra("dur", 0);
+            pos = i.getLongExtra("pos", 0);
+            posAt = android.os.SystemClock.elapsedRealtime();
             String aid = nz(i.getStringExtra("id"));
             if (!aid.equals(albumId)) {
                 albumId = aid;
@@ -84,11 +88,12 @@ public class PlaybackService extends Service {
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, album);
         if (art != null) md.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art);
+        if (dur > 0) md.putLong(MediaMetadata.METADATA_KEY_DURATION, dur);
         session.setMetadata(md.build());
         session.setPlaybackState(new PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
-                        | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP)
-                .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                        | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP | PlaybackState.ACTION_SEEK_TO)
+                .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, pos, playing ? 1f : 0f, posAt)
                 .build());
 
         Notification.Builder nb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
@@ -108,6 +113,7 @@ public class PlaybackService extends Service {
                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_next, "Siguiente", act("next", 3)).build())
                 .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
         Notification n = nb.build();
+        WidgetProvider.push(this, title, artist, art, playing);
 
         if (playing) {
             try {

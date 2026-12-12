@@ -247,7 +247,7 @@ public class MainActivity extends Activity {
             JSONArray arr = new JSONArray();
             String[] cols = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM,
                     MediaStore.Audio.Media.ALBUM_ID, MediaStore.Audio.Media.TRACK, MediaStore.Audio.Media.YEAR, MediaStore.Audio.Media.DURATION,
-                    MediaStore.Audio.Media.MIME_TYPE, "album_artist"};
+                    MediaStore.Audio.Media.MIME_TYPE, Build.VERSION.SDK_INT >= 29 ? "relative_path" : MediaStore.Audio.Media.DATA, "album_artist"};
             String sel = MediaStore.Audio.Media.IS_MUSIC + "!=0 AND " + MediaStore.Audio.Media.DURATION + ">=20000";
             Cursor c = null;
             try {
@@ -271,7 +271,13 @@ public class MainActivity extends Activity {
                         o.put("year", c.getInt(6));
                         o.put("duration", c.getLong(7));
                         o.put("mime", c.getString(8));
-                        if (n > 9) o.put("albumArtist", c.getString(9));
+                        String fp = c.getString(9);
+                        if (fp != null) {
+                            if (Build.VERSION.SDK_INT < 29) { int s = fp.lastIndexOf('/'); fp = s > 0 ? fp.substring(0, s) : fp; String ext = android.os.Environment.getExternalStorageDirectory().getPath(); if (fp.startsWith(ext)) fp = fp.substring(ext.length()); }
+                            fp = fp.replaceAll("^/+|/+$", "");
+                            o.put("folder", fp);
+                        }
+                        if (n > 10) o.put("albumArtist", c.getString(10));
                         arr.put(o);
                     }
                 }

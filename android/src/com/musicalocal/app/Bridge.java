@@ -77,7 +77,7 @@ public class Bridge {
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }
-    @JavascriptInterface public void nowPlaying(String title, String artist, String album, boolean playing, String id) {
+    @JavascriptInterface public void nowPlaying(String title, String artist, String album, boolean playing, String id, double dur, double pos) {
         Intent i = new Intent(a, PlaybackService.class);
         i.setAction(PlaybackService.ACTION_UPDATE);
         i.putExtra("title", title);
@@ -85,6 +85,8 @@ public class Bridge {
         i.putExtra("album", album);
         i.putExtra("playing", playing);
         i.putExtra("id", id);
+        i.putExtra("dur", (long) dur);
+        i.putExtra("pos", (long) pos);
         try {
             if (playing && Build.VERSION.SDK_INT >= 26) a.startForegroundService(i);
             else a.startService(i);
