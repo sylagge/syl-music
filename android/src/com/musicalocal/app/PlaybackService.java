@@ -1,0 +1,136 @@
+package com.musicalocal.app;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.media.MediaMetadata;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
+import android.os.Build;
+import android.os.IBinder;
+import android.os.PowerManager;
+
+public class PlaybackService extends Service {
+    static final String ACTION_UPDATE = "update", CH = "playback";
+    static final int NID = 1;
+    MediaSession session;
+    PowerManager.WakeLock wake;
+    String title = "", artist = "", album = "", albumId = "";
+    boolean playing;
+    Bitmap art;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CH, "Reproducción", NotificationManager.IMPORTANCE_LOW);
+            ch.setShowBadge(false);
+            nm.createNotificationChannel(ch);
+        }
+        session = new MediaSession(this, "MusicaLocal");
+        session.setCallback(new SessionCb());
+        Intent open = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        session.setSessionActivity(PendingIntent.getActivity(this, 9, open, PendingIntent.FLAG_IMMUTABLE));
+        session.setActive(true);
+        wake = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "musicalocal:play");
+        wake.setReferenceCounted(false);
+    }
+
+    @Override
+    public int onStartCommand(Intent i, int flags, int id) {
+        String a = i == null ? null : i.getAction();
+        if (ACTION_UPDATE.equals(a)) {
+            title = nz(i.getStringExtra("title"));
+            artist = nz(i.getStringExtra("artist"));
+            album = nz(i.getStringExtra("album"));
+            playing = i.getBooleanExtra("playing", false);
+            String aid = nz(i.getStringExtra("id"));
+            if (!aid.equals(albumId)) {
+                albumId = aid;
+                art = null;
+                MainActivity m = MainActivity.instance;
+                if (m != null && !aid.isEmpty()) { try { art = m.albumBitmap(Long.parseLong(aid)); } catch (Exception ignored) { } }
+            }
+            update();
+        } else if ("toggle".equals(a) || "next".equals(a) || "prev".equals(a)) {
+            MainActivity.command(a);
+        } else if ("close".equals(a)) {
+            MainActivity.command("pause");
+            stopForeground(true);
+            stopSelf();
+        } else if (a == null && !playing) {
+            // restarted by the system with nothing to play
+            stopSelf();
+        }
+        return START_NOT_STICKY;
+    }
+
+    static String nz(String s) { return s == null ? "" : s; }
+
+    PendingIntent act(String a, int code) {
+        Intent i = new Intent(this, PlaybackService.class).setAction(a);
+        return PendingIntent.getService(this, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    void update() {
+        MediaMetadata.Builder md = new MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
+                .putString(MediaMetadata.METADATA_KEY_ALBUM, album);
+        if (art != null) md.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art);
+        session.setMetadata(md.build());
+        session.setPlaybackState(new PlaybackState.Builder()
+                .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
+                        | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP)
+                .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                .build());
+
+        Notification.Builder nb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
+        Intent open = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        nb.setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(title)
+                .setContentText(artist.isEmpty() ? album : artist)
+                .setLargeIcon(art)
+                .setColor(0xFFFA2D48)
+                .setOngoing(playing)
+                .setShowWhen(false)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(PendingIntent.getActivity(this, 8, open, PendingIntent.FLAG_IMMUTABLE))
+                .setDeleteIntent(act("close", 5))
+                .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_previous, "Anterior", act("prev", 1)).build())
+                .addAction(new Notification.Action.Builder(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "Pausa" : "Reproducir", act("toggle", 2)).build())
+                .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_next, "Siguiente", act("next", 3)).build())
+                .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
+        Notification n = nb.build();
+
+        if (playing) {
+            try {
+                if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                else startForeground(NID, n);
+            } catch (Exception e) {
+                getSystemService(NotificationManager.class).notify(NID, n);
+            }
+            if (!wake.isHeld()) wake.acquire(6 * 60 * 60 * 1000L);
+        } else {
+            if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_DETACH); else stopForeground(false);
+            getSystemService(NotificationManager.class).notify(NID, n);
+            if (wake.isHeld()) wake.release();
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (wake != null && wake.isHeld()) wake.release();
+        if (session != null) session.release();
+        getSystemService(NotificationManager.class).cancel(NID);
+        super.onDestroy();
+    }
+
+    @Override public IBinder onBind(Intent i) { return null; }
+}

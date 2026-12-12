@@ -1,0 +1,5 @@
+android/build/
+*.keystore
+*.jks
+web/parts/
+web/index_v1_applemusic.html

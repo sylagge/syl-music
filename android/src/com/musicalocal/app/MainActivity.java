@@ -1,0 +1,297 @@
+package com.musicalocal.app;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentUris;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ParcelFileDescriptor;
+import android.provider.MediaStore;
+import android.util.LruCache;
+import android.util.Size;
+import android.view.View;
+import android.view.Window;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+
+public class MainActivity extends Activity {
+    static final String HOST = "appassets.androidplatform.net";
+    static MainActivity instance;
+    WebView web;
+    Updater updater;
+    final Handler ui = new Handler(Looper.getMainLooper());
+    final ArtCache artCache = new ArtCache();
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        instance = this;
+        updater = new Updater(this);
+        Window w = getWindow();
+        w.setStatusBarColor(0xFF000000);
+        w.setNavigationBarColor(0xFF000000);
+
+        web = new WebView(this);
+        web.setBackgroundColor(0xFF000000);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setSupportZoom(false);
+        s.setTextZoom(100);
+        if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.addJavascriptInterface(new Bridge(this), "AndroidBridge");
+        web.setWebViewClient(new Client(this));
+        setContentView(web);
+        web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    // ---------- local "server" ----------
+    WebResourceResponse serve(Uri u, Map<String, String> h) throws IOException {
+        String p = u.getPath() == null ? "/" : u.getPath();
+        if (p.equals("/") || p.equals("/index.html")) {
+            WebResourceResponse r = new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
+            Map<String, String> hd = new HashMap<>();
+            hd.put("Cache-Control", "no-cache");
+            r.setResponseHeaders(hd);
+            return r;
+        }
+        if (p.startsWith("/media/")) return media(Long.parseLong(p.substring(7)), h);
+        if (p.startsWith("/art/")) return art(Long.parseLong(p.substring(5)));
+        return status(404);
+    }
+
+    WebResourceResponse status(int code) {
+        WebResourceResponse r = new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+        r.setStatusCodeAndReasonPhrase(code, code == 404 ? "Not Found" : "Error");
+        return r;
+    }
+
+    WebResourceResponse media(long id, Map<String, String> h) throws IOException {
+        Uri uri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id);
+        ContentResolver cr = getContentResolver();
+        String mime = cr.getType(uri);
+        if (mime == null) mime = "audio/mpeg";
+        ParcelFileDescriptor pfd = cr.openFileDescriptor(uri, "r");
+        if (pfd == null) return status(404);
+        long size = pfd.getStatSize();
+        FileInputStream in = new ParcelFileDescriptor.AutoCloseInputStream(pfd);
+        long start = 0, end = size - 1;
+        String range = null;
+        if (h != null) for (Map.Entry<String, String> e : h.entrySet()) if (e.getKey().equalsIgnoreCase("Range")) range = e.getValue();
+        boolean partial = false;
+        if (range != null && range.startsWith("bytes=") && size > 0) {
+            String[] se = range.substring(6).split(",")[0].split("-", -1);
+            try {
+                if (se[0].isEmpty()) { start = Math.max(0, size - Long.parseLong(se[1])); }
+                else { start = Long.parseLong(se[0]); if (se.length > 1 && !se[1].isEmpty()) end = Math.min(size - 1, Long.parseLong(se[1])); }
+                partial = true;
+            } catch (NumberFormatException ignored) { start = 0; end = size - 1; }
+        }
+        if (start > 0) in.getChannel().position(start);
+        long len = Math.max(0, end - start + 1);
+        InputStream body = new Limited(in, len);
+        WebResourceResponse r = new WebResourceResponse(mime, null, body);
+        Map<String, String> hd = new HashMap<>();
+        hd.put("Accept-Ranges", "bytes");
+        hd.put("Content-Length", String.valueOf(len));
+        hd.put("Access-Control-Allow-Origin", "*");
+        if (partial) {
+            hd.put("Content-Range", "bytes " + start + "-" + end + "/" + size);
+            r.setStatusCodeAndReasonPhrase(206, "Partial Content");
+        } else {
+            r.setStatusCodeAndReasonPhrase(200, "OK");
+        }
+        r.setResponseHeaders(hd);
+        return r;
+    }
+
+    WebResourceResponse art(long mediaId) {
+        byte[] data = artFor(mediaId);
+        if (data == null) return status(404);
+        WebResourceResponse r = new WebResourceResponse("image/jpeg", null, new ByteArrayInputStream(data));
+        Map<String, String> hd = new HashMap<>();
+        hd.put("Cache-Control", "max-age=86400");
+        r.setResponseHeaders(hd);
+        return r;
+    }
+
+    final Map<Long, Long> albumOf = new java.util.concurrent.ConcurrentHashMap<>();
+
+    // Cover for a song: system thumbnail, then the picture embedded in the file, then the album's art.
+    byte[] artFor(long mediaId) {
+        Long album = albumOf.get(mediaId);
+        String k = album != null && album > 0 ? "a" + album : "m" + mediaId;
+        byte[] c = artCache.get(k);
+        if (c != null) return c.length == 0 ? null : c;
+        Uri media = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, mediaId);
+        Bitmap bm = null;
+        if (Build.VERSION.SDK_INT >= 29) {
+            try { bm = getContentResolver().loadThumbnail(media, new Size(600, 600), null); } catch (Exception ignored) { }
+        }
+        if (bm == null) {
+            android.media.MediaMetadataRetriever r = new android.media.MediaMetadataRetriever();
+            try {
+                r.setDataSource(this, media);
+                byte[] pic = r.getEmbeddedPicture();
+                if (pic != null) bm = decodeScaled(pic, 600);
+            } catch (Exception ignored) {
+            } finally { try { r.release(); } catch (Exception ignored) { } }
+        }
+        if (bm == null && album != null && album > 0) {
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    bm = getContentResolver().loadThumbnail(ContentUris.withAppendedId(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, album), new Size(600, 600), null);
+                } else {
+                    Cursor cu = getContentResolver().query(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, new String[]{MediaStore.Audio.Albums.ALBUM_ART}, MediaStore.Audio.Albums._ID + "=?", new String[]{String.valueOf(album)}, null);
+                    if (cu != null) { if (cu.moveToFirst() && cu.getString(0) != null) bm = BitmapFactory.decodeFile(cu.getString(0)); cu.close(); }
+                }
+            } catch (Exception ignored) { }
+        }
+        if (bm == null) { artCache.put("m" + mediaId, new byte[0]); return null; }
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        bm.compress(Bitmap.CompressFormat.JPEG, 88, bo);
+        byte[] out = bo.toByteArray();
+        artCache.put(k, out);
+        return out;
+    }
+
+    static Bitmap decodeScaled(byte[] d, int max) {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(d, 0, d.length, o);
+        int s = 1;
+        while (o.outWidth / (s * 2) >= max && o.outHeight / (s * 2) >= max) s *= 2;
+        BitmapFactory.Options o2 = new BitmapFactory.Options();
+        o2.inSampleSize = s;
+        return BitmapFactory.decodeByteArray(d, 0, d.length, o2);
+    }
+
+    Bitmap albumBitmap(long mediaId) {
+        byte[] d = artFor(mediaId);
+        return d == null ? null : BitmapFactory.decodeByteArray(d, 0, d.length);
+    }
+
+    // ---------- library ----------
+    static final int REQ = 7;
+
+    boolean hasAudioPermission() {
+        String p = Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
+        return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    void requestLibrary() {
+        if (hasAudioPermission()) { scan(); return; }
+        if (Build.VERSION.SDK_INT >= 33)
+            requestPermissions(new String[]{Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.POST_NOTIFICATIONS}, REQ);
+        else
+            requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, REQ);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code != REQ) return;
+        if (hasAudioPermission()) scan();
+        else js("nativeError('Sin permiso para leer tu música. Actívalo en Ajustes > Apps > Música > Permisos.')");
+    }
+
+    void scan() {
+        new Thread(() -> {
+            JSONArray arr = new JSONArray();
+            String[] cols = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM,
+                    MediaStore.Audio.Media.ALBUM_ID, MediaStore.Audio.Media.TRACK, MediaStore.Audio.Media.YEAR, MediaStore.Audio.Media.DURATION,
+                    MediaStore.Audio.Media.MIME_TYPE, "album_artist"};
+            String sel = MediaStore.Audio.Media.IS_MUSIC + "!=0 AND " + MediaStore.Audio.Media.DURATION + ">=20000";
+            Cursor c = null;
+            try {
+                try { c = getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cols, sel, null, null); }
+                catch (Exception e) {
+                    String[] cols2 = new String[cols.length - 1];
+                    System.arraycopy(cols, 0, cols2, 0, cols2.length);
+                    c = getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cols2, sel, null, null);
+                }
+                if (c != null) {
+                    int n = c.getColumnCount();
+                    while (c.moveToNext()) {
+                        JSONObject o = new JSONObject();
+                        o.put("id", c.getLong(0));
+                        o.put("title", c.getString(1));
+                        o.put("artist", c.getString(2));
+                        o.put("album", c.getString(3));
+                        o.put("albumId", c.getLong(4));
+                        albumOf.put(c.getLong(0), c.getLong(4));
+                        o.put("track", c.getInt(5));
+                        o.put("year", c.getInt(6));
+                        o.put("duration", c.getLong(7));
+                        o.put("mime", c.getString(8));
+                        if (n > 9) o.put("albumArtist", c.getString(9));
+                        arr.put(o);
+                    }
+                }
+            } catch (Exception e) {
+                js("nativeError('No pude leer la biblioteca de música')");
+                return;
+            } finally { if (c != null) c.close(); }
+            final String json = arr.toString();
+            ui.post(() -> web.evaluateJavascript("window.nativeLibrary(" + json + ")", null));
+            if (arr.length() == 0) js("nativeError('No encontré canciones en el teléfono')");
+        }).start();
+    }
+
+    void js(final String code) { ui.post(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
+
+    static void command(String c) {
+        MainActivity a = instance;
+        if (a != null) a.js("window.nativeCommand&&nativeCommand('" + c + "')");
+    }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("window.nativeBack?nativeBack():false", v -> {
+            if (!"true".equals(v)) moveTaskToBack(true);
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (updater != null) updater.resume();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (instance == this) instance = null;
+        stopService(new Intent(this, PlaybackService.class));
+        if (web != null) { web.destroy(); web = null; }
+        super.onDestroy();
+    }
+
+}

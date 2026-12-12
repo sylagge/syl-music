@@ -1,0 +1,15 @@
+name: Compilar APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Herramientas de Android
+        run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;36.1.0" > /dev/null
+      - name: Compilar
+        run: SDK="$ANDROID_HOME" bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: Musica-apk, path: android/build/Musica.apk }
