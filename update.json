@@ -1,6 +1,6 @@
 {
-  "version": "1.6",
-  "notes": "- Pantalla bloqueada y notificación con barra de progreso: puedes adelantar desde ahí\n- La app recuerda la canción, el segundo y la cola donde quedaste\n- Listas de reproducción: crear, renombrar, ordenar y borrar\n- Menú ⋯ (o mantener presionado) en cada canción: a continuación, a la cola, a una lista, favorita, ir al álbum o artista\n- Cola editable: quitar canciones o vaciarla\n- Temporizador para dormir con bajada suave de volumen\n- Transición entre canciones (3, 6 o 10 s) y volumen parejo (Ajustes › Reproducción)\n- Vista por carpetas en la Biblioteca\n- Widget para la pantalla de inicio",
-  "apk": "releases/Musica-1.6.apk",
+  "version": "1.6.1",
+  "notes": "- Minimizar el reproductor deslizando hacia abajo desde cualquier parte, también sobre la portada: sigue tu dedo y la portada vuela al mini reproductor\n- Lo que está detrás del reproductor ya no se mueve mientras lo arrastras",
+  "apk": "releases/Musica-1.6.1.apk",
   "size": 117109
 }
