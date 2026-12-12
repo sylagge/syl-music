@@ -990,13 +990,13 @@ async function embeddedLyrics(t){
  }catch(err){}
  return null;
 }
-/* repair names Android already garbled with "�" by re-reading the file's own tags */
+/* repair names Android already garbled with U+FFFD by re-reading the file's own tags */
 window.repairNames=async()=>{
- const bad=tracks.filter(t=>/�/.test(t.title+t.artist+t.album));let n=0;
+ const bad=tracks.filter(t=>/\uFFFD/.test(t.title+t.artist+t.album));let n=0;
  for(const t of bad){try{const tb=await tagBytes(t);if(!tb)continue;let tg={};
   if(tb.kind==='id3'){const fr=id3Frames(tb.u,['TIT2','TPE1','TALB','TPE2','TT2','TP1','TAL']);const g=k=>fr[k]?id3text(fr[k]):'';tg={title:g('TIT2')||g('TT2'),artist:g('TPE1')||g('TP1'),album:g('TALB')||g('TAL'),albumArtist:g('TPE2')}}
   else{const c=vorbis(tb.u);tg={title:c.TITLE,artist:c.ARTIST,album:c.ALBUM,albumArtist:c.ALBUMARTIST}}
-  for(const k of ['title','artist','album','albumArtist'])if(tg[k]&&/�/.test(t[k]||'�'))t[k]=fixText(tg[k]);n++}catch(e){}}
+  for(const k of ['title','artist','album','albumArtist'])if(tg[k]&&/\uFFFD/.test(t[k]||'\uFFFD'))t[k]=fixText(tg[k]);n++}catch(e){}}
  if(n){rebuild();render(true);if(cur())updateNow()}
 };
 
