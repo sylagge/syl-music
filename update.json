@@ -1,6 +1,6 @@
 {
-  "version": "1.8",
-  "notes": "- Portadas vivas: la portada se mueve en 3D al inclinar el teléfono, brilla y suelta destellos con el bajo\n- Mis momentos: toca la estrella en tu parte favorita; quedan marcados en la barra y se juntan en 'Solo lo mejor'\n- Auto-DJ: analiza ritmo y tonalidad de tu música en el teléfono y la mezcla al compás, como un DJ\n- Clip para redes: video vertical con la portada y la letra animada, guardado en tu galería para compartir\n- Títulos largos se desplazan para leerse completos",
-  "apk": "releases/Musica-1.8.apk",
-  "size": 137589
+  "version": "1.8.1",
+  "notes": "- Auto-DJ ahora es un interruptor, como en Spotify: actívalo desde el reproductor (botón DJ), desde Inicio o en Ajustes › Reproducción, y mezcla al compás lo que estés escuchando\n- Al activarlo ordena lo que sigue por ritmo y tonalidad; puedes elegir mezcla corta, normal o larga\n- Perillas del Epicenter rediseñadas: se ven claras aunque bajes la intensidad o apagues el Epicenter",
+  "apk": "releases/Musica-1.8.1.apk",
+  "size": 141685
 }
