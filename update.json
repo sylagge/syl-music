@@ -1,6 +1,6 @@
 {
-  "version": "1.5",
-  "notes": "- Arreglado el parpadeo de la portada: ahora queda fija\n- El fondo de colores en movimiento solo aparece en las letras\n- Nuevo: 30 FPS, 60 FPS o Máximo (Ajustes › Comportamiento)\n- Letras más fluidas y sincronizadas: reloj suavizado y compensación del retraso de los audífonos Bluetooth\n- Botón de sincronía en las letras para adelantarlas o atrasarlas\n- Más letras: NetEase (palabra por palabra) y lyrics.ovh, además de LRCLIB\n- Portadas en alta resolución para los álbumes que no tienen, y opción de cambiar portada en cada álbum\n- Mejor arreglo de nombres con acentos",
-  "apk": "releases/Musica-1.5.apk",
+  "version": "1.5.1",
+  "notes": "- Arreglado: al saltar a otro momento con la barra de reproducción, la canción dejaba de sonar",
+  "apk": "releases/Musica-1.5.1.apk",
   "size": 104613
 }

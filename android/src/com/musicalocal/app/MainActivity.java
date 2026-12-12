@@ -116,13 +116,12 @@ public class MainActivity extends Activity {
                 partial = true;
             } catch (NumberFormatException ignored) { start = 0; end = size - 1; }
         }
-        if (start > 0) in.getChannel().position(start);
         long len = Math.max(0, end - start + 1);
-        InputStream body = new Limited(in, len);
+        // WebView skips to `start` itself; give it the file from byte 0 up to `end`.
+        InputStream body = new SeekStream(in, partial ? end + 1 : size);
         WebResourceResponse r = new WebResourceResponse(mime, null, body);
         Map<String, String> hd = new HashMap<>();
         hd.put("Accept-Ranges", "bytes");
-        hd.put("Content-Length", String.valueOf(len));
         hd.put("Access-Control-Allow-Origin", "*");
         if (partial) {
             hd.put("Content-Range", "bytes " + start + "-" + end + "/" + size);
