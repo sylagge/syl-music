@@ -1,6 +1,6 @@
 {
-  "version": "1.9",
-  "notes": "- Tu resumen musical: tiempo escuchado, canciones, artistas y álbum favoritos, tu hora y tu día más musicales, por semana, mes, año o desde siempre, con tarjeta para compartir\n- Buscar por la letra: escribe una frase y encuentra la canción; al tocarla suena desde esa línea\n- Descarga las letras de toda tu biblioteca para buscar más (se guardan en el teléfono)\n- Reportar un problema: la app registra errores y cierres inesperados; compártelo o ábrelo en GitHub con los datos de tu teléfono",
-  "apk": "releases/Musica-1.9.apk",
+  "version": "1.9.1",
+  "notes": "- Arreglado: al tocar la portada de un álbum ahora sí se abre el álbum\n- Cola mejorada: en 'A continuación' ves las próximas 3 canciones y las quitas con la ×\n- En la cola completa: desliza una canción a la izquierda para quitarla o arrastra ≡ para cambiar el orden\n- Menú ⋯: nueva opción 'Quitar de la cola'",
+  "apk": "releases/Musica-1.9.1.apk",
   "size": 149877
 }
