@@ -1,4 +1,4 @@
-name: Compilar APK
+name: Comprobar que compila
 on: [push, workflow_dispatch]
 jobs:
   apk:

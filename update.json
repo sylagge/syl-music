@@ -1,0 +1,6 @@
+{
+  "version": "1.2",
+  "notes": "- La app avisa sola cuando hay una versión nueva y la instala con un toque\n- Portadas: se buscan canción por canción\n- Epicenter más limpio: bajo suave, margen automático y recorte suave\n- Ajustes › Acerca de: versión instalada y botón \"Buscar actualizaciones\"",
+  "apk": "releases/Musica-1.2.apk",
+  "size": 88229
+}

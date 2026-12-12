@@ -18,10 +18,11 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-/** Checks GitHub Releases for a newer APK, downloads it and opens the system installer. */
+/** Reads update.json from the GitHub repo, downloads a newer APK and opens the system installer. */
 class Updater {
     static final String REPO = "sylagge/syl-music";
-    static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
+    static final String RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
+    static final String API = RAW + "update.json";
     static final String APK = "application/vnd.android.package-archive";
 
     final MainActivity a;
@@ -52,8 +53,8 @@ class Updater {
     void check(final boolean manual) {
         new Thread(() -> {
             try {
-                HttpURLConnection c = (HttpURLConnection) new URL(API).openConnection();
-                c.setRequestProperty("Accept", "application/vnd.github+json");
+                HttpURLConnection c = (HttpURLConnection) new URL(API + "?t=" + System.currentTimeMillis()).openConnection();
+                c.setUseCaches(false);
                 c.setRequestProperty("User-Agent", "SylMusic-Android");
                 c.setConnectTimeout(10000);
                 c.setReadTimeout(10000);
@@ -67,19 +68,15 @@ class Updater {
                 while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
                 in.close();
                 JSONObject j = new JSONObject(bo.toString("UTF-8"));
-                String tag = j.optString("tag_name", "").replaceFirst("^[vV]", "");
-                String url = null;
-                long size = 0;
-                JSONArray as = j.optJSONArray("assets");
-                if (as != null) for (int i = 0; i < as.length(); i++) {
-                    JSONObject o = as.getJSONObject(i);
-                    if (o.optString("name").toLowerCase().endsWith(".apk")) { url = o.optString("browser_download_url"); size = o.optLong("size"); break; }
-                }
+                String tag = j.optString("version", "").replaceFirst("^[vV]", "");
+                String url = j.optString("apk", "");
+                if (!url.startsWith("http")) url = url.isEmpty() ? null : RAW + url;
+                long size = j.optLong("size", 0);
                 if (url != null && newer(tag, localVersion())) {
                     JSONObject info = new JSONObject();
                     info.put("version", tag);
                     info.put("current", localVersion());
-                    info.put("notes", j.optString("body", ""));
+                    info.put("notes", j.optString("notes", ""));
                     info.put("url", url);
                     info.put("size", size);
                     a.js("window.nativeUpdate&&nativeUpdate(" + info + "," + manual + ")");
