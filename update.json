@@ -1,6 +1,6 @@
 {
-  "version": "1.7",
-  "notes": "- Nuevo tema Liquid Glass: barras, tarjetas y botones de vidrio sobre los colores de la canción (Ajustes › Tema y estilo)\n- Reproduciendo en: muestra tus audífonos o parlante (por ejemplo realme Buds Air 5); tócalo para cambiar la salida\n- Ecualizador por dispositivo: recuerda un ajuste para cada audífono y lo cambia solo\n- Calidad real de cada canción: insignias Hi-Res y Lossless con bits y kHz\n- Copia de seguridad: exporta e importa listas, favoritas, ecualizador y más\n- Bibliotecas enormes sin trabarse e índice A–Z al costado\n- Abre o comparte archivos de audio con Música, y las canciones nuevas aparecen solas en tu biblioteca",
-  "apk": "releases/Musica-1.7.apk",
-  "size": 125301
+  "version": "1.8",
+  "notes": "- Portadas vivas: la portada se mueve en 3D al inclinar el teléfono, brilla y suelta destellos con el bajo\n- Mis momentos: toca la estrella en tu parte favorita; quedan marcados en la barra y se juntan en 'Solo lo mejor'\n- Auto-DJ: analiza ritmo y tonalidad de tu música en el teléfono y la mezcla al compás, como un DJ\n- Clip para redes: video vertical con la portada y la letra animada, guardado en tu galería para compartir\n- Títulos largos se desplazan para leerse completos",
+  "apk": "releases/Musica-1.8.apk",
+  "size": 137589
 }

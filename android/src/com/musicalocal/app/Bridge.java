@@ -83,6 +83,10 @@ public class Bridge {
     }
     @JavascriptInterface public void saveBackup(String json, String name) { a.ui.post(() -> a.extras.save(json, name)); }
     @JavascriptInterface public void openBackup() { a.ui.post(() -> a.extras.open()); }
+    @JavascriptInterface public void fileBegin(String name, String mime) throws Exception { a.extras.fileBegin(name, mime); }
+    @JavascriptInterface public void fileChunk(String b64) throws Exception { a.extras.fileChunk(b64); }
+    @JavascriptInterface public void fileEnd() throws Exception { a.extras.fileEnd(); }
+    @JavascriptInterface public void shareFile(String uri, String mime) { a.ui.post(() -> a.extras.share(uri, mime)); }
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }

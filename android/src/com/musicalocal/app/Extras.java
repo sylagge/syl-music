@@ -177,6 +177,48 @@ class Extras {
         }
     }
 
+    // ---------- saving clips to the gallery ----------
+    OutputStream clipOut;
+    Uri clipUri;
+    String clipMime;
+
+    void fileBegin(String name, String mime) throws Exception {
+        clipMime = mime;
+        if (Build.VERSION.SDK_INT >= 29) {
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+            v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+            v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Movies/Música");
+            v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1);
+            clipUri = a.getContentResolver().insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+            clipOut = a.getContentResolver().openOutputStream(clipUri);
+        } else {
+            java.io.File f = new java.io.File(a.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES), name);
+            clipUri = Uri.fromFile(f);
+            clipOut = new java.io.FileOutputStream(f);
+        }
+    }
+
+    void fileChunk(String b64) throws Exception { clipOut.write(android.util.Base64.decode(b64, android.util.Base64.DEFAULT)); }
+
+    void fileEnd() throws Exception {
+        clipOut.close();
+        clipOut = null;
+        if (Build.VERSION.SDK_INT >= 29) {
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0);
+            a.getContentResolver().update(clipUri, v, null, null);
+        }
+        a.js("window.nativeFileSaved&&nativeFileSaved(" + JSONObject.quote(clipUri.toString()) + "," + JSONObject.quote(clipMime) + ")");
+    }
+
+    void share(String uri, String mime) {
+        try {
+            Intent i = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, Uri.parse(uri)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            a.startActivity(Intent.createChooser(i, "Compartir clip"));
+        } catch (Exception e) { a.js("window.nativeError&&nativeError('No se pudo compartir el clip')"); }
+    }
+
     // ---------- library watching ----------
     final Runnable rescan = new Rescan(this);
     void libraryChanged() { a.ui.removeCallbacks(rescan); a.ui.postDelayed(rescan, 4000); }
