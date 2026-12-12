@@ -178,6 +178,15 @@ hr.l{border:0;border-top:1px solid var(--line);margin:0 0 14px}
 .upd .st{font-size:13px;color:var(--sub);min-height:18px;margin-bottom:10px}
 .upd .acts button{flex:1;justify-content:center}.upd .acts button:disabled{opacity:.45}
 </style>
+<div class="upd" id="cvr" role="dialog" aria-modal="true" aria-labelledby="cvT"><div class="box">
+ <h3 id="cvT" style="font-size:26px">Elegir portada</h3><div class="vv">Portadas en alta resolución de la búsqueda pública de iTunes</div>
+ <label class="srch" style="margin-bottom:12px"><svg class="i"><use href="#i-search"/></svg><input id="cvQ" type="search" autocomplete="off" aria-label="Buscar portada"></label>
+ <div class="cvg" id="cvG"></div>
+ <div class="acts" style="margin-top:14px"><button class="gbtn" id="cvDel">Quitar personalizada</button><button class="wbtn" id="cvX">Cerrar</button></div>
+</div></div>
+<style>.cvg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:auto;min-height:120px}
+.cvg button{display:block;text-align:left}.cvg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--s2)}
+.cvg small{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}</style>
 <div class="upd" id="upd" role="dialog" aria-modal="true" aria-labelledby="updT"><div class="box">
  <span class="tag">Actualización disponible</span>
  <h3 id="updT">Nueva versión</h3><div class="vv" id="updV"></div>
@@ -227,7 +236,7 @@ hr.l{border:0;border-top:1px solid var(--line);margin:0 0 14px}
 .np.on{transform:none}
 .np .lay{position:absolute;inset:0;display:none;transition:opacity calc(var(--spd)*.4s),transform calc(var(--spd)*.5s) cubic-bezier(.2,.9,.25,1)}
 .np.lyon .lay{opacity:0;transform:scale(.96);pointer-events:none}
-.mesh{position:absolute;inset:-6%;overflow:hidden;background:var(--c0);transition:--c0 1.2s,--c1 1.2s,--c2 1.2s,--c3 1.2s,--c4 1.2s;transform:scale(calc(1 + var(--beat,0) * .045));contain:strict}
+.mesh{position:absolute;inset:-6%;z-index:0;overflow:hidden;background:var(--c0);transition:--c0 1.2s,--c1 1.2s,--c2 1.2s,--c3 1.2s,--c4 1.2s;contain:strict}
 .mesh i{position:absolute;width:110vmax;height:110vmax;border-radius:50%;background:radial-gradient(circle,var(--c) 0,color-mix(in srgb,var(--c) 45%,transparent) 32%,transparent 66%);will-change:transform}
 .mesh i:nth-child(1){--c:var(--c1);left:-40vmax;top:-45vmax;animation:mb1 calc(var(--spd)*19s) ease-in-out infinite alternate}
 .mesh i:nth-child(2){--c:var(--c2);right:-50vmax;top:-20vmax;animation:mb2 calc(var(--spd)*23s) ease-in-out infinite alternate}
@@ -238,7 +247,9 @@ hr.l{border:0;border-top:1px solid var(--line);margin:0 0 14px}
 @keyframes mb2{to{transform:translate(-34vmax,40vmax) rotate(-60deg) scale(.85)}}
 @keyframes mb3{to{transform:translate(40vmax,-36vmax) rotate(50deg) scale(1.2)}}
 @keyframes mb4{to{transform:translate(-30vmax,-42vmax) rotate(-80deg) scale(1.1)}}
-.np:not(.on) .mesh i,.np.pz .mesh i{animation-play-state:paused}
+.lyr:not(.on) .mesh i{animation-play-state:paused}
+.npbg{position:absolute;inset:0;background:radial-gradient(95% 60% at 10% 0%,color-mix(in srgb,var(--c1) 70%,transparent),transparent 72%),radial-gradient(90% 70% at 100% 100%,color-mix(in srgb,var(--c2) 55%,transparent),transparent 70%),radial-gradient(70% 50% at 0% 100%,color-mix(in srgb,var(--c3) 40%,transparent),transparent 70%),var(--c0);transition:--c0 1s,--c1 1s,--c2 1s,--c3 1s}
+.npbg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.42))}
 body.noblur .mesh i{background:radial-gradient(circle,var(--c) 0,transparent 60%)}
 .np.s-flag .flag,.np.s-tt .tt{display:block}
 .grab{position:absolute;top:calc(var(--st) + 8px);left:50%;transform:translateX(-50%);width:80px;height:26px;display:grid;place-items:center;z-index:5;touch-action:none}
@@ -248,10 +259,7 @@ body.noblur .mesh i{background:radial-gradient(circle,var(--c) 0,transparent 60%
 .flag .hero .art svg.i{width:30%;height:30%;color:#55555b}
 .flag .hero{-webkit-mask-image:linear-gradient(#000 52%,transparent 99%);mask-image:linear-gradient(#000 52%,transparent 99%)}
 .flag .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.28),transparent 20%)}
-.flag .hero .art{transform:scale(calc(1.02 + var(--beat,0) * .03));transition:transform .12s linear}
-.flag .hero .art img{animation:kb calc(var(--spd)*30s) ease-in-out infinite alternate}
-.np.pz .flag .hero .art img{animation-play-state:paused}
-@keyframes kb{to{transform:scale(1.12) translate(-2%,1.5%)}}
+.flag .hero{transform:translateZ(0)}
 .flag .ctl{position:absolute;left:0;right:0;bottom:0;padding:0 26px calc(18px + var(--sb));max-width:560px;margin:0 auto}
 .ttl{display:flex;align-items:center;gap:10px}
 .ttl .tx{flex:1;overflow:hidden}
@@ -319,14 +327,14 @@ input[type=range]::-moz-range-thumb{width:var(--tw,0px);height:var(--tw,0px);bor
 .lbg{display:none;position:absolute;inset:-40%;background:var(--npc,#222) center/cover;filter:blur(70px) saturate(1.7) brightness(.62);animation:drift 38s ease-in-out infinite alternate}
 .lbg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(255,255,255,.08),transparent 50%),rgba(0,0,0,.22)}
 @keyframes drift{0%{transform:rotate(0) scale(1)}50%{transform:rotate(12deg) scale(1.15)}100%{transform:rotate(-8deg) scale(1.05)}}
-.lhd{position:relative;display:flex;align-items:center;gap:12px;padding:calc(var(--st) + 18px) 22px 10px;max-width:720px;width:100%;margin:0 auto}
+.lhd{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:calc(var(--st) + 18px) 22px 10px;max-width:720px;width:100%;margin:0 auto}
 .lhd .art{width:52px;height:52px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .lhd .tx{flex:1;overflow:hidden}.lhd b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lhd .tx span{display:block;font-size:14px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lview{position:relative;flex:1;overflow:hidden;touch-action:none;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 80%,transparent)}
+.lview{position:relative;z-index:1;flex:1;overflow:hidden;touch-action:none;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 80%,transparent)}
 .lys{max-width:720px;margin:0 auto;padding:0 26px}
 .lys.plain{overflow:auto;height:100%;touch-action:pan-y}
-.ly{margin:0 0 .62em;font-size:clamp(28px,7.6vw,44px);font-weight:800;letter-spacing:-.025em;line-height:1.14;cursor:pointer;transform-origin:left center;filter:blur(var(--b,0px));opacity:.88;transition:filter calc(var(--spd)*.6s),opacity calc(var(--spd)*.6s);will-change:transform}
+.ly{contain:layout style;backface-visibility:hidden;margin:0 0 .62em;font-size:clamp(28px,7.6vw,44px);font-weight:800;letter-spacing:-.025em;line-height:1.14;cursor:pointer;transform-origin:left center;filter:blur(var(--b,0px));opacity:.88;transition:filter calc(var(--spd)*.6s),opacity calc(var(--spd)*.6s);will-change:transform}
 .ly.on{opacity:1;filter:drop-shadow(0 0 16px rgba(255,255,255,.22))}
 .ly.past{opacity:.6}
 .ly .w{display:inline;color:transparent;background:linear-gradient(90deg,#fff calc(var(--k,0%) - 14%),rgba(255,255,255,.36) var(--k,0%));-webkit-background-clip:text;background-clip:text;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -341,10 +349,13 @@ input[type=range]::-moz-range-thumb{width:var(--tw,0px);height:var(--tw,0px);bor
 .lys.plain .ly{transform:none;filter:none;opacity:1;cursor:default;font-size:clamp(22px,6vw,32px)}
 .lys.plain .ly .w{color:rgba(255,255,255,.92);background:none}
 .lnote{color:rgba(255,255,255,.6);font-size:14px;margin:6px 0 30px;transform:translateY(calc(var(--y,0px) * -1));transition:transform calc(var(--spd)*.75s) cubic-bezier(.22,1,.36,1)}
-.lmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:14px;color:rgba(255,255,255,.75)}
+.loff{display:none;align-items:center;justify-content:center;gap:10px;position:relative;z-index:1;font-size:14px;color:rgba(255,255,255,.8);padding:0 20px 6px}
+.loff.on{display:flex}.loff button{width:40px;height:34px;border-radius:17px;background:rgba(255,255,255,.16);font-size:18px;font-weight:700}
+.loff b{min-width:74px;text-align:center;font-variant-numeric:tabular-nums}.loff .rz{width:auto;padding:0 12px;font-size:13px;font-weight:600}
+.lmsg{position:absolute;z-index:1;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:14px;color:rgba(255,255,255,.75)}
 .lmsg b{font-size:24px;color:#fff;letter-spacing:-.02em}
 .lmsg .spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin 1s linear infinite}
-.lft{position:relative;padding:4px 26px calc(14px + var(--sb));max-width:560px;width:100%;margin:0 auto}
+.lft{position:relative;z-index:1;padding:4px 26px calc(14px + var(--sb));max-width:560px;width:100%;margin:0 auto}
 .tr.sm{margin:6px 0 4px}.tr.sm button{height:60px}.tr.sm svg.i{width:40px;height:40px}.tr.sm .pp svg.i{width:44px;height:44px}
 .cb.xL.on,.side .xL.on{background:#fff;color:#000}
 .queue{position:absolute;inset:0;z-index:8;background:rgba(10,10,12,.82);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);transform:translateY(100%);transition:transform calc(var(--spd)*.4s) cubic-bezier(.2,.9,.25,1);display:flex;flex-direction:column;padding:calc(var(--st) + 14px) 18px calc(14px + var(--sb))}
@@ -355,7 +366,7 @@ input[type=range]::-moz-range-thumb{width:var(--tw,0px);height:var(--tw,0px);bor
 .queue .row span{color:rgba(255,255,255,.6)}
 </style>
 <section class="np s-flag pz" id="np" aria-label="Reproduciendo">
- <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div class="npbg" aria-hidden="true"></div>
  <button class="grab" id="grab" aria-label="Cerrar reproductor"><i></i></button>
  <div class="lay flag">
   <div class="hero"><div class="art" id="hArt"><svg class="i"><use href="#i-note"/></svg></div></div>
@@ -400,8 +411,9 @@ input[type=range]::-moz-range-thumb{width:var(--tw,0px);height:var(--tw,0px);bor
   </div>
  </div>
  <div class="lyr" id="lyr" aria-label="Letra">
-  <div class="lbg" id="lbg"></div>
-  <div class="lhd"><div class="art" id="lArt"><svg class="i"><use href="#i-note"/></svg></div><div class="tx"><b class="xT">—</b><span class="xA">—</span></div><button class="cb" id="lClose" aria-label="Cerrar letra"><svg class="i"><use href="#i-down"/></svg></button></div>
+  <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="lhd"><div class="art" id="lArt"><svg class="i"><use href="#i-note"/></svg></div><div class="tx"><b class="xT">—</b><span class="xA">—</span></div><button class="cb" id="lSync" aria-label="Ajustar sincronización"><svg class="i"><use href="#i-sliders"/></svg></button><button class="cb" id="lClose" aria-label="Cerrar letra"><svg class="i"><use href="#i-down"/></svg></button></div>
+  <div class="loff" id="loff">Sincronía <button data-o="-0.1" aria-label="Adelantar letra">−</button><b id="loffV">0,0 s</b><button data-o="0.1" aria-label="Atrasar letra">+</button><button class="rz" data-o="0">Reiniciar</button></div>
   <div class="lview" id="lview"><div class="lys" id="lys"></div></div>
   <div class="lft"><input type="range" class="seek xS" min="0" max="1000" value="0" aria-label="Posición"><div class="times"><span class="xC">0:00</span><span class="xD">0:00</span></div>
    <div class="tr sm"><button class="xPv" aria-label="Anterior"><svg class="i"><use href="#i-prev"/></svg></button><button class="pp xPP" aria-label="Reproducir"><svg class="i"><use href="#i-play"/></svg></button><button class="xNx" aria-label="Siguiente"><svg class="i"><use href="#i-next"/></svg></button></div></div>
@@ -494,9 +506,12 @@ const td=(b,enc)=>{try{return new TextDecoder(enc).decode(b)}catch(e){return ''}
 /* text repair: tags saved as UTF-8 but read as Latin-1/CP1252 ("CanciÃ³n") */
 const CP=(()=>{const m=new Map(),d=new TextDecoder('windows-1252');for(let b=128;b<256;b++)m.set(d.decode(new Uint8Array([b])).charCodeAt(0),b);return m})();
 function fixText(s){
- if(!s||typeof s!=='string'||!/[ÃÂâÅÆÐÑ][\u0080-\u00ff\u0152-\u2122]/.test(s))return s;
- const bytes=[];for(const ch of s){const c=ch.charCodeAt(0);if(c<128)bytes.push(c);else if(CP.has(c))bytes.push(CP.get(c));else return s}
- try{const d=new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(bytes));return d.length<s.length?d:s}catch(e){return s}
+ if(!s||typeof s!=='string'||!/[Â-ô][\u0080-¿Œ-™]/.test(s))return s;
+ const dec=m=>{const bytes=[];for(const ch of m){const c=ch.charCodeAt(0);if(c<128)bytes.push(c);else if(CP.has(c))bytes.push(CP.get(c));else return null}
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(bytes))}catch(e){return null}};
+ const whole=dec(s);if(whole!=null&&whole.length<s.length)return whole;
+ // mixed text: repair each garbled UTF-8 sequence on its own
+ return s.replace(/[Â-ß][\u0080-¿Œ-™]|[à-ï][\u0080-¿Œ-™]{2}|[ð-ô][\u0080-¿Œ-™]{3}/g,m=>{const d=dec(m);return d!=null&&d.length===1||d&&/^\p{Extended_Pictographic}$/u.test(d)?d:m});
 }
 const smart8=b=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return td(b,'windows-1252')}};
 function id3text(u){const e=u[0],b=u.subarray(1);let s=e===0?smart8(b):e===1?td(b,'utf-16'):e===2?td(b,'utf-16be'):td(b,'utf-8');return s.replace(/\u0000+$/,'').split('\u0000')[0].trim()}
@@ -664,7 +679,8 @@ function applyAll(){
 
 
 /* ---------- ui settings ---------- */
-S.ui=Object.assign({style:'flag',blur:true,anim:'normal',lrcOnline:true,haptic:true},S.ui||{});
+S.ui=Object.assign({style:'flag',blur:true,anim:'normal',lrcOnline:true,haptic:true,fps:60,lyOff:0,srcLrclib:true,srcNetease:true,srcOvh:true,coverAuto:true},S.ui||{});
+const fpsGate=st=>{const f=+S.ui.fps;if(!f)return true;const t=performance.now();if(t-(st.l||0)<1000/f-2)return false;st.l=t;return true};
 let favs=new Set(store.get('lm-favs',[]));let recent=store.get('lm-recent',[]);
 const saveFav=()=>store.set('lm-favs',[...favs]);
 function applyUi(){
@@ -803,19 +819,12 @@ function openNP(on,fromMini){
   if(dy>120||(vel>.65&&dy>30)){g.style.transform='';openNP(false)}else g.style.transform=''})}
 if('mediaSession' in navigator){const ms=navigator.mediaSession;try{ms.setActionHandler('play',toggle);ms.setActionHandler('pause',toggle);ms.setActionHandler('nexttrack',()=>next());ms.setActionHandler('previoustrack',prev);ms.setActionHandler('seekto',e=>{au.currentTime=e.seekTime})}catch(e){}}
 window.nativeCommand=c=>{({play:()=>au.paused&&toggle(),pause:()=>!au.paused&&au.pause(),toggle,next:()=>next(),prev}[c]||(()=>{}))()};
-window.nativeBack=()=>{if(lyOpen()){openLyrics(false);return true}if($('#upd').classList.contains('on')){$('#upd').classList.remove('on');return true}if($('#queue').classList.contains('on')){openQueue(false);return true}if($('#np').classList.contains('on')){openNP(false);return true}if(view.sub||view.detail){view.sub=null;view.detail=null;render();return true}if(view.tab!=='home'){go('home');return true}return false};
+window.nativeBack=()=>{if($('#cvr').classList.contains('on')){$('#cvr').classList.remove('on');return true}if(lyOpen()){openLyrics(false);return true}if($('#upd').classList.contains('on')){$('#upd').classList.remove('on');return true}if($('#queue').classList.contains('on')){openQueue(false);return true}if($('#np').classList.contains('on')){openNP(false);return true}if(view.sub||view.detail){view.sub=null;view.detail=null;render();return true}if(view.tab!=='home'){go('home');return true}return false};
 addEventListener('keydown',e=>{if(e.target.matches('input[type=search],input[type=text]'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.code==='ArrowRight'&&e.shiftKey)next();if(e.code==='ArrowLeft'&&e.shiftKey)prev();if(e.code==='Escape'){if(!window.nativeBack())openNP(false)}});
 
 /* ---------- beat (bass energy) ---------- */
 let beatRaf=0,beatV=0,bbuf;
-function beatLoop(){
- cancelAnimationFrame(beatRaf);const np=$('#np');
- if(!ana||au.paused||!np.classList.contains('on')||S.ui.anim==='off'){np.style.setProperty('--beat',0);beatV=0;return}
- bbuf=bbuf||new Uint8Array(ana.frequencyBinCount);ana.getByteFrequencyData(bbuf);
- const hz=ctx.sampleRate/2/ana.frequencyBinCount;let s=0,n=0;for(let i=Math.floor(30/hz);i<=Math.ceil(140/hz);i++){s+=bbuf[i];n++}
- const e=Math.max(0,(s/n/255-.45)/.5);beatV+=(e>beatV?.45:.08)*(e-beatV);np.style.setProperty('--beat',beatV.toFixed(3));
- beatRaf=requestAnimationFrame(beatLoop);
-}
+function beatLoop(){}
 
 /* ---------- views ---------- */
 const view={tab:'home',detail:null,sub:null,seg:'all',q:'',lq:''};
@@ -900,6 +909,10 @@ function behavV(){
  return `<div class="bigc"><div class="ch"><div><h3 style="margin:0;font-size:18px">Desenfoque</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Efecto de vidrio en barras y reproductor. Desactívalo si notas lentitud.</p></div><button class="sw" data-ui="blur" role="switch" aria-checked="${S.ui.blur}" aria-label="Desenfoque"></button></div></div>
  <div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Buscar letras en internet</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Si la canción no trae la letra, la busca en LRCLIB, una base de letras comunitaria. Se envían título, artista y duración.</p></div><button class="sw" data-ui2="lrcOnline" role="switch" aria-checked="${S.ui.lrcOnline}" aria-label="Buscar letras en internet"></button></div></div>
  <div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Vibración al tocar</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Un toque leve al reproducir, cambiar de pestaña o saltar en la letra.</p></div><button class="sw" data-ui2="haptic" role="switch" aria-checked="${S.ui.haptic}" aria-label="Vibración al tocar"></button></div></div>
+ <div class="bigc"><h3 style="margin:0 0 4px;font-size:18px">Fotogramas por segundo</h3><p style="margin:0 0 10px;color:var(--sub);font-size:13px">Para las letras y el analizador. 30 ahorra batería; Máximo usa toda la tasa de tu pantalla (90/120 Hz).</p><div class="opt">${[[30,'30 FPS'],[60,'60 FPS'],[0,'Máximo']].map(([k,l])=>`<button data-fps="${k}" class="${+S.ui.fps===k?'on':''}">${l}</button>`).join('')}</div></div>
+ <div class="bigc"><h3 style="margin:0 0 4px;font-size:18px">Fuentes de letras</h3><p style="margin:0 0 6px;color:var(--sub);font-size:13px">Se usa primero la letra guardada en la canción. Si no hay, se busca en estas fuentes.</p>
+  ${[['srcNetease','NetEase','Muchas letras palabra por palabra. Servicio no oficial: puede dejar de funcionar.'],['srcLrclib','LRCLIB','Base comunitaria de letras sincronizadas por línea.'],['srcOvh','lyrics.ovh','Letras sin sincronizar, como último recurso.']].map(([k,n,d])=>`<div class="ch" style="margin:12px 0 0"><div><b style="font-size:16px">${n}</b><p style="margin:2px 0 0;color:var(--sub);font-size:13px">${d}</p></div><button class="sw" data-ui2="${k}" role="switch" aria-checked="${S.ui[k]}" aria-label="${n}"></button></div>`).join('')}</div>
+ ${NATIVE?`<div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Buscar portadas que faltan</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Si un álbum no tiene portada, busca una en alta resolución en iTunes (se envían álbum y artista). Puedes cambiarla a mano desde la página del álbum.</p></div><button class="sw" data-ui2="coverAuto" role="switch" aria-checked="${S.ui.coverAuto}" aria-label="Buscar portadas que faltan"></button></div></div>`:''}
  <div class="bigc"><h3 style="margin:0 0 10px;font-size:18px">Animaciones</h3><div class="opt">${[['normal','Normales'],['fast','Rápidas'],['off','Sin animación']].map(([k,l])=>`<button data-anim="${k}" class="${S.ui.anim===k?'on':''}">${l}</button>`).join('')}</div></div>`;
 }
 function labV(){
@@ -917,7 +930,7 @@ function labV(){
 function detailV(){
  const d=view.detail;
  if(d.type==='album'){const a=lib.albums.find(x=>x.key===d.key);if(!a)return null;const dur=a.list.reduce((s,t)=>s+(t.dur||0),0);
-  return back(TAB_LABEL[view.tab])+`<div class="ahead">${artHtml(a.art)}<h2>${esc(a.name)}</h2><p>${esc(a.artist)}</p><small>${[a.year,a.list.length+' canciones',dur?Math.round(dur/60)+' min':''].filter(Boolean).join(' · ')}</small></div>`+playBtns('al')+songRows(a.list,{num:1,noArtist:a.list.every(t=>!t.artist||t.artist===a.artist)})}
+  return back(TAB_LABEL[view.tab])+`<div class="ahead">${artHtml(a.art)}<h2>${esc(a.name)}</h2><p>${esc(a.artist)}</p><small>${[a.year,a.list.length+' canciones',dur?Math.round(dur/60)+' min':''].filter(Boolean).join(' · ')}</small>${NATIVE&&a.list[0]?.albumId?`<button class="gbtn" data-a="cover" style="height:38px;margin:-4px 0 14px;font-size:14px">${icon('search')}Cambiar portada</button>`:''}</div>`+playBtns('al')+songRows(a.list,{num:1,noArtist:a.list.every(t=>!t.artist||t.artist===a.artist)})}
  const a=lib.artists.find(x=>x.name===d.key);if(!a)return null;
  const albs=lib.albums.filter(x=>x.list.some(t=>(t.artist||'Artista desconocido')===a.name));
  return back(TAB_LABEL[view.tab])+head(esc(a.name))+playBtns('ar')+(albs.length?`<div class="sec"><h2>Álbumes</h2></div><div class="hscroll">${albs.map(albCard).join('')}</div><div class="sec"><h2>Canciones</h2></div>`:'')+songRows(a.list,{alb:1});
@@ -954,6 +967,7 @@ document.addEventListener('click',e=>{
   if(k==='back'){if(view.detail)view.detail=null;else view.sub=null;render();scrollTo(0,0)}
   if(k==='toalb'){go('library');view.seg='albums';render()}
   if(k==='upd'){checkUpdate(true)}
+  if(k==='cover'){const al=lib.albums.find(x=>x.key===view.detail?.key);if(al)openCovers(al)}
   if(k==='mix'){playList(tracks,Math.random()*tracks.length|0,true)}
   if(k==='play'||k==='shuf'){const pl=a.closest('[data-pl]').dataset.pl;let list=tracks;
    if(pl==='al')list=lib.albums.find(x=>x.key===view.detail.key).list;if(pl==='ar')list=lib.artists.find(x=>x.name===view.detail.key).list;if(pl==='favs')list=tracks.filter(t=>favs.has(t.id));
@@ -967,7 +981,8 @@ document.addEventListener('click',e=>{
  const sb=e.target.closest('#view [data-sub]');if(sb){view.sub=sb.dataset.sub;render();scrollTo(0,0);return}
  const st=e.target.closest('#view [data-sty]');if(st){S.ui.style=st.dataset.sty;save();applyUi();render();toast('Estilo: '+(S.ui.style==='tt'?'Tocadiscos':'Portada'));return}
  const ui=e.target.closest('#view [data-ui]');if(ui){S.ui.blur=!S.ui.blur;save();applyUi();ui.setAttribute('aria-checked',S.ui.blur);return}
- const u2=e.target.closest('#view [data-ui2]');if(u2){const k=u2.dataset.ui2;S.ui[k]=!S.ui[k];save();u2.setAttribute('aria-checked',S.ui[k]);lyrCache.clear();return}
+ const u2=e.target.closest('#view [data-ui2]');if(u2){const k=u2.dataset.ui2;S.ui[k]=!S.ui[k];save();u2.setAttribute('aria-checked',S.ui[k]);lyrCache.clear();if(k==='coverAuto'&&S.ui[k])autoCovers();return}
+ const fp=e.target.closest('#view [data-fps]');if(fp){S.ui.fps=+fp.dataset.fps;save();$$('#view [data-fps]').forEach(x=>x.classList.toggle('on',x===fp));hap(5);return}
  const an=e.target.closest('#view [data-anim]');if(an){S.ui.anim=an.dataset.anim;save();applyUi();render();return}
 });
 $('#fFiles').onchange=e=>{addFiles(e.target.files);e.target.value=''};
@@ -1027,7 +1042,7 @@ function bindEq(){
  syncEqUI();drawSpec(true);
 }
 const ro=new ResizeObserver(()=>{if($('#eqv')){$$('[data-kn]').forEach(drawKnob);drawCurve();drawSpec(true)}});ro.observe(document.body);
-let specRaf=0,fbuf;
+let specRaf=0,fbuf;const specF={};
 function drawSpec(once){
  const cv=$('#spec');if(!cv)return;cancelAnimationFrame(specRaf);
  const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(cv.width!==Math.round(w*dpr)){cv.width=w*dpr;cv.height=h*dpr}
@@ -1038,7 +1053,7 @@ function drawSpec(once){
  for(let i=0;i<nb;i++){let v=0;if(ana&&!au.paused){const f0=20*Math.pow(1000,i/nb),f1=20*Math.pow(1000,(i+1)/nb);let a=Math.floor(f0/hz),b=Math.max(a+1,Math.ceil(f1/hz)),m=0;for(let j=a;j<b&&j<fbuf.length;j++)m=Math.max(m,fbuf[j]);v=m/255}
   const bh=Math.max(2,v*v*(h-14));x.fillStyle=`rgba(255,255,255,${.35+v*.65})`;x.beginPath();x.roundRect?x.roundRect(i*bw+1,h-bh-4,bw-2,bh,2):x.rect(i*bw+1,h-bh-4,bw-2,bh);x.fill()}
  x.fillStyle='rgba(255,255,255,.4)';x.font='10px system-ui';[['50',50],['200',200],['1k',1000],['5k',5000],['15k',15000]].forEach(([l,f])=>x.fillText(l,Math.log(f/20)/Math.log(1000)*w+4,14));
- if(!once&&!au.paused&&$('#eqv'))specRaf=requestAnimationFrame(()=>drawSpec());
+ if(!once&&!au.paused&&$('#eqv'))specRaf=requestAnimationFrame(function sf(){if(!fpsGate(specF)){specRaf=requestAnimationFrame(sf);return}drawSpec()});
 }
 
 
@@ -1085,6 +1100,7 @@ async function embeddedLyrics(t){
  return null;
 }
 /* repair names Android already garbled with U+FFFD by re-reading the file's own tags */
+window.afterLibrary=()=>{setTimeout(autoCovers,4000)};
 window.repairNames=async()=>{
  const bad=tracks.filter(t=>/\uFFFD/.test(t.title+t.artist+t.album));let n=0;
  for(const t of bad){try{const tb=await tagBytes(t);if(!tb)continue;let tg={};
@@ -1092,6 +1108,7 @@ window.repairNames=async()=>{
   else{const c=vorbis(tb.u);tg={title:c.TITLE,artist:c.ARTIST,album:c.ALBUM,albumArtist:c.ALBUMARTIST}}
   for(const k of ['title','artist','album','albumArtist'])if(tg[k]&&/\uFFFD/.test(t[k]||'\uFFFD'))t[k]=fixText(tg[k]);n++}catch(e){}}
  if(n){rebuild();render(true);if(cur())updateNow()}
+ window.afterLibrary&&afterLibrary();
 };
 
 /* ---------- LRC + online ---------- */
@@ -1114,7 +1131,7 @@ function httpGet(url){return new Promise((res,rej)=>{
 window.nativeHttp=(id,status,body)=>{const r=pendH.get(id);if(r){pendH.delete(id);r({status,body})}};
 const pickL=j=>j.instrumental?{instrumental:1,src:'LRCLIB'}:j.syncedLyrics?{text:j.syncedLyrics,src:'LRCLIB'}:j.plainLyrics?{text:j.plainLyrics,src:'LRCLIB'}:null;
 async function onlineLyrics(t){
- if(!S.ui.lrcOnline||!t.title)return null;
+ if(!t.title)return null;
  const dur=Math.round(t.dur||(cur()===t?au.duration:0)||0),base='https://lrclib.net/api/';
  const q=new URLSearchParams({track_name:t.title,artist_name:t.artist||''});if(t.album)q.set('album_name',t.album);if(dur)q.set('duration',dur);
  let r=await httpGet(base+'get?'+q);if(!r.status||r.status>=500)throw new Error('net');if(r.status===200){const x=pickL(JSON.parse(r.body));if(x)return x}
@@ -1122,7 +1139,39 @@ async function onlineLyrics(t){
  if(r.status===200){const a=JSON.parse(r.body)||[];const near=x=>!dur||!x.duration||Math.abs(x.duration-dur)<5;const b=a.find(x=>x.syncedLyrics&&near(x))||a.find(x=>x.syncedLyrics)||a.find(x=>x.plainLyrics&&near(x))||a.find(x=>x.instrumental);return b?pickL(b):null}
  return null;
 }
-const lkey=t=>'lm-ly:'+(t.title+'|'+(t.artist||'')).toLowerCase();
+function parseYRC(txt){const out=[];
+ for(const raw of txt.split(/\r?\n/)){const m=raw.match(/^\[(\d+),(\d+)\](.*)$/);if(!m)continue;const words=[];const re=/\((\d+),(\d+),\d+\)([^(]*)/g;let w,last=0;
+  while((w=re.exec(m[3]))){if(w[3]){words.push({t:+w[1]/1000,w:w[3]});last=(+w[1]+ +w[2])/1000}}
+  const text=words.map(x=>x.w).join('').trim();if(text)out.push({t:+m[1]/1000,text,words:words.map(x=>({t:x.t,w:x.w.trim()})).filter(x=>x.w),wend:last||(+m[1]+ +m[2])/1000})}
+ return out.sort((a,b)=>a.t-b.t)}
+const normT=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\((?:feat|ft|with|con)[^)]*\)|\[[^\]]*\]|\s-\s.*(remaster|version|live|en vivo).*$/g,'').replace(/[^a-z0-9぀-鿿]+/g,' ').trim();
+const CREDIT=/^\s*(\[[^\]]*\])+\s*(作词|作曲|编曲|制作人|混音|母带|词|曲|录音|和声|吉他|贝斯|鼓|弦乐|監製|作詞|編曲)\s*[:：]/;
+async function neteaseLyrics(t){
+ const dur=Math.round(t.dur||(cur()===t?au.duration:0)||0);
+ let r=await httpGet('https://music.163.com/api/search/get?'+new URLSearchParams({s:(t.title+' '+(t.artist||'')).trim(),type:1,limit:12}));if(!r.status||r.status>=500)throw new Error('net');if(r.status!==200)return null;
+ const songs=(JSON.parse(r.body).result||{}).songs||[],nt=normT(t.title),na=normT(t.artist);
+ const okA=s=>!na||(s.artists||[]).some(a=>{const x=normT(a.name);return x&&(na.includes(x)||x.includes(na))});
+ const okD=(s,tol)=>!dur||!s.duration||Math.abs(s.duration/1000-dur)<tol;
+ const best=songs.find(s=>normT(s.name)===nt&&okA(s)&&okD(s,6))||songs.find(s=>normT(s.name)===nt&&okD(s,3));if(!best)return null;
+ r=await httpGet('https://music.163.com/api/song/lyric/v1?'+new URLSearchParams({id:best.id,lv:1,yv:1,tv:-1}));if(r.status!==200)return null;
+ const L=JSON.parse(r.body);
+ if(L.yrc&&L.yrc.lyric){const lines=parseYRC(L.yrc.lyric).filter(l=>!CREDIT.test('[0]'+l.text));if(lines.length>2)return {lines,src:'NetEase · palabra por palabra'}}
+ const lrc=L.lrc&&L.lrc.lyric;if(lrc&&/\[\d+:\d+/.test(lrc)&&!/纯音乐/.test(lrc)){const txt=lrc.split(/\r?\n/).filter(x=>!CREDIT.test(x)).join('\n');return {text:txt,src:'NetEase'}}
+ return null;
+}
+async function ovhLyrics(t){if(!t.artist)return null;const r=await httpGet('https://api.lyrics.ovh/v1/'+encodeURIComponent(t.artist)+'/'+encodeURIComponent(t.title));if(r.status!==200)return null;const j=JSON.parse(r.body);return j.lyrics&&j.lyrics.trim()?{text:j.lyrics.replace(/^Paroles de la chanson.*\r?\n/,''),src:'lyrics.ovh'}:null}
+const isSynced=r=>r&&(r.lines||(r.text&&/\[\d+:\d+/.test(r.text)));
+async function allOnline(t){
+ if(!S.ui.lrcOnline||!t.title)return null;
+ const safe=p=>p.catch(e=>({__err:1}));
+ const [a,n]=await Promise.all([S.ui.srcLrclib?safe(onlineLyrics(t)):null,S.ui.srcNetease&&NATIVE?safe(neteaseLyrics(t)):null]);
+ const A=a&&!a.__err?a:null,N=n&&!n.__err?n:null;
+ if(N&&N.lines)return N;if(isSynced(A))return A;if(isSynced(N))return N;if(A)return A;
+ if(S.ui.srcOvh){try{const o=await ovhLyrics(t);if(o)return o}catch(e){}}
+ if(a&&a.__err&&(!S.ui.srcNetease||n&&n.__err))throw new Error('net');
+ return N||null;
+}
+const lkey=t=>'lm-ly2:'+(t.title+'|'+(t.artist||'')).toLowerCase();
 const lyrCache=new Map();
 async function getLyrics(t){
  if(lyrCache.has(t.id))return lyrCache.get(t.id);
@@ -1130,7 +1179,7 @@ async function getLyrics(t){
  if(t.lrcText)r={text:t.lrcText,src:'archivo .lrc'};
  if(!r)r=await embeddedLyrics(t);
  if(!r){const c=store.get(lkey(t),null);if(c&&!(c.none&&Date.now()-c.at>3*864e5))r=c.none?null:c;
-  else{try{r=await onlineLyrics(t)}catch(e){r={err:1}}if(r&&!r.err){try{localStorage.setItem(lkey(t),JSON.stringify(r))}catch(e){}}else if(!r)store.set(lkey(t),{none:1,at:Date.now()})}}
+  else{try{r=await allOnline(t)}catch(e){r={err:1}}if(r&&!r.err){try{localStorage.setItem(lkey(t),JSON.stringify(r))}catch(e){}}else if(!r)store.set(lkey(t),{none:1,at:Date.now()})}}
  if(r&&!r.err)lyrCache.set(t.id,r);
  return r;
 }
@@ -1162,9 +1211,11 @@ function buildSynced(lines,src){
  if(L[0].t>4)items.push({gap:1,t:0,e:L[0].t});
  L.forEach((l,i)=>{const e=i<L.length-1?L[i+1].t:l.t+6;if(!l.text){if(e-l.t>2.5)items.push({gap:1,t:l.t,e});return}
   let words=l.words;
-  if(!words||!words.length){const parts=l.text.split(/(\s+)/).filter(Boolean);const dur=Math.max(.8,Math.min(e-l.t-.15,l.text.length*.085+.6));const chars=l.text.replace(/\s/g,'').length||1;let acc=l.t;words=[];
-   for(const p of parts){if(/^\s+$/.test(p)){if(words.length)words[words.length-1].w+=p;continue}words.push({t:acc,w:p});acc+=dur*p.length/chars}words.push({t:l.t+dur,end:1})}
-  else words=[...words,{t:Math.min(e,(words[words.length-1].t)+1.2),end:1}];
+  if(!words||!words.length){const parts=l.text.split(/\s+/).filter(Boolean);
+   const wt=p=>Math.max(1,(p.match(/[aeiouáéíóúüyAEIOUÁÉÍÓÚ]+/g)||[]).length)+(/[,;:.!?…]$/.test(p)?.7:0)+.25;
+   const tot=parts.reduce((s,p)=>s+wt(p),0)||1,dur=Math.max(.7,Math.min(e-l.t-.2,tot*.24+.3));let acc=l.t;words=[];
+   for(const p of parts){words.push({t:acc,w:p});acc+=dur*wt(p)/tot}words.push({t:l.t+dur,end:1})}
+  else words=[...words,{t:l.wend?Math.min(e,l.wend):Math.min(e,(words[words.length-1].t)+1.2),end:1}];
   items.push({t:l.t,e,words,text:l.text});
  });
  LY={items,src};
@@ -1173,10 +1224,15 @@ function buildSynced(lines,src){
  SP={y:new Float32Array(items.length),v:new Float32Array(items.length),s:new Float32Array(items.length).fill(.955),sv:new Float32Array(items.length),tg:new Float32Array(items.length),nt:new Float32Array(items.length),at:new Float64Array(items.length),last:0,b:[]};
  lyActive=-2;manualY=null;lyLoop();
 }
-let SP=null;
+let SP=null;const lyF={};
+const clk={t:0,at:0};
+function songTime(){const now=performance.now(),a=au.currentTime;if(au.paused||au.seeking){clk.t=a;clk.at=now;return a}
+ const pred=clk.t+(now-clk.at)/1000*(au.playbackRate||1),d=a-pred;clk.t=Math.abs(d)>.3?a:pred+d*.06;clk.at=now;return clk.t}
+const outLat=()=>ctx?Math.min(.6,(ctx.outputLatency||0)+(ctx.baseLatency||0)):0;
 function lyLoop(){
  cancelAnimationFrame(lyRaf);if(!LY||!lyOpen()||!SP)return;
- const now=au.currentTime+.12,it=LY.items,els=$('#lys').children,T=performance.now();let a=-1;
+ if(!fpsGate(lyF)){lyRaf=requestAnimationFrame(lyLoop);return}
+ const st=songTime()-outLat()-(+S.ui.lyOff||0),now=st+.08,it=LY.items,els=$('#lys').children,T=performance.now();let a=-1;
  for(let i=0;i<it.length;i++){if(it[i].t<=now)a=i;else break}
  if(a>=0&&it[a].gap&&now>=it[a].e)a=-1;
  const fast=S.ui.anim==='fast',off=S.ui.anim==='off';
@@ -1197,14 +1253,14 @@ function lyLoop(){
   if(off){SP.y[i]=SP.tg[i];SP.s[i]=st}else{
    const f=-k*(SP.y[i]-SP.tg[i])-c*SP.v[i];SP.v[i]+=f*dt;SP.y[i]+=SP.v[i]*dt;
    const fs=-ks*(SP.s[i]-st)-cs*SP.sv[i];SP.sv[i]+=fs*dt;SP.s[i]+=SP.sv[i]*dt}
-  els[i].style.transform=`translate3d(0,${(-SP.y[i]).toFixed(2)}px,0) scale(${SP.s[i].toFixed(4)})`;
+  const ty=Math.round(-SP.y[i]*4)/4,sc=Math.round(SP.s[i]*2000)/2000;if(ty!==SP.py?.[i]||sc!==SP.ps?.[i]){(SP.py||(SP.py=new Float32Array(it.length).fill(NaN)))[i]=ty;(SP.ps||(SP.ps=new Float32Array(it.length).fill(NaN)))[i]=sc;els[i].style.transform=`translate3d(0,${ty}px,0) scale(${sc})`}
  }
  if(a>=0){
   const cur_=it[a],el=els[a];
   if(cur_.gap){const p=(now-cur_.t)/(cur_.e-cur_.t);[...el.children].forEach((d,q)=>d.style.setProperty('--d',Math.max(0,Math.min(1,p*3-q)).toFixed(3)))}
   else{const ws=cur_.words,spans=el.children;
-   for(let q=0;q<spans.length;q++){const w0=ws[q].t,w1=ws[q+1]?ws[q+1].t:w0+.5,d=Math.max(.05,w1-w0),p=Math.max(0,Math.min(1,(now-w0)/d)),sp=spans[q];
-    sp.style.setProperty('--k',(p*114).toFixed(1)+'%');
+   for(let q=0;q<spans.length;q++){const w0=ws[q].t,w1=ws[q+1]?ws[q+1].t:w0+.5,d=Math.max(.05,w1-w0),p=Math.max(0,Math.min(1,(st+.02-w0)/d)),sp=spans[q];
+    const kk=(p*114).toFixed(1);if(sp._k!==kk){sp._k=kk;sp.style.setProperty('--k',kk+'%')}
     if(p>0){if(!sp.classList.contains('sung'))sp.classList.add('sung');
      const emph=d>=.85&&ws[q].w.trim().length>=3,arc=Math.sin(Math.PI*Math.min(1,p*1.15));
      sp.style.transform=off?'':`translateY(${(-.05*Math.min(1,p*2)-(emph?.04*arc:0)).toFixed(3)}em) scale(${(1+(emph?.075*arc:0)).toFixed(4)})`;
@@ -1222,6 +1278,48 @@ function lyLoop(){
  v.addEventListener('pointerup',e=>{const moved=y0!=null&&Math.abs(e.clientY-y0)>6;y0=null;if(moved)return;const p=document.elementFromPoint(e.clientX,e.clientY)?.closest('.ly[data-t]');if(p){hap(8);au.currentTime=Math.max(0,+p.dataset.t-.05);if(au.paused)toggle();manualY=null;lyActive=-2}});
 }
 $('#lClose').onclick=()=>openLyrics(false);
+const offUi=()=>{const v=+S.ui.lyOff||0;$('#loffV').textContent=(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1).replace('.',',')+' s'};
+$('#lSync').onclick=()=>{$('#loff').classList.toggle('on');offUi()};
+$('#loff').onclick=e=>{const o=e.target.closest('[data-o]');if(!o)return;const d=+o.dataset.o;S.ui.lyOff=d===0?0:Math.round(((+S.ui.lyOff||0)+d)*10)/10;S.ui.lyOff=Math.max(-3,Math.min(3,S.ui.lyOff));save();offUi();lyActive=-2;hap(5)};
+
+/* ---------- HD covers (iTunes public search) ---------- */
+const hiRes=u=>u.replace(/\/\d+x\d+(bb)?\.(jpg|png|webp)$/,'/1000x1000bb.jpg');
+async function itunes(term,entity,limit){const r=await httpGet('https://itunes.apple.com/search?'+new URLSearchParams({term,entity,limit,media:'music'}));if(r.status!==200)return [];return (JSON.parse(r.body).results||[]).filter(x=>x.artworkUrl100)}
+async function findCover(a){
+ const na=normT(a.artist),nb=normT(a.name);
+ if(a.name&&a.name!=='Álbum desconocido'){const rs=await itunes((a.name+' '+(a.artist==='Artista desconocido'?'':a.artist)).trim(),'album',8);
+  const m=rs.find(x=>{const c=normT(x.collectionName),ar=normT(x.artistName);return (c===nb||c.startsWith(nb)||nb.startsWith(c))&&(!na||ar.includes(na)||na.includes(ar))});if(m)return hiRes(m.artworkUrl100)}
+ const t=a.list[0];if(!t)return null;const rs=await itunes((t.title+' '+(t.artist||'')).trim(),'song',8);
+ const m=rs.find(x=>normT(x.trackName)===normT(t.title)&&(!na||normT(x.artistName).includes(na)||na.includes(normT(x.artistName))));return m?hiRes(m.artworkUrl100):null;
+}
+const coverWait=new Map();
+window.nativeCover=(albumId,ok)=>{const w=coverWait.get(String(albumId));coverWait.delete(String(albumId));
+ if(ok){const v=Date.now();for(const t of tracks)if(String(t.albumId)===String(albumId))t.art='/art/'+t.nid+'?v='+v;rebuild();render(true);const c=cur();if(c&&String(c.albumId)===String(albumId))updateNow()}
+ if(w)w(ok)};
+const saveCover=(albumId,url)=>new Promise(res=>{coverWait.set(String(albumId),res);try{AndroidBridge.saveCover(String(albumId),url)}catch(e){res(false)}});
+let coversRunning=false;
+async function autoCovers(){
+ if(!NATIVE||!S.ui.coverAuto||coversRunning)return;coversRunning=true;let done=0;
+ try{for(const a of lib.albums){
+  if(done>=40)break;const t=a.list[0];if(!t||!t.albumId)continue;const key='lm-cv:'+t.albumId;if(store.get(key,null))continue;
+  let has=false;try{has=(await fetch('/art/'+t.nid,{cache:'no-store'})).status===200}catch(e){}
+  if(has){store.set(key,{has:1});continue}
+  let url=null;try{url=await findCover(a)}catch(e){break}
+  if(url&&await saveCover(t.albumId,url)){store.set(key,{auto:url})}else store.set(key,{none:1,at:Date.now()});
+  done++;await new Promise(r=>setTimeout(r,3300));
+ }}finally{coversRunning=false}
+}
+let cvAlbum=null;
+async function cvSearch(){const q=$('#cvQ').value.trim();const g=$('#cvG');if(!q){g.innerHTML='';return}g.innerHTML='<p class="muted" style="grid-column:1/-1">Buscando…</p>';
+ try{const rs=await itunes(q,'album',24);g.innerHTML=rs.length?rs.map(x=>`<button data-u="${esc(hiRes(x.artworkUrl100))}"><img src="${esc(x.artworkUrl100.replace(/\/\d+x\d+bb\./,'/300x300bb.'))}" alt="" loading="lazy"><small>${esc(x.collectionName)}</small><small>${esc(x.artistName)}</small></button>`).join(''):'<p class="muted" style="grid-column:1/-1">Sin resultados. Prueba con otras palabras.</p>'}
+ catch(e){g.innerHTML='<p class="muted" style="grid-column:1/-1">No pude conectarme.</p>'}}
+function openCovers(a){cvAlbum=a;$('#cvQ').value=(a.name==='Álbum desconocido'?(a.list[0]?.title||''):a.name)+' '+(a.artist==='Artista desconocido'?'':a.artist);$('#cvr').classList.add('on');cvSearch()}
+{let tm;$('#cvQ').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(cvSearch,450)})}
+$('#cvG').onclick=async e=>{const bt=e.target.closest('[data-u]');if(!bt||!cvAlbum)return;const id=cvAlbum.list[0]?.albumId;if(!id)return;bt.style.opacity=.5;hap(8);
+ const ok=await saveCover(id,bt.dataset.u);store.set('lm-cv:'+id,{manual:bt.dataset.u});toast(ok?'Portada guardada':'No se pudo descargar la portada');if(ok)$('#cvr').classList.remove('on');bt.style.opacity=''};
+$('#cvDel').onclick=()=>{const id=cvAlbum?.list[0]?.albumId;if(!id)return;try{AndroidBridge.deleteCover(String(id))}catch(e){}store.set('lm-cv:'+id,{none:1,at:Date.now()});$('#cvr').classList.remove('on');toast('Se usa la portada original')};
+$('#cvX').onclick=()=>$('#cvr').classList.remove('on');
+$('#cvr').onclick=e=>{if(e.target.id==='cvr')$('#cvr').classList.remove('on')};
 
 /* ---------- updates (Android) ---------- */
 let updInfo=null,updManual=false;

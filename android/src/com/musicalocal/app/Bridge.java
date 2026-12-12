@@ -16,9 +16,11 @@ public class Bridge {
             String body = "";
             try {
                 java.net.URL u = new java.net.URL(url);
-                if (!"https".equals(u.getProtocol()) || !"lrclib.net".equals(u.getHost())) throw new Exception("host");
+                String h = u.getHost();
+                if (!"https".equals(u.getProtocol()) || !(h.equals("lrclib.net") || h.equals("music.163.com") || h.equals("api.lyrics.ovh") || h.equals("itunes.apple.com"))) throw new Exception("host");
                 java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
                 c.setRequestProperty("User-Agent", "SylMusic/" + a.updater.localVersion() + " (https://github.com/sylagge/syl-music)");
+                if (h.equals("music.163.com")) c.setRequestProperty("Referer", "https://music.163.com/");
                 c.setConnectTimeout(10000);
                 c.setReadTimeout(12000);
                 code = c.getResponseCode();
@@ -34,6 +36,43 @@ public class Bridge {
             } catch (Exception e) { code = 0; }
             a.js("window.nativeHttp&&nativeHttp(" + org.json.JSONObject.quote(id) + "," + code + "," + org.json.JSONObject.quote(body) + ")");
         }).start();
+    }
+    /** Downloads a cover image (Apple's public image CDN only) as the album's custom cover. */
+    @JavascriptInterface public void saveCover(final String albumId, final String url) {
+        new Thread(() -> {
+            boolean ok = false;
+            try {
+                java.net.URL u = new java.net.URL(url);
+                if (!"https".equals(u.getProtocol()) || !u.getHost().endsWith(".mzstatic.com")) throw new Exception("host");
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
+                c.setConnectTimeout(10000);
+                c.setReadTimeout(15000);
+                if (c.getResponseCode() == 200) {
+                    java.io.InputStream in = c.getInputStream();
+                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0 && bo.size() < 6_000_000) bo.write(buf, 0, n);
+                    in.close();
+                    android.graphics.Bitmap bm = MainActivity.decodeScaled(bo.toByteArray(), 1000);
+                    if (bm != null) {
+                        java.io.File d = new java.io.File(a.getFilesDir(), "covers");
+                        d.mkdirs();
+                        java.io.FileOutputStream fo = new java.io.FileOutputStream(new java.io.File(d, Long.parseLong(albumId) + ".jpg"));
+                        bm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, fo);
+                        fo.close();
+                        a.artCache.evictAll();
+                        ok = true;
+                    }
+                }
+            } catch (Exception e) { ok = false; }
+            a.js("window.nativeCover&&nativeCover(" + org.json.JSONObject.quote(albumId) + "," + ok + ")");
+        }).start();
+    }
+    @JavascriptInterface public void deleteCover(String albumId) {
+        try { new java.io.File(new java.io.File(a.getFilesDir(), "covers"), Long.parseLong(albumId) + ".jpg").delete(); } catch (Exception ignored) { }
+        a.artCache.evictAll();
+        a.js("window.nativeCover&&nativeCover(" + org.json.JSONObject.quote(albumId) + ",true)");
     }
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }

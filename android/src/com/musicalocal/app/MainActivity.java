@@ -149,6 +149,26 @@ public class MainActivity extends Activity {
     // Cover for a song: system thumbnail, then the picture embedded in the file, then the album's art.
     byte[] artFor(long mediaId) {
         Long album = albumOf.get(mediaId);
+        if (album != null && album > 0) {
+            java.io.File f = new java.io.File(new java.io.File(getFilesDir(), "covers"), album + ".jpg");
+            if (f.exists()) {
+                String ko = "o" + album;
+                byte[] co = artCache.get(ko);
+                if (co == null) {
+                    try {
+                        java.io.FileInputStream fi = new java.io.FileInputStream(f);
+                        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                        byte[] buf = new byte[16384];
+                        int n;
+                        while ((n = fi.read(buf)) > 0) bo.write(buf, 0, n);
+                        fi.close();
+                        co = bo.toByteArray();
+                        artCache.put(ko, co);
+                    } catch (Exception ignored) { }
+                }
+                if (co != null) return co;
+            }
+        }
         String k = album != null && album > 0 ? "a" + album : "m" + mediaId;
         byte[] c = artCache.get(k);
         if (c != null) return c.length == 0 ? null : c;
