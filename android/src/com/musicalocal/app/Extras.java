@@ -188,12 +188,13 @@ class Extras {
             android.content.ContentValues v = new android.content.ContentValues();
             v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
             v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
-            v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Movies/Música");
+            boolean img = mime.startsWith("image/");
+            v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, img ? "Pictures/Música" : "Movies/Música");
             v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1);
-            clipUri = a.getContentResolver().insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+            clipUri = a.getContentResolver().insert(img ? android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI : android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
             clipOut = a.getContentResolver().openOutputStream(clipUri);
         } else {
-            java.io.File f = new java.io.File(a.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES), name);
+            java.io.File f = new java.io.File(a.getExternalFilesDir(mime.startsWith("image/") ? android.os.Environment.DIRECTORY_PICTURES : android.os.Environment.DIRECTORY_MOVIES), name);
             clipUri = Uri.fromFile(f);
             clipOut = new java.io.FileOutputStream(f);
         }

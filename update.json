@@ -1,6 +1,6 @@
 {
-  "version": "1.8.1",
-  "notes": "- Auto-DJ ahora es un interruptor, como en Spotify: actívalo desde el reproductor (botón DJ), desde Inicio o en Ajustes › Reproducción, y mezcla al compás lo que estés escuchando\n- Al activarlo ordena lo que sigue por ritmo y tonalidad; puedes elegir mezcla corta, normal o larga\n- Perillas del Epicenter rediseñadas: se ven claras aunque bajes la intensidad o apagues el Epicenter",
-  "apk": "releases/Musica-1.8.1.apk",
-  "size": 141685
+  "version": "1.9",
+  "notes": "- Tu resumen musical: tiempo escuchado, canciones, artistas y álbum favoritos, tu hora y tu día más musicales, por semana, mes, año o desde siempre, con tarjeta para compartir\n- Buscar por la letra: escribe una frase y encuentra la canción; al tocarla suena desde esa línea\n- Descarga las letras de toda tu biblioteca para buscar más (se guardan en el teléfono)\n- Reportar un problema: la app registra errores y cierres inesperados; compártelo o ábrelo en GitHub con los datos de tu teléfono",
+  "apk": "releases/Musica-1.9.apk",
+  "size": 149877
 }

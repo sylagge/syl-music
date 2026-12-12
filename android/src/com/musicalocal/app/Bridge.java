@@ -87,6 +87,29 @@ public class Bridge {
     @JavascriptInterface public void fileChunk(String b64) throws Exception { a.extras.fileChunk(b64); }
     @JavascriptInterface public void fileEnd() throws Exception { a.extras.fileEnd(); }
     @JavascriptInterface public void shareFile(String uri, String mime) { a.ui.post(() -> a.extras.share(uri, mime)); }
+    @JavascriptInterface public String crashLog() { return CrashHandler.read(a); }
+    @JavascriptInterface public String deviceInfo() {
+        org.json.JSONObject o = new org.json.JSONObject();
+        try {
+            o.put("maker", android.os.Build.MANUFACTURER);
+            o.put("model", android.os.Build.MODEL);
+            o.put("android", android.os.Build.VERSION.RELEASE);
+            o.put("sdk", android.os.Build.VERSION.SDK_INT);
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.content.pm.PackageInfo w = android.webkit.WebView.getCurrentWebViewPackage();
+                if (w != null) o.put("webview", w.versionName);
+            }
+        } catch (Exception ignored) { }
+        return o.toString();
+    }
+    @JavascriptInterface public void shareText(String text) {
+        a.ui.post(() -> {
+            try {
+                android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text).putExtra(android.content.Intent.EXTRA_SUBJECT, "Reporte de Música");
+                a.startActivity(android.content.Intent.createChooser(i, "Enviar reporte"));
+            } catch (Exception ignored) { }
+        });
+    }
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }

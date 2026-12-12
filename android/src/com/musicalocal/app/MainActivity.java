@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         instance = this;
+        Thread.setDefaultUncaughtExceptionHandler(new CrashHandler(this, Thread.getDefaultUncaughtExceptionHandler()));
         updater = new Updater(this);
         extras = new Extras(this);
         Window w = getWindow();
