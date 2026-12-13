@@ -20,7 +20,7 @@ public class PlaybackService extends Service {
     static final int NID = 1;
     MediaSession session;
     PowerManager.WakeLock wake;
-    String title = "", artist = "", album = "", albumId = "";
+    String title = "", artist = "", album = "", albumId = "", line = "";
     boolean playing;
     long dur, pos, posAt;
     Bitmap art;
@@ -46,8 +46,13 @@ public class PlaybackService extends Service {
     @Override
     public int onStartCommand(Intent i, int flags, int id) {
         String a = i == null ? null : i.getAction();
-        if (ACTION_UPDATE.equals(a)) {
-            title = nz(i.getStringExtra("title"));
+        if ("line".equals(a)) {
+            String l = nz(i.getStringExtra("line"));
+            if (!l.equals(line)) { line = l; if (!title.isEmpty()) update(); }
+        } else if (ACTION_UPDATE.equals(a)) {
+            String nt = nz(i.getStringExtra("title"));
+            if (!nt.equals(title)) line = "";
+            title = nt;
             artist = nz(i.getStringExtra("artist"));
             album = nz(i.getStringExtra("album"));
             playing = i.getBooleanExtra("playing", false);
@@ -85,7 +90,9 @@ public class PlaybackService extends Service {
     void update() {
         MediaMetadata.Builder md = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, line.isEmpty() ? artist : line)
+                .putString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST, artist)
+                .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, line.isEmpty() ? artist : line)
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, album);
         if (art != null) md.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art);
         if (dur > 0) md.putLong(MediaMetadata.METADATA_KEY_DURATION, dur);
@@ -100,7 +107,8 @@ public class PlaybackService extends Service {
         Intent open = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         nb.setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(title)
-                .setContentText(artist.isEmpty() ? album : artist)
+                .setContentText(!line.isEmpty() ? line : artist.isEmpty() ? album : artist)
+                .setSubText(line.isEmpty() ? null : artist)
                 .setLargeIcon(art)
                 .setColor(0xFFFA2D48)
                 .setOngoing(playing)

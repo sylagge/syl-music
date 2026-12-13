@@ -1,6 +1,6 @@
 {
-  "version": "1.10.1",
-  "notes": "Arreglo: el fondo de las letras ya no parpadea y las letras no desaparecen. La pantalla de letras ahora usa mucha menos memoria gráfica.",
-  "apk": "releases/Musica-1.10.1.apk",
-  "size": 158069
+  "version": "1.11.0",
+  "notes": "Nuevo: se ocultan solos los audios que no son música (WhatsApp, notas de voz, grabaciones, tonos y audios cortos); lo cambias en Ajustes → Audios ocultos. Y la letra aparece en la notificación y la pantalla de bloqueo mientras suena.",
+  "apk": "releases/Musica-1.11.0.apk",
+  "size": 162165
 }

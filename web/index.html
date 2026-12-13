@@ -768,9 +768,16 @@ async function addFiles(list){
  for(const t of tracks)if(!t.art){const ak=t.album+'|'+(t.albumArtist||t.artist);if(t.album&&artCache.has(ak))t.art=artCache.get(ak)}
  rebuild();render();toast(`${tracks.length} canciones en tu biblioteca`);
 }
+/* audios that aren't music: WhatsApp/Telegram voice, recordings, ringtones… and very short files */
+let LIBARR=null,HIDDEN=[];
+const AUTOHIDE=/whatsapp[^/]*\/(media\/)?(whatsapp (audio|voice notes)|voice notes)|whatsapp (audio|voice notes)|telegram[^/]*\/telegram (voice|audio)|voice ?notes|notas de voz|\brecordings?\b|grabaciones|call ?rec|grabadora|sound ?recorder|\bringtones\b|\bnotifications\b|\balarms\b|\btonos\b|notificaciones|alarmas|\bmiui\/sound_recorder/i;
+const fnorm=f=>(f||'').replace(/(\/\d+)+$/,'');
+function hiddenWhy(t){const f=fnorm(t.folder),o=((S.ui||{}).hideF||{})[f];if(o===true||(o===undefined&&AUTOHIDE.test(f)))return 'folder';const md=+((S.ui||{}).minDur)||0;if(md&&t.dur&&t.dur<md)return 'short';return null}
+window.libFilter=()=>{if(LIBARR)nativeLibrary(LIBARR)};
 window.nativeLibrary=json=>{
- try{const arr=typeof json==='string'?JSON.parse(json):json;
-  const fresh=arr.map(t=>({id:'n'+t.id,nid:t.id,albumId:t.albumId,src:'/media/'+t.id,art:'/art/'+t.id,title:fixText(t.title)||'Sin título',artist:t.artist&&t.artist!=='<unknown>'?fixText(t.artist):'',album:fixText(t.album)||'',albumArtist:fixText(t.albumArtist)||'',no:(t.track||0)%1000,disc:Math.floor((t.track||0)/1000)||1,year:t.year?String(t.year):'',dur:(t.duration||0)/1000,folder:t.folder||'',fmt:(t.mime||'').split('/').pop().replace('mpeg','MP3').replace('x-','').toUpperCase()}));
+ try{const arr=typeof json==='string'?JSON.parse(json):json;LIBARR=arr;
+  const all=arr.map(t=>({id:'n'+t.id,nid:t.id,albumId:t.albumId,src:'/media/'+t.id,art:'/art/'+t.id,title:fixText(t.title)||'Sin título',artist:t.artist&&t.artist!=='<unknown>'?fixText(t.artist):'',album:fixText(t.album)||'',albumArtist:fixText(t.albumArtist)||'',no:(t.track||0)%1000,disc:Math.floor((t.track||0)/1000)||1,year:t.year?String(t.year):'',dur:(t.duration||0)/1000,folder:t.folder||'',fmt:(t.mime||'').split('/').pop().replace('mpeg','MP3').replace('x-','').toUpperCase()}));
+  HIDDEN=all.filter(t=>hiddenWhy(t));const fresh=all.filter(t=>!hiddenWhy(t));
   const prev=new Map(tracks.map(t=>[t.id,t])),first=!tracks.length||tracks.every(t=>t.demo);let added=0;
   tracks=fresh.map(n=>{const o=prev.get(n.id);if(o){const art=o.art;Object.assign(o,n);if(/\?v=/.test(art||''))o.art=art;return o}added++;return n});
   rebuild();render(first?false:true);if(!first&&added)toast(added===1?'1 canción nueva en tu biblioteca':added+' canciones nuevas en tu biblioteca');setTimeout(()=>window.repairNames&&repairNames(),800);
@@ -911,7 +918,16 @@ function meshLoop(T){cancelAnimationFrame(MS.raf);if(!$('#lyr').classList.contai
  if(T-(MS.drawn||0)>=31){MS.drawn=T;meshDraw(T)}
  if(S.ui.anim!=='off'&&!document.hidden)MS.raf=requestAnimationFrame(meshLoop)}
 function meshKick(){if($('#lyr')?.classList.contains('on'))MS.raf=requestAnimationFrame(meshLoop)}
-S.ui=Object.assign({dj:false,djLen:10,live:true,theme:'black',devEq:false,xfade:0,startVol:30,agc:false,style:'flag',blur:true,anim:'normal',lrcOnline:true,haptic:true,fps:60,lyOff:0,srcLrclib:true,srcNetease:true,srcOvh:true,coverAuto:true},S.ui||{});
+/* current lyric line in the playback notification and lock screen */
+const LK={id:null,lines:null,i:-2};
+function lockSend(s){if(!NATIVE)return;try{AndroidBridge.lyricLine(s)}catch(e){}}
+async function lockLoad(t){LK.id=t.id;LK.lines=null;LK.i=-2;lockSend('');if(!NATIVE||!S.ui.lockLy)return;
+ try{const r=await getLyrics(t);if(cur()!==t)return;const ls=lyricLines(r).filter(l=>l.t!=null&&l.text);LK.lines=ls.length?ls:null}catch(e){}}
+function lockTick(){if(!NATIVE||!S.ui.lockLy||!LK.lines||au.paused)return;const t=cur();if(!t||t.id!==LK.id)return;
+ const now=au.currentTime-(+S.ui.lyOff||0)+.2;let i=-1;for(let k=0;k<LK.lines.length;k++){if(LK.lines[k].t<=now)i=k;else break}
+ if(i!==LK.i){LK.i=i;lockSend(i>=0?LK.lines[i].text:'')}}
+setInterval(lockTick,350);
+S.ui=Object.assign({dj:false,djLen:10,live:true,theme:'black',devEq:false,xfade:0,startVol:30,minDur:30,hideF:{},lockLy:true,agc:false,style:'flag',blur:true,anim:'normal',lrcOnline:true,haptic:true,fps:60,lyOff:0,srcLrclib:true,srcNetease:true,srcOvh:true,coverAuto:true},S.ui||{});
 const fpsGate=st=>{const f=+S.ui.fps;if(!f)return true;const t=performance.now();if(t-(st.l||0)<1000/f-2)return false;st.l=t;return true};
 let favs=new Set(store.get('lm-favs',[]));let recent=store.get('lm-recent',[]);
 const saveFav=()=>store.set('lm-favs',[...favs]);
@@ -940,7 +956,7 @@ function load(play,at){
  if(play){ctx.resume();au.play().catch(()=>{})}
  onTrackStart(t);
 }
-function onTrackStart(t){logEv('play',t.title+(t.artist?' · '+t.artist:'')+(t.fmt?' ['+t.fmt+']':''));recent=[t.id,...recent.filter(x=>x!==t.id)].slice(0,24);store.set('lm-recent',recent);updateNow();render(true);saveState(true);sendNative(true)}
+function onTrackStart(t){lockLoad(t);logEv('play',t.title+(t.artist?' · '+t.artist:'')+(t.fmt?' ['+t.fmt+']':''));recent=[t.id,...recent.filter(x=>x!==t.id)].slice(0,24);store.set('lm-recent',recent);updateNow();render(true);saveState(true);sendNative(true)}
 const hap=ms=>{if(S.ui.haptic!==false&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
 function toggle(){hap(10);if(!cur()){if(tracks.length)playList(tracks,0);return}if(!au.src||au.src===location.href){load(true);return}buildGraph();ctx.resume();au.paused?au.play().catch(()=>{}):au.pause()}
 function next(auto){
@@ -1219,6 +1235,7 @@ function settingsV(){
  if(view.sub==='backup')return back('Ajustes')+head('Copia de seguridad')+backupV();
  if(view.sub==='play')return back('Ajustes')+head('Reproducción')+playV();
  if(view.sub==='behav')return back('Ajustes')+head('Comportamiento')+behavV();
+ if(view.sub==='hide')return back('Ajustes')+head('Audios ocultos')+hideV();
  if(view.sub==='about')return back('Ajustes')+head('Acerca de')+`<div class="bigc"><span style="color:var(--sub);font-size:13px">Versión</span><div class="about">${esc(appVer())}</div><p style="color:var(--sub);margin:10px 0 16px">Reproductor local con ecualizador de 10 bandas y realce de graves por síntesis de subarmónicos. Sin cuentas ni anuncios: tu música se queda en tu dispositivo.</p>${NATIVE?`<button class="wbtn" data-a="upd">Buscar actualizaciones</button>`:''}</div>`;
  const row=(k,ic,t,s)=>`<button class="setrow" data-sub="${k}"><span class="ti">${icon(ic)}</span><b>${t}${s?`<small>${s}</small>`:''}</b>${icon('chev')}</button>`;
  return head('Ajustes')+`<div class="reco"><span>Recomendado</span><button class="setrow" data-sub="lab"><span class="ti">${icon('bars')}</span><b>Configura el ecualizador<small>Ajustes › Audio Lab</small></b>${icon('chev')}</button></div>`
@@ -1227,6 +1244,7 @@ function settingsV(){
   +row('play','play','Reproducción','Transición, volumen parejo y temporizador')
   +row('backup','cloud','Copia de seguridad','Exportar o restaurar tus datos')
   +row('behav','sliders','Comportamiento','Letras, animaciones y desenfoque')
+  +(NATIVE?row('hide','folder','Audios ocultos',HIDDEN.length?HIDDEN.length+' audios que no son música ocultos':'Notas de voz, grabaciones y tonos'):'')
   +`<button class="setrow" data-a="${NATIVE?'scan':'files'}"><span class="ti">${icon(NATIVE?'phone':'folder')}</span><b>${NATIVE?'Volver a buscar música':'Agregar música'}<small>${tracks.filter(t=>!t.demo).length} canciones en la biblioteca</small></b>${icon('chev')}</button>`
   +row('report','info','Reportar un problema','Envía lo que falló junto a los datos del teléfono')
   +row('about','info','Acerca de','Versión '+appVer());
@@ -1237,8 +1255,19 @@ function styleV(){
  const themes=`<div class="sec" style="margin-top:6px"><h2>Tema de la app</h2></div><div class="opt" style="margin-bottom:22px">${[['black','Negro'],['glass','Liquid Glass']].map(([k,l])=>`<button data-theme="${k}" class="${S.ui.theme===k?'on':''}">${l}</button>`).join('')}</div><div class="sec"><h2>Reproductor</h2></div>`;
  return themes+`<div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Portadas vivas</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">La portada se mueve al inclinar el teléfono, brilla y suelta destellos con el bajo (estilo Portada).</p></div><button class="sw" data-ui2="live" role="switch" aria-checked="${S.ui.live!==false}" aria-label="Portadas vivas"></button></div></div><p style="color:var(--sub);margin:-6px 0 14px">Elige cómo se ve la pantalla de reproducción.</p><div class="styles">${[['flag','Portada','Portada a pantalla completa',pvFlag],['tt','Tocadiscos','Disco que gira y brazo',pvTT]].map(([k,n,d,pv])=>`<button class="sty${S.ui.style===k?' on':''}" data-sty="${k}">${pv}<div class="lb"><div><b>${n}</b><small>${d}</small></div><span>${S.ui.style===k?'En uso':'Usar'}</span></div></button>`).join('')}</div>`;
 }
+function hideV(){
+ const all=(LIBARR||[]).map(t=>({folder:t.folder||'',dur:(t.duration||0)/1000}));const by=new Map();for(const t of all){const k=fnorm(t.folder);by.set(k,(by.get(k)||0)+1)}
+ const fol=[...by.entries()].sort((a,b)=>{const ha=hiddenWhy({folder:a[0]})==='folder',hb=hiddenWhy({folder:b[0]})==='folder';return hb-ha||b[1]-a[1]});
+ const short=all.filter(t=>hiddenWhy(t)==='short').length,md=+S.ui.minDur||0;
+ const nm=f=>{const p=f.split('/').filter(Boolean);return p.length?p[p.length-1]:'Almacenamiento principal'};
+ return `<p style="color:var(--sub);margin:-4px 0 16px;font-size:14px">${HIDDEN.length?`Ocultamos <b style="color:var(--fg,#fff)">${HIDDEN.length}</b> audios que no parecen música. No se borra nada: solo no aparecen en tu biblioteca.`:'Ningún audio está oculto ahora.'}</p>
+ <div class="bigc"><h3 style="margin:0 0 4px;font-size:18px">Ocultar audios cortos</h3><p style="margin:0 0 10px;color:var(--sub);font-size:13px">Audios de menos de esta duración no aparecen.${short?` Ahora ${short===1?'hay 1 oculto':'hay '+short+' ocultos'} por esto.`:''}</p><div class="opt">${[[0,'No'],[30,'30 s'],[60,'1 min'],[90,'1:30']].map(([k,l])=>`<button data-md="${k}" class="${md===k?'on':''}">${l}</button>`).join('')}</div></div>
+ <div class="sec"><h2>Carpetas</h2></div><p style="color:var(--sub);margin:-6px 0 10px;font-size:13px">Las de WhatsApp, Telegram, grabaciones y tonos se ocultan solas. Toca el interruptor para mostrar u ocultar cualquier carpeta.</p>
+ ${fol.map(([f,n])=>{const h=hiddenWhy({folder:f})==='folder';return `<div class="bigc" style="padding:12px 16px"><div class="ch" style="margin:0"><div style="min-width:0"><b style="font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nm(f))}</b><p style="margin:2px 0 0;color:var(--sub);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n} ${n===1?'audio':'audios'} · ${esc(f||'/')}</p></div><button class="sw" data-hf="${esc(f)}" role="switch" aria-checked="${!h}" aria-label="Mostrar ${esc(nm(f))}"></button></div></div>`}).join('')}`;
+}
 function behavV(){
  return `<div class="bigc"><div class="ch"><div><h3 style="margin:0;font-size:18px">Desenfoque</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Efecto de vidrio en barras y reproductor. Desactívalo si notas lentitud.</p></div><button class="sw" data-ui="blur" role="switch" aria-checked="${S.ui.blur}" aria-label="Desenfoque"></button></div></div>
+ ${NATIVE?`<div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Letra en la pantalla de bloqueo</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">La notificación muestra la línea que va sonando en lugar del artista. También se ve en el reloj o el auto si muestran la canción.</p></div><button class="sw" data-ui2="lockLy" role="switch" aria-checked="${S.ui.lockLy}" aria-label="Letra en la pantalla de bloqueo"></button></div></div>`:''}
  <div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Buscar letras en internet</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Si la canción no trae la letra, la busca en LRCLIB, una base de letras comunitaria. Se envían título, artista y duración.</p></div><button class="sw" data-ui2="lrcOnline" role="switch" aria-checked="${S.ui.lrcOnline}" aria-label="Buscar letras en internet"></button></div></div>
  <div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Vibración al tocar</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Un toque leve al reproducir, cambiar de pestaña o saltar en la letra.</p></div><button class="sw" data-ui2="haptic" role="switch" aria-checked="${S.ui.haptic}" aria-label="Vibración al tocar"></button></div></div>
  <div class="bigc"><h3 style="margin:0 0 4px;font-size:18px">Fotogramas por segundo</h3><p style="margin:0 0 10px;color:var(--sub);font-size:13px">Para las letras y el analizador. 30 ahorra batería; Máximo usa toda la tasa de tu pantalla (90/120 Hz).</p><div class="opt">${[[30,'30 FPS'],[60,'60 FPS'],[0,'Máximo']].map(([k,l])=>`<button data-fps="${k}" class="${+S.ui.fps===k?'on':''}">${l}</button>`).join('')}</div></div>
@@ -1341,9 +1370,11 @@ document.addEventListener('click',e=>{
  const sb=e.target.closest('#view [data-sub]');if(sb){view.sub=sb.dataset.sub;render();scrollTo(0,0);return}
  const st=e.target.closest('#view [data-sty]');if(st){S.ui.style=st.dataset.sty;save();applyUi();render();toast('Estilo: '+(S.ui.style==='tt'?'Tocadiscos':'Portada'));return}
  const ui=e.target.closest('#view [data-ui]');if(ui){S.ui.blur=!S.ui.blur;save();applyUi();ui.setAttribute('aria-checked',S.ui.blur);return}
- const u2=e.target.closest('#view [data-ui2]');if(u2){const k=u2.dataset.ui2;S.ui[k]=!S.ui[k];save();u2.setAttribute('aria-checked',S.ui[k]);lyrCache.clear();if(k==='live')liveCover();if(k==='devEq'){if(S.ui[k])window.onEqSave();devUi()}if(k==='agc')applyAll();if(k==='coverAuto'&&S.ui[k])autoCovers();return}
+ const u2=e.target.closest('#view [data-ui2]');if(u2){const k=u2.dataset.ui2;S.ui[k]=!S.ui[k];save();u2.setAttribute('aria-checked',S.ui[k]);lyrCache.clear();if(k==='live')liveCover();if(k==='devEq'){if(S.ui[k])window.onEqSave();devUi()}if(k==='agc')applyAll();if(k==='coverAuto'&&S.ui[k])autoCovers();if(k==='lockLy'){if(S.ui[k]&&cur())lockLoad(cur());else lockSend('')}return}
  const th=e.target.closest('#view [data-theme]');if(th){S.ui.theme=th.dataset.theme;save();applyUi();$$('#view [data-theme]').forEach(x=>x.classList.toggle('on',x===th));hap(6);return}
  const djl=e.target.closest('#view [data-djl]');if(djl){S.ui.djLen=+djl.dataset.djl;save();if(DJ)DJ.len=S.ui.djLen;$$('#view [data-djl]').forEach(x=>x.classList.toggle('on',x===djl));hap(5);return}
+ const mdb=e.target.closest('#view [data-md]');if(mdb){S.ui.minDur=+mdb.dataset.md;save();libFilter();render();hap(5);return}
+ const hfb=e.target.closest('#view [data-hf]');if(hfb){const f=hfb.dataset.hf,show=hfb.getAttribute('aria-checked')!=='true';S.ui.hideF={...(S.ui.hideF||{}),[f]:!show};save();libFilter();render();hap(5);toast(show?'Carpeta visible en tu biblioteca':'Carpeta oculta');return}
  const svb=e.target.closest('#view [data-sv]');if(svb){S.ui.startVol=+svb.dataset.sv;save();$$('#view [data-sv]').forEach(x=>x.classList.toggle('on',x===svb));hap(5);return}
  const xfb=e.target.closest('#view [data-xf]');if(xfb){S.ui.xfade=+xfb.dataset.xf;save();$$('#view [data-xf]').forEach(x=>x.classList.toggle('on',x===xfb));hap(5);return}
  const slb=e.target.closest('#view [data-sl]');if(slb){sleepSet(+slb.dataset.sl);render();return}
@@ -1547,7 +1578,9 @@ async function allOnline(t){
 }
 const lkey=t=>'lm-ly2:'+(t.title+'|'+(t.artist||'')).toLowerCase();
 const lyrCache=new Map();
-async function getLyrics(t){
+const lyrPend=new Map();
+function getLyrics(t){if(lyrCache.has(t.id))return Promise.resolve(lyrCache.get(t.id));if(!lyrPend.has(t.id))lyrPend.set(t.id,getLyrics0(t).finally(()=>lyrPend.delete(t.id)));return lyrPend.get(t.id)}
+async function getLyrics0(t){
  if(lyrCache.has(t.id))return lyrCache.get(t.id);
  let r=null;const k=lkey(t);
  if(t.lrcText)r={text:t.lrcText,src:'archivo .lrc'};

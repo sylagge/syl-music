@@ -129,6 +129,13 @@ public class Bridge {
             return "{\"before\":" + cur + ",\"after\":" + am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) + ",\"max\":" + max + "}";
         } catch (Exception e) { return "{}"; }
     }
+    /** Current lyric line for the notification / lock screen ("" = show the artist). */
+    @JavascriptInterface public void lyricLine(String line) {
+        try {
+            Intent i = new Intent(a, PlaybackService.class).setAction("line").putExtra("line", line == null ? "" : line);
+            a.startService(i);
+        } catch (Exception ignored) { }
+    }
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }
