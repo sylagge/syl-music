@@ -136,6 +136,9 @@ public class Bridge {
             a.startService(i);
         } catch (Exception ignored) { }
     }
+    @JavascriptInterface public void saveFile(String text, String name, String mime, String kind) { a.ui.post(() -> a.extras.saveAs(text, name, mime, kind)); }
+    @JavascriptInterface public void openFile(String kind) { a.ui.post(() -> a.extras.openAs(kind)); }
+    @JavascriptInterface public void deleteSongs(String ids) { a.ui.post(() -> a.extras.delete(ids)); }
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }

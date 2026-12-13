@@ -55,6 +55,8 @@ public class MainActivity extends Activity {
         Thread.setDefaultUncaughtExceptionHandler(new CrashHandler(this, Thread.getDefaultUncaughtExceptionHandler()));
         updater = new Updater(this);
         extras = new Extras(this);
+        noisy = new NoisyRx();
+        registerReceiver(noisy, new android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY));
         Window w = getWindow();
         w.setStatusBarColor(0xFF000000);
         w.setNavigationBarColor(0xFF000000);
@@ -255,7 +257,8 @@ public class MainActivity extends Activity {
             JSONArray arr = new JSONArray();
             String[] cols = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM,
                     MediaStore.Audio.Media.ALBUM_ID, MediaStore.Audio.Media.TRACK, MediaStore.Audio.Media.YEAR, MediaStore.Audio.Media.DURATION,
-                    MediaStore.Audio.Media.MIME_TYPE, Build.VERSION.SDK_INT >= 29 ? "relative_path" : MediaStore.Audio.Media.DATA, "album_artist"};
+                    MediaStore.Audio.Media.MIME_TYPE, Build.VERSION.SDK_INT >= 29 ? "relative_path" : MediaStore.Audio.Media.DATA,
+                    MediaStore.Audio.Media.DATE_ADDED, MediaStore.Audio.Media.DISPLAY_NAME, "album_artist"};
             String sel = MediaStore.Audio.Media.IS_MUSIC + "!=0 AND " + MediaStore.Audio.Media.DURATION + ">=20000";
             Cursor c = null;
             try {
@@ -285,7 +288,9 @@ public class MainActivity extends Activity {
                             fp = fp.replaceAll("^/+|/+$", "");
                             o.put("folder", fp);
                         }
-                        if (n > 10) o.put("albumArtist", c.getString(10));
+                        o.put("added", c.getLong(10));
+                        o.put("file", c.getString(11));
+                        if (n > 12) o.put("albumArtist", c.getString(12));
                         arr.put(o);
                     }
                 }
@@ -300,6 +305,8 @@ public class MainActivity extends Activity {
     }
 
     void js(final String code) { ui.post(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
+
+    NoisyRx noisy;
 
     static void command(String c) {
         MainActivity a = instance;
@@ -334,6 +341,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        try { if (noisy != null) unregisterReceiver(noisy); } catch (Exception ignored) { }
         if (instance == this) instance = null;
         stopService(new Intent(this, PlaybackService.class));
         if (web != null) { web.destroy(); web = null; }

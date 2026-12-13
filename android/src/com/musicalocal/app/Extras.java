@@ -34,7 +34,8 @@ class Extras {
     boolean ready;
     int extN = 0;
     String pendingBackup;
-    static final int REQ_SAVE = 31, REQ_OPEN = 32;
+    static final int REQ_SAVE = 31, REQ_OPEN = 32, REQ_DELETE = 33;
+    String pendingMime = "application/json", pendingKind = "backup", openKind = "backup", pendingDelete;
 
     Extras(MainActivity a) {
         this.a = a;
@@ -146,13 +147,20 @@ class Extras {
     }
 
     // ---------- backups (Storage Access Framework) ----------
-    void save(String json, String name) {
-        pendingBackup = json;
-        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name);
+    void save(String json, String name) { saveAs(json, name, "application/json", "backup"); }
+
+    void saveAs(String text, String name, String mime, String kind) {
+        pendingBackup = text;
+        pendingMime = mime;
+        pendingKind = kind;
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name);
         a.startActivityForResult(i, REQ_SAVE);
     }
 
-    void open() {
+    void open() { openAs("backup"); }
+
+    void openAs(String kind) {
+        openKind = kind;
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
         a.startActivityForResult(i, REQ_OPEN);
     }
@@ -165,15 +173,50 @@ class Extras {
                 try (OutputStream os = a.getContentResolver().openOutputStream(u, "wt")) { os.write(pendingBackup.getBytes("UTF-8")); ok = true; } catch (Exception ignored) { }
             }
             pendingBackup = null;
-            a.js("window.nativeBackupSaved&&nativeBackupSaved(" + ok + ")");
+            if ("backup".equals(pendingKind)) a.js("window.nativeBackupSaved&&nativeBackupSaved(" + ok + ")");
+            else a.js("window.nativeFileSaved&&nativeFileSaved(" + JSONObject.quote(pendingKind) + "," + ok + ")");
         } else if (req == REQ_OPEN && res == android.app.Activity.RESULT_OK && u != null) {
             try (InputStream in = a.getContentResolver().openInputStream(u)) {
                 ByteArrayOutputStream bo = new ByteArrayOutputStream();
                 byte[] buf = new byte[16384];
                 int n;
                 while ((n = in.read(buf)) > 0 && bo.size() < 20_000_000) bo.write(buf, 0, n);
-                a.js("window.nativeRestore&&nativeRestore(" + JSONObject.quote(bo.toString("UTF-8")) + ")");
-            } catch (Exception e) { a.js("window.nativeError&&nativeError('No se pudo leer la copia de seguridad')"); }
+                if ("backup".equals(openKind)) a.js("window.nativeRestore&&nativeRestore(" + JSONObject.quote(bo.toString("UTF-8")) + ")");
+                else a.js("window.nativeFileOpened&&nativeFileOpened(" + JSONObject.quote(openKind) + "," + JSONObject.quote(bo.toString("UTF-8")) + "," + JSONObject.quote(displayName(u)) + ")");
+            } catch (Exception e) { a.js("window.nativeError&&nativeError('No se pudo leer el archivo')"); }
+        } else if (req == REQ_DELETE) {
+            boolean ok = res == android.app.Activity.RESULT_OK;
+            a.js("window.nativeDeleted&&nativeDeleted(" + ok + "," + JSONObject.quote(pendingDelete == null ? "" : pendingDelete) + ")");
+            pendingDelete = null;
+        }
+    }
+
+    String displayName(Uri u) {
+        try (android.database.Cursor c = a.getContentResolver().query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) return c.getString(0);
+        } catch (Exception ignored) { }
+        return "";
+    }
+
+    /** Deletes songs from the phone; Android 11+ asks the user in its own dialog. */
+    void delete(String ids) {
+        java.util.ArrayList<Uri> us = new java.util.ArrayList<>();
+        for (String s : ids.split(",")) { try { us.add(android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, Long.parseLong(s.trim()))); } catch (Exception ignored) { } }
+        if (us.isEmpty()) return;
+        pendingDelete = ids;
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.app.PendingIntent pi = android.provider.MediaStore.createDeleteRequest(a.getContentResolver(), us);
+                a.startIntentSenderForResult(pi.getIntentSender(), REQ_DELETE, null, 0, 0, 0);
+            } else {
+                int n = 0;
+                for (Uri u : us) { try { n += a.getContentResolver().delete(u, null, null); } catch (Exception ignored) { } }
+                a.js("window.nativeDeleted&&nativeDeleted(" + (n > 0) + "," + JSONObject.quote(ids) + ")");
+                pendingDelete = null;
+            }
+        } catch (Exception e) {
+            a.js("window.nativeDeleted&&nativeDeleted(false," + JSONObject.quote(ids) + ")");
+            pendingDelete = null;
         }
     }
 
