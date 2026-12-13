@@ -119,6 +119,16 @@ public class Bridge {
             a.js("window.nativePcm&&nativePcm(" + org.json.JSONObject.quote(id) + "," + r + ")");
         }).start();
     }
+    /** Lowers (never raises) the media volume to pct% of the maximum; used once when the app opens. */
+    @JavascriptInterface public String startVolume(int pct) {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) a.getSystemService(android.content.Context.AUDIO_SERVICE);
+            int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC), cur = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+            int target = Math.max(1, Math.round(max * Math.max(1, Math.min(100, pct)) / 100f));
+            if (cur > target) am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, target, 0);
+            return "{\"before\":" + cur + ",\"after\":" + am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) + ",\"max\":" + max + "}";
+        } catch (Exception e) { return "{}"; }
+    }
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }
