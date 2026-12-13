@@ -1,6 +1,6 @@
 {
-  "version": "1.10.0",
-  "notes": "Reproductor rediseñado: más limpio, botones redondos y un panel de Sonido con Epicenter, sonido espacial (8D y Sala de concierto), Auto-DJ y más. Además, al abrir la app el volumen baja al 30% si estaba alto (se cambia en Ajustes → Reproducción).",
-  "apk": "releases/Musica-1.10.0.apk",
+  "version": "1.10.1",
+  "notes": "Arreglo: el fondo de las letras ya no parpadea y las letras no desaparecen. La pantalla de letras ahora usa mucha menos memoria gráfica.",
+  "apk": "releases/Musica-1.10.1.apk",
   "size": 158069
 }

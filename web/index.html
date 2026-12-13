@@ -341,7 +341,9 @@ body.glass.noblur .nav,body.glass.noblur .mini,body.glass.noblur .bigc{backdrop-
 .flyart{position:fixed;z-index:60;object-fit:cover;pointer-events:none;will-change:left,top,width,height,border-radius}
 .np .lay{position:absolute;inset:0;display:none;transition:opacity calc(var(--spd)*.4s),transform calc(var(--spd)*.5s) cubic-bezier(.2,.9,.25,1)}
 .np.lyon .lay{opacity:0;transform:scale(.96);pointer-events:none}
-.mesh{position:absolute;inset:-6%;z-index:0;overflow:hidden;background:var(--c0);transition:--c0 1.2s,--c1 1.2s,--c2 1.2s,--c3 1.2s,--c4 1.2s;contain:strict}
+.mesh{position:absolute;inset:0;z-index:0;overflow:hidden;background:#111;contain:strict}
+#meshC{position:absolute;inset:0;width:100%;height:100%}
+.np.lyon .lay{visibility:hidden;transition:visibility 0s calc(var(--spd)*.4s)}
 .mesh i{position:absolute;width:110vmax;height:110vmax;border-radius:50%;background:radial-gradient(circle,var(--c) 0,color-mix(in srgb,var(--c) 45%,transparent) 32%,transparent 66%);will-change:transform}
 .mesh i:nth-child(1){--c:var(--c1);left:-40vmax;top:-45vmax;animation:mb1 calc(var(--spd)*19s) ease-in-out infinite alternate}
 .mesh i:nth-child(2){--c:var(--c2);right:-50vmax;top:-20vmax;animation:mb2 calc(var(--spd)*23s) ease-in-out infinite alternate}
@@ -441,7 +443,8 @@ input[type=range]::-moz-range-thumb{width:var(--tw,0px);height:var(--tw,0px);bor
 .lview{position:relative;z-index:1;flex:1;overflow:hidden;touch-action:none;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 80%,transparent)}
 .lys{max-width:720px;margin:0 auto;padding:0 26px}
 .lys.plain{overflow:auto;height:100%;touch-action:pan-y}
-.ly{contain:layout style;backface-visibility:hidden;margin:0 0 .62em;font-size:clamp(28px,7.6vw,44px);font-weight:800;letter-spacing:-.025em;line-height:1.14;cursor:pointer;transform-origin:left center;filter:blur(var(--b,0px));opacity:.88;transition:filter calc(var(--spd)*.6s),opacity calc(var(--spd)*.6s);will-change:transform}
+.ly{contain:layout style;backface-visibility:hidden;margin:0 0 .62em;font-size:clamp(28px,7.6vw,44px);font-weight:800;letter-spacing:-.025em;line-height:1.14;cursor:pointer;transform-origin:left center;filter:blur(var(--b,0px));opacity:.88;transition:filter calc(var(--spd)*.6s),opacity calc(var(--spd)*.6s)}
+.ly:not(.off){will-change:transform}.ly.off,.gap.off{visibility:hidden;filter:none}
 .ly.on{opacity:1;filter:drop-shadow(0 0 16px rgba(255,255,255,.22))}
 .ly.past{opacity:.6}
 .ly .w{display:inline;color:transparent;background:linear-gradient(90deg,#fff calc(var(--k,0%) - 14%),rgba(255,255,255,.36) var(--k,0%));-webkit-background-clip:text;background-clip:text;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -534,7 +537,7 @@ input[type=range]::-moz-range-thumb{width:var(--tw,0px);height:var(--tw,0px);bor
   </div>
  </div>
  <div class="lyr" id="lyr" aria-label="Letra">
-  <div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="mesh" aria-hidden="true"><canvas id="meshC" width="72" height="128"></canvas></div>
   <div class="lhd"><div class="art" id="lArt"><svg class="i"><use href="#i-note"/></svg></div><div class="tx"><b class="xT">—</b><span class="xA">—</span></div><button class="cb" id="lSync" aria-label="Ajustar sincronización"><svg class="i"><use href="#i-sliders"/></svg></button><button class="cb" id="lClose" aria-label="Cerrar letra"><svg class="i"><use href="#i-down"/></svg></button></div>
   <div class="loff" id="loff">Sincronía <button data-o="-0.1" aria-label="Adelantar letra">−</button><b id="loffV">0,0 s</b><button data-o="0.1" aria-label="Atrasar letra">+</button><button class="rz" data-o="0">Reiniciar</button></div>
   <div class="lview" id="lview"><div class="lys" id="lys"></div></div>
@@ -892,6 +895,22 @@ function applyAll(){
 
 
 /* ---------- ui settings ---------- */
+/* lyrics background: 4 soft colour blobs drawn on a tiny canvas (one small layer instead of four giant ones) */
+const MS={cur:null,tgt:[[21,21,24],[58,42,74],[42,58,90],[74,42,58],[42,74,74]],last:0,raf:0,ph:Math.random()*100};
+function meshCol(c){const x=MS.p||(MS.p=document.createElement('canvas').getContext('2d'));x.fillStyle='#222';x.fillStyle=String(c).trim();const v=x.fillStyle;if(v[0]==='#')return [1,3,5].map(i=>parseInt(v.slice(i,i+2),16));const m=v.match(/[\d.]+/g);return m?m.slice(0,3).map(Number):[34,34,34]}
+function meshTarget(cs){try{MS.tgt=cs.slice(0,5).map(meshCol);if(!MS.cur)MS.cur=MS.tgt.map(c=>[...c]);meshKick()}catch(e){}}
+function meshDraw(T){const cv=document.getElementById('meshC');if(!cv)return;const x=cv.getContext('2d'),W=cv.width,H=cv.height;
+ const dt=MS.last?Math.min(.2,(T-MS.last)/1000):1;MS.last=T;if(!MS.cur)MS.cur=MS.tgt.map(c=>[...c]);const f=1-Math.exp(-dt/.45);
+ MS.cur.forEach((c,i)=>{for(let k=0;k<3;k++)c[k]+=(MS.tgt[i][k]-c[k])*f});
+ const s=T/1000/(+getComputedStyle(document.documentElement).getPropertyValue('--spd')||1)+MS.ph,rgb=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+ x.globalCompositeOperation='source-over';x.fillStyle=rgb(MS.cur[0],1);x.fillRect(0,0,W,H);
+ const P=[[.05,.02,19,.38,.3],[.95,.2,23,-.34,.4],[.1,.95,27,.4,-.36],[.9,.92,31,-.3,-.42]],R=Math.max(W,H)*.78;
+ P.forEach(([bx,by,per,ax,ay],i)=>{const u=(Math.sin(s*2*Math.PI/per/2)+1)/2,cx=(bx+ax*u)*W,cy=(by+ay*u*W/H*.9)*H,r=R*(1+.2*Math.sin(s/per*4+i)),c=MS.cur[i+1];
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,rgb(c,1));g.addColorStop(.32,rgb(c,.45));g.addColorStop(.66,rgb(c,0));x.fillStyle=g;x.fillRect(0,0,W,H)})}
+function meshLoop(T){cancelAnimationFrame(MS.raf);if(!$('#lyr').classList.contains('on'))return;
+ if(T-(MS.drawn||0)>=31){MS.drawn=T;meshDraw(T)}
+ if(S.ui.anim!=='off'&&!document.hidden)MS.raf=requestAnimationFrame(meshLoop)}
+function meshKick(){if($('#lyr')?.classList.contains('on'))MS.raf=requestAnimationFrame(meshLoop)}
 S.ui=Object.assign({dj:false,djLen:10,live:true,theme:'black',devEq:false,xfade:0,startVol:30,agc:false,style:'flag',blur:true,anim:'normal',lrcOnline:true,haptic:true,fps:60,lyOff:0,srcLrclib:true,srcNetease:true,srcOvh:true,coverAuto:true},S.ui||{});
 const fpsGate=st=>{const f=+S.ui.fps;if(!f)return true;const t=performance.now();if(t-(st.l||0)<1000/f-2)return false;st.l=t;return true};
 let favs=new Set(store.get('lm-favs',[]));let recent=store.get('lm-recent',[]);
@@ -1002,7 +1021,7 @@ function updateNow(){
 function heartUi(){const t=cur();const on=t&&favs.has(t.id);$$('.xH').forEach(b=>{b.classList.toggle('on',!!on);b.innerHTML=icon(on?'heartf':'heart')})}
 function tint(src){
  const np=$('#np'),fall=['#151518','#4b3a6b','#2f4f7a','#6b3a52','#2f6b6b'];
- const set=cs=>{const R=document.documentElement;cs.forEach((c,i)=>R.style.setProperty('--c'+i,c));R.style.setProperty('--npc',cs[0]);document.querySelector('meta[name=theme-color]').content=cs[0]};
+ const set=cs=>{const R=document.documentElement;cs.forEach((c,i)=>R.style.setProperty('--c'+i,c));meshTarget(cs);R.style.setProperty('--npc',cs[0]);document.querySelector('meta[name=theme-color]').content=cs[0]};
  if(!src){set(fall);return}
  const im=new Image();im.onload=()=>{try{
   const N=28,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data;
@@ -1543,7 +1562,7 @@ async function getLyrics(t){
 /* ---------- lyrics view ---------- */
 let LY=null,lyFor=null,lyRaf=0,lyActive=-2,manualY=null,manualT=0,lyY=0;
 const lyOpen=()=>$('#lyr').classList.contains('on');
-function openLyrics(on){$('#lyr').classList.toggle('on',on);$('#np').classList.toggle('lyon',on);if(!on)setTimeout(liveLoop,50);$$('.xL').forEach(b=>b.classList.toggle('on',on));if(on){lyActive=-2;lyrOnTrack(true)}else cancelAnimationFrame(lyRaf)}
+function openLyrics(on){$('#lyr').classList.toggle('on',on);if(on){MS.last=0;meshDraw(performance.now());meshKick()}else cancelAnimationFrame(MS.raf);$('#np').classList.toggle('lyon',on);if(!on)setTimeout(liveLoop,50);$$('.xL').forEach(b=>b.classList.toggle('on',on));if(on){lyActive=-2;lyrOnTrack(true)}else cancelAnimationFrame(lyRaf)}
 function lyMsg(html){$('#lys').className='lys';$('#lys').innerHTML='';$('#lview').querySelector('.lmsg')?.remove();if(html)$('#lview').insertAdjacentHTML('beforeend',`<div class="lmsg">${html}</div>`)}
 async function lyrOnTrack(force){
  const t=cur();if(!t)return;
@@ -1601,6 +1620,7 @@ function lyLoop(){
   $('#lys').style.setProperty('--y',lyY+'px');
  }
  // spring physics: each line chases its own target, released in cascade
+ if(!SP.top||T-SP.topAt>600){SP.vh=$('#lview').clientHeight||innerHeight;SP.top=new Float32Array(it.length);for(let i=0;i<it.length;i++)SP.top[i]=els[i].offsetTop;SP.topAt=T;SP.off=SP.off||new Uint8Array(it.length)}
  const dt=Math.min(.05,Math.max(.001,(T-(SP.last||T))/1000));SP.last=T;
  const k=fast?300:150,c=fast?30:19.5,ks=fast?420:240,cs=fast?36:26;
  for(let i=0;i<it.length;i++){
@@ -1609,6 +1629,7 @@ function lyLoop(){
   if(off){SP.y[i]=SP.tg[i];SP.s[i]=st}else{
    const f=-k*(SP.y[i]-SP.tg[i])-c*SP.v[i];SP.v[i]+=f*dt;SP.y[i]+=SP.v[i]*dt;
    const fs=-ks*(SP.s[i]-st)-cs*SP.sv[i];SP.sv[i]+=fs*dt;SP.s[i]+=SP.sv[i]*dt}
+  const vis=SP.top?(SP.top[i]-SP.y[i]>-SP.vh*.9&&SP.top[i]-SP.y[i]<SP.vh*1.9):true;if(vis===!!SP.off[i]){SP.off[i]=vis?0:1;els[i].classList.toggle('off',!vis);if(SP.py)SP.py[i]=NaN}if(!vis)continue;
   const ty=Math.round(-SP.y[i]*4)/4,sc=Math.round(SP.s[i]*2000)/2000;if(ty!==SP.py?.[i]||sc!==SP.ps?.[i]){(SP.py||(SP.py=new Float32Array(it.length).fill(NaN)))[i]=ty;(SP.ps||(SP.ps=new Float32Array(it.length).fill(NaN)))[i]=sc;els[i].style.transform=`translate3d(0,${ty}px,0) scale(${sc})`}
  }
  if(a>=0){
