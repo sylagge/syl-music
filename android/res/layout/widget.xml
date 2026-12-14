@@ -43,20 +43,26 @@
         android:layout_width="40dp"
         android:layout_height="48dp"
         android:background="@android:color/transparent"
+        android:scaleType="fitCenter"
+        android:padding="11dp"
         android:contentDescription="Anterior"
-        android:src="@android:drawable/ic_media_previous" />
+        android:src="@drawable/ic_prev" />
     <ImageButton
         android:id="@+id/w_play"
         android:layout_width="44dp"
         android:layout_height="48dp"
         android:background="@android:color/transparent"
+        android:scaleType="fitCenter"
+        android:padding="11dp"
         android:contentDescription="Reproducir o pausar"
-        android:src="@android:drawable/ic_media_play" />
+        android:src="@drawable/ic_play" />
     <ImageButton
         android:id="@+id/w_next"
         android:layout_width="40dp"
         android:layout_height="48dp"
         android:background="@android:color/transparent"
+        android:scaleType="fitCenter"
+        android:padding="11dp"
         android:contentDescription="Siguiente"
-        android:src="@android:drawable/ic_media_next" />
+        android:src="@drawable/ic_next" />
 </LinearLayout>

@@ -58,7 +58,10 @@ public class PlaybackService extends Service {
             if (!title.isEmpty()) update(); else if (!sharing) stopSelf();
         } else if ("line".equals(a)) {
             String l = nz(i.getStringExtra("line"));
-            if (!l.equals(line)) { line = l; if (!title.isEmpty()) update(); }
+            // lyric line on the lock screen: only while the screen is on, and at most every 2.5 s
+            boolean on = ((PowerManager) getSystemService(POWER_SERVICE)).isInteractive();
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (!l.equals(line)) { line = l; if (!title.isEmpty() && on && now - lastLine > 2500) { lastLine = now; update(); } }
         } else if (ACTION_UPDATE.equals(a)) {
             String nt = nz(i.getStringExtra("title"));
             if (!nt.equals(title)) line = "";
@@ -74,7 +77,7 @@ public class PlaybackService extends Service {
                 albumId = aid;
                 art = null;
                 MainActivity m = MainActivity.instance;
-                if (m != null && !aid.isEmpty()) { try { art = m.albumBitmap(Long.parseLong(aid)); } catch (Exception ignored) { } }
+                if (m != null && !aid.isEmpty()) { try { art = small(m.albumBitmap(Long.parseLong(aid))); } catch (Exception ignored) { } }
             }
             update();
         } else if ("toggle".equals(a) || "next".equals(a) || "prev".equals(a)) {
@@ -88,6 +91,16 @@ public class PlaybackService extends Service {
             stopSelf();
         }
         return START_NOT_STICKY;
+    }
+
+    long lastLine;
+    // the lock screen and media controls re-process the artwork on every update: keep it small
+    static Bitmap small(Bitmap b) {
+        if (b == null) return null;
+        int w = b.getWidth(), h = b.getHeight(), m = Math.max(w, h);
+        if (m <= 512) return b;
+        float k = 512f / m;
+        return Bitmap.createScaledBitmap(b, Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), true);
     }
 
     static String nz(String s) { return s == null ? "" : s; }
@@ -126,9 +139,9 @@ public class PlaybackService extends Service {
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(PendingIntent.getActivity(this, 8, open, PendingIntent.FLAG_IMMUTABLE))
                 .setDeleteIntent(act("close", 5))
-                .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_previous, "Anterior", act("prev", 1)).build())
-                .addAction(new Notification.Action.Builder(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "Pausa" : "Reproducir", act("toggle", 2)).build())
-                .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_next, "Siguiente", act("next", 3)).build())
+                .addAction(new Notification.Action.Builder(R.drawable.ic_prev, "Anterior", act("prev", 1)).build())
+                .addAction(new Notification.Action.Builder(playing ? R.drawable.ic_pause : R.drawable.ic_play, playing ? "Pausa" : "Reproducir", act("toggle", 2)).build())
+                .addAction(new Notification.Action.Builder(R.drawable.ic_next, "Siguiente", act("next", 3)).build())
                 .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
         Notification n = nb.build();
         WidgetProvider.push(this, title, artist, art, playing);

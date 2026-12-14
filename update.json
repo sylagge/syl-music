@@ -1,6 +1,6 @@
 {
-  "version": "1.20.0",
-  "notes": "Canvas automático: todos tus álbumes se animan solos con su portada al ritmo del bajo, sin descargar nada. 4 estilos (Cine, Líquido, Pulso, Luz); en 'Variado' cada álbum tiene el suyo. Cámbialo en Ajustes → Tema y estilo o en el menú Canvas de cada álbum. Si le pones el video de Apple a un álbum, ese tiene prioridad.",
-  "apk": "releases/Musica-1.20.0.apk",
-  "size": 375221
+  "version": "1.21.0",
+  "notes": "Arreglos: la cola ya abre; sin animaciones en las portadas; menos lag (las canciones se analizan solo en pausa); menos cortes en segundo plano (portada liviana en la pantalla de bloqueo, letra solo con pantalla encendida, audio más liviano); botones nítidos en el widget y la notificación; Dolby Atmos en el panel Sonido (si tu teléfono lo tiene).",
+  "apk": "releases/Musica-1.21.0.apk",
+  "size": 379598
 }

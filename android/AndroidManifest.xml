@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.musicalocal.app"
-    android:versionCode="31"
-    android:versionName="1.20.0">
+    android:versionCode="32"
+    android:versionName="1.21.0">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -18,6 +18,11 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
+    <queries>
+        <intent><action android:name="android.media.action.DISPLAY_AUDIO_EFFECT_CONTROL_PANEL" /></intent>
+        <package android:name="com.dolby.daxappui" />
+        <package android:name="com.dolby.dax2appUI" />
+    </queries>
     <application
         android:usesCleartextTraffic="true"
         android:label="Música"

@@ -351,10 +351,10 @@ body.glass.noblur .nav,body.glass.noblur .mini,body.glass.noblur .bigc{backdrop-
 #meshC{position:absolute;inset:0;width:100%;height:100%}
 .np.lyon .lay{visibility:hidden;transition:visibility 0s calc(var(--spd)*.4s)}
 .mesh i{position:absolute;width:110vmax;height:110vmax;border-radius:50%;background:radial-gradient(circle,var(--c) 0,color-mix(in srgb,var(--c) 45%,transparent) 32%,transparent 66%);will-change:transform}
-.mesh i:nth-child(1){--c:var(--c1);left:-40vmax;top:-45vmax;animation:mb1 calc(var(--spd)*19s) ease-in-out infinite alternate}
-.mesh i:nth-child(2){--c:var(--c2);right:-50vmax;top:-20vmax;animation:mb2 calc(var(--spd)*23s) ease-in-out infinite alternate}
-.mesh i:nth-child(3){--c:var(--c3);left:-30vmax;bottom:-55vmax;animation:mb3 calc(var(--spd)*27s) ease-in-out infinite alternate}
-.mesh i:nth-child(4){--c:var(--c4);right:-40vmax;bottom:-45vmax;animation:mb4 calc(var(--spd)*31s) ease-in-out infinite alternate}
+.mesh i:nth-child(1){--c:var(--c1);left:-40vmax;top:-45vmax}
+.mesh i:nth-child(2){--c:var(--c2);right:-50vmax;top:-20vmax}
+.mesh i:nth-child(3){--c:var(--c3);left:-30vmax;bottom:-55vmax}
+.mesh i:nth-child(4){--c:var(--c4);right:-40vmax;bottom:-45vmax}
 .mesh::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 110%,rgba(0,0,0,.55),transparent 60%),rgba(0,0,0,.18)}
 @keyframes mb1{to{transform:translate(38vmax,30vmax) rotate(70deg) scale(1.25)}}
 @keyframes mb2{to{transform:translate(-34vmax,40vmax) rotate(-60deg) scale(.85)}}
@@ -439,7 +439,7 @@ input[type=range]::-moz-range-thumb{width:var(--tw,0px);height:var(--tw,0px);bor
 .tt .foot .seek{margin-top:10px}
 .lyr{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;background:transparent;opacity:0;visibility:hidden;transition:opacity calc(var(--spd)*.35s),visibility 0s calc(var(--spd)*.35s);overflow:hidden}
 .lyr.on{opacity:1;visibility:visible;transition:opacity calc(var(--spd)*.35s)}
-.lbg{display:none;position:absolute;inset:-40%;background:var(--npc,#222) center/cover;filter:blur(70px) saturate(1.7) brightness(.62);animation:drift 38s ease-in-out infinite alternate}
+.lbg{display:none;position:absolute;inset:-40%;background:var(--npc,#222) center/cover;filter:blur(70px) saturate(1.7) brightness(.62)}
 .lbg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(255,255,255,.08),transparent 50%),rgba(0,0,0,.22)}
 @keyframes drift{0%{transform:rotate(0) scale(1)}50%{transform:rotate(12deg) scale(1.15)}100%{transform:rotate(-8deg) scale(1.05)}}
 .lhd{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:calc(var(--st) + 18px) 22px 10px;max-width:720px;width:100%;margin:0 auto}
@@ -551,6 +551,7 @@ input[type=range]::-moz-range-thumb{width:var(--tw,0px);height:var(--tw,0px);bor
    <div class="scard"><div class="sct"><span>Epicenter</span><em id="qIntV"></em><button class="sw" id="qEpi" role="switch" aria-label="Epicenter"></button></div><input type="range" id="qInt" min="0" max="100" aria-label="Intensidad Epicenter"></div>
    <div class="scard"><div class="sct"><span>Sonido espacial</span><em id="spNote">Mejor con audífonos</em></div>
     <div class="seg3" id="qSpace" role="radiogroup" aria-label="Sonido espacial"><button data-sp="off" role="radio">Normal</button><button data-sp="8d" role="radio">8D</button><button data-sp="hall" role="radio">Sala</button></div></div>
+   <div class="scard" id="qAtm" hidden><div class="sct"><span>Dolby Atmos</span><em id="atmNote"></em><button class="gbtn" id="atmGo" style="height:34px;font-size:13px;padding:0 14px;flex:none;margin-left:auto">Abrir</button></div></div>
    <div class="stiles">
     <button id="qSh"><svg class="i"><use href="#i-shuffle"/></svg><span>Aleatorio</span></button>
     <button id="qRp"><svg class="i"><use href="#i-repeat"/></svg><span>Repetir</span></button>
@@ -1005,7 +1006,7 @@ function buildGraph(){
  for(const a of AUS){const s=ctx.createMediaElementSource(a),lo=ctx.createBiquadFilter(),g=ctx.createGain();lo.type='lowshelf';lo.frequency.value=180;lo.gain.value=0;g.gain.value=a===au?1:0;s.connect(lo);lo.connect(g);g.connect(agcIn);XG.set(a,g);XL.set(a,lo)}src=XG.get(au);
  eqs=BANDS.map((f,i)=>{const b=ctx.createBiquadFilter();b.type=i===0?'lowshelf':i===9?'highshelf':'peaking';b.frequency.value=f;b.Q.value=1.25;return b});
  mix=ctx.createGain();hr=ctx.createGain();lim=ctx.createDynamicsCompressor();lim.knee.value=3;lim.attack.value=.005;lim.release.value=.25;
- clipIn=ctx.createGain();clipIn.gain.value=.5;clip=ctx.createWaveShaper();clip.oversample='4x';{const n=4096,c=new Float32Array(n);for(let i=0;i<n;i++){const x=(i/(n-1)*2-1)*2,a=Math.abs(x),k=.85;c[i]=Math.sign(x)*(a<k?a:k+(1-k)*Math.tanh((a-k)/(1-k)))}clip.curve=c}
+ clipIn=ctx.createGain();clipIn.gain.value=.5;clip=ctx.createWaveShaper();clip.oversample='none';{const n=4096,c=new Float32Array(n);for(let i=0;i<n;i++){const x=(i/(n-1)*2-1)*2,a=Math.abs(x),k=.85;c[i]=Math.sign(x)*(a<k?a:k+(1-k)*Math.tanh((a-k)/(1-k)))}clip.curve=c}
  limBy=ctx.createGain();outG=ctx.createGain();ana=ctx.createAnalyser();ana.fftSize=4096;ana.smoothingTimeConstant=.78;
  let n=pre;for(const b of eqs){n.connect(b);n=b}n.connect(mix);
  // Epicenter: detect bass at 2x sweep, divide by octave, shape around sweep
@@ -1264,7 +1265,7 @@ $('#np').addEventListener('click',e=>{
  else if(b.matches('.xL'))openLyrics(!lyOpen());
  else if(b.matches('.xSnd'))openSnd(true);
  else if(b.matches('.xMore')){const t=cur();if(t)songMenu(t)}
- else if(b.matches('.xQ')){if($('#upNext').firstElementChild&&S.ui.style==='flag'&&e.target.closest('.flag')){openQueue(true)}else openQueue(true)}
+ else if(b.matches('.xQ')){renderQueue();openQueue(true);hap(6)}
  else if(b.matches('.xH')){const t=cur();if(!t)return;favs.has(t.id)?favs.delete(t.id):favs.add(t.id);saveFav();heartUi();if(favs.has(t.id))heartBurst(b);toast(favs.has(t.id)?'Añadida a favoritas':'Quitada de favoritas')}
 });
 $('#qClose').onclick=()=>openQueue(false);
@@ -1277,8 +1278,15 @@ $('#snd').addEventListener('click',e=>{if(e.target.id==='snd')openSnd(false)});
  const up=()=>{if(y0==null)return;y0=null;P.style.transition='';P.style.transform='';if(dy>90)openSnd(false)};P.addEventListener('pointerup',up);P.addEventListener('pointercancel',up)}
 const SPN={off:'Mejor con audífonos','8d':'La música gira a tu alrededor',hall:'Como en una sala de concierto'};
 $('#qSpace').onclick=e=>{const k=e.target.closest('[data-sp]')?.dataset.sp;if(!k||k===S.space)return;S.space=k;applyAll();save();syncQuick();hap(8);logEv('info','Espacial: '+k)};
+function atmUi(){const c=$('#qAtm');if(!c)return;if(!NATIVE||PC||!AndroidBridge.soundFx){c.hidden=true;return}c.hidden=false;let f={};try{f=JSON.parse(AndroidBridge.soundFx())}catch(e){}ATM=f;
+ $('#atmNote').textContent=f.dolby?'Tu teléfono lo tiene: actívalo para esta música':f.spatial?('Audio espacial del teléfono: '+(f.spatialOn?'activado':'apagado')):'Tu teléfono no trae Dolby Atmos';
+ $('#atmGo').textContent=f.dolby||f.panel?'Abrir':'Ajustes'}
+let ATM={};
+$('#atmGo')&&($('#atmGo').onclick=()=>{let r='none';try{r=AndroidBridge.openSoundFx()}catch(e){}hap(8);
+ if(r==='settings')toast(ATM.spatial?'Busca “Audio espacial” en Sonido o en tus audífonos Bluetooth':'Tu teléfono no trae Dolby Atmos. Prueba 8D o Sala aquí arriba');else if(r==='none')toast('No se pudo abrir')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#snd').classList.contains('on'))atmUi()});
 $('#qAgc').onclick=()=>{S.ui.agc=!S.ui.agc;applyAll();save();syncQuick();toast(S.ui.agc?'Volumen parejo activado':'Volumen parejo desactivado')};
-function syncQuick(){djUi();const q=$('#qInt');q.value=S.inten;setP(q);$('#qEpi').setAttribute('aria-checked',S.epiOn);$('#qIntV').textContent=S.epiOn?S.inten+'%':'Apagado';q.disabled=!S.epiOn;$$('#qSpace [data-sp]').forEach(x=>x.setAttribute('aria-checked',x.dataset.sp===(S.space||'off')));$('#spNote').textContent=SPN[S.space||'off'];$('#qAgc').classList.toggle('on',!!S.ui.agc);$$('.xSnd').forEach(x=>x.classList.toggle('act',S.epiOn||(S.space||'off')!=='off'));$('#qSh').classList.toggle('on',shuffle);$('#qRp').classList.toggle('on',repeat>0);$('#qRp span').textContent=['Repetir','Repetir todo','Repetir 1'][repeat]}
+function syncQuick(){djUi();atmUi();const q=$('#qInt');q.value=S.inten;setP(q);$('#qEpi').setAttribute('aria-checked',S.epiOn);$('#qIntV').textContent=S.epiOn?S.inten+'%':'Apagado';q.disabled=!S.epiOn;$$('#qSpace [data-sp]').forEach(x=>x.setAttribute('aria-checked',x.dataset.sp===(S.space||'off')));$('#spNote').textContent=SPN[S.space||'off'];$('#qAgc').classList.toggle('on',!!S.ui.agc);$$('.xSnd').forEach(x=>x.classList.toggle('act',S.epiOn||(S.space||'off')!=='off'));$('#qSh').classList.toggle('on',shuffle);$('#qRp').classList.toggle('on',repeat>0);$('#qRp span').textContent=['Repetir','Repetir todo','Repetir 1'][repeat]}
 $('#qInt').oninput=e=>{S.inten=+e.target.value;setP(e.target);$('#qIntV').textContent=S.inten+'%';applyAll();save()};
 $('#qEpi').onclick=()=>{S.epiOn=!S.epiOn;applyAll();save();syncQuick()};
 $('#qSh').onclick=()=>{shuffle=!shuffle;if(queue.length){const t=cur();const rest=queue.filter((_,i)=>i!==qi);queue=[t,...(shuffle?shuffled(rest):rest.sort((a,b)=>a.i-b.i))];qi=0;renderQueue()}syncQuick()};
@@ -1445,7 +1453,7 @@ function styleV(){
  const pvFlag=`<div class="pv" style="background:#1d1530"><div style="position:absolute;inset:0 0 34% 0;background:linear-gradient(160deg,#6a5acd,#1f1640)"></div><div style="position:absolute;inset:0;background:linear-gradient(transparent 40%,#1d1530 66%)"></div><div style="position:absolute;left:18px;right:18px;bottom:20px"><div style="font-weight:800;font-size:18px">Canción</div><div style="font-size:12px;opacity:.7">Artista</div><div style="height:4px;border-radius:2px;background:rgba(255,255,255,.25);margin:12px 0"><div style="width:30%;height:100%;background:#fff;border-radius:2px"></div></div><div style="display:flex;justify-content:space-around;margin-top:14px">${icon('prev')}${icon('play')}${icon('next')}</div></div></div>`;
  const pvTT=`<div class="pv" style="background:#16120f"><div style="position:absolute;width:300px;height:300px;left:-90px;top:30px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 1.5px,#1c1c1c 1.5px 3px)"><div style="position:absolute;inset:31%;border-radius:50%;background:linear-gradient(135deg,#ff7a59,#a8326e)"></div></div><div style="position:absolute;right:30px;top:16px;width:8px;height:210px;background:#d6d6da;border-radius:4px;transform:rotate(-6deg);transform-origin:top"></div><div style="position:absolute;left:18px;bottom:20px"><div style="font-weight:800;font-size:18px">Canción</div><div style="font-size:12px;opacity:.7">Artista</div></div></div>`;
  const themes=`<div class="sec" style="margin-top:6px"><h2>Tema de la app</h2></div><div class="opt" style="margin-bottom:22px">${[['black','Negro'],['glass','Liquid Glass']].map(([k,l])=>`<button data-theme="${k}" class="${S.ui.theme===k?'on':''}">${l}</button>`).join('')}</div><div class="sec"><h2>Reproductor</h2></div>`;
- return themes+coverModeV()+`<div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Canvas automático</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Todos tus álbumes se animan solos con su portada, al ritmo del bajo. Sin descargar nada.</p></div><button class="sw" data-ui2="live" role="switch" aria-checked="${S.ui.live!==false}" aria-label="Canvas automático"></button></div><div class="chips" style="margin:12px 0 0;padding:0;flex-wrap:wrap">${[['auto','Variado'],...AUTO_ST].map(([k,n])=>`<button class="chip${(S.ui.cvAll||'auto')===k?' on':''}" data-cvall="${k}">${n}</button>`).join('')}</div><p style="margin:8px 0 0;color:var(--sub);font-size:12px">“Variado” le da a cada álbum un estilo distinto. Puedes cambiar el de un álbum desde su menú Canvas.</p></div><p style="color:var(--sub);margin:-6px 0 14px">Elige cómo se ve la pantalla de reproducción.</p><div class="styles">${[['flag','Portada','Portada a pantalla completa',pvFlag],['tt','Tocadiscos','Disco que gira y brazo',pvTT]].map(([k,n,d,pv])=>`<button class="sty${S.ui.style===k?' on':''}" data-sty="${k}">${pv}<div class="lb"><div><b>${n}</b><small>${d}</small></div><span>${S.ui.style===k?'En uso':'Usar'}</span></div></button>`).join('')}</div>`;
+ return themes+coverModeV()+`<p style="color:var(--sub);margin:-6px 0 14px">Elige cómo se ve la pantalla de reproducción.</p><div class="styles">${[['flag','Portada','Portada a pantalla completa',pvFlag],['tt','Tocadiscos','Disco que gira y brazo',pvTT]].map(([k,n,d,pv])=>`<button class="sty${S.ui.style===k?' on':''}" data-sty="${k}">${pv}<div class="lb"><div><b>${n}</b><small>${d}</small></div><span>${S.ui.style===k?'En uso':'Usar'}</span></div></button>`).join('')}</div>`;
 }
 function hideV(){
  const all=(LIBARR||[]).map(t=>({folder:t.folder||'',dur:(t.duration||0)/1000}));const by=new Map();for(const t of all){const k=fnorm(t.folder);by.set(k,(by.get(k)||0)+1)}
@@ -1485,7 +1493,7 @@ function detailV(){
  const d=view.detail;
  if(d.type==='recap')return recapV();
  if(d.type==='cvlist'){const al=lib.albums.filter(a=>a.list[0]),done=al.filter(a=>cvHas(a.list[0])),todo=al.filter(a=>!cvHas(a.list[0]));const row=a=>`<div class="row" style="cursor:default">${artHtml(a.art)}<div class="m"><b>${esc(a.name)}</b><span>${esc(a.artist||'')}</span></div>${cvHas(a.list[0])?`<button class="gbtn" data-cva="${esc(a.key)}" style="height:34px;font-size:13px;padding:0 14px;flex:none">✓ Cambiar</button>`:`<button class="wbtn" data-cvs="${esc(a.key)}" style="height:34px;font-size:13px;padding:0 14px;flex:none">Buscar</button><button class="gbtn" data-cvp="${esc(a.key)}" style="height:34px;font-size:13px;padding:0 14px;margin-left:6px;flex:none">Pegar</button>`}</div>`;
-  return back(TAB_LABEL[view.tab])+`<h1 style="font-size:30px;margin:8px 0 2px">Canvas de tus álbumes</h1><div style="color:var(--sub);font-size:14px;margin-bottom:10px">${al.length} de ${al.length} animados · ${done.length} con video de Apple</div><div style="height:6px;border-radius:3px;background:var(--fill,#222);overflow:hidden;margin-bottom:14px"><div style="height:100%;width:${al.length?done.length/al.length*100:0}%;background:linear-gradient(90deg,#ff375f,#5e5ce6)"></div></div><p style="color:var(--sub);font-size:14px;margin:0 0 14px">Todos tus álbumes ya se animan solos con el canvas automático. Esto es opcional, para poner el video original de Apple Music: “Buscar” copia el nombre y abre la página, copias el enlace del .mp4 y al volver la app te pregunta si lo pone.</p>`+(todo.length?`<div class="sec"><h2>Con canvas automático</h2></div>`+todo.map(row).join(''):'')+(done.length?`<div class="sec"><h2>Con video de Apple</h2></div>`+done.map(row).join(''):'')}
+  return back(TAB_LABEL[view.tab])+`<h1 style="font-size:30px;margin:8px 0 2px">Canvas de tus álbumes</h1><div style="color:var(--sub);font-size:14px;margin-bottom:10px">${done.length} de ${al.length} con video</div><div style="height:6px;border-radius:3px;background:var(--fill,#222);overflow:hidden;margin-bottom:14px"><div style="height:100%;width:${al.length?done.length/al.length*100:0}%;background:linear-gradient(90deg,#ff375f,#5e5ce6)"></div></div><p style="color:var(--sub);font-size:14px;margin:0 0 14px">Opcional: pon el video original de Apple Music a un álbum. “Buscar” copia el nombre y abre la página, copias el enlace del .mp4 y al volver la app te pregunta si lo pone.</p>`+(todo.length?`<div class="sec"><h2>Sin video</h2></div>`+todo.map(row).join(''):'')+(done.length?`<div class="sec"><h2>Con video de Apple</h2></div>`+done.map(row).join(''):'')}
  if(d.type==='smart'){const s=SMART.find(x=>x.k===d.key);if(!s)return null;const list=s.list();
   return back(TAB_LABEL[view.tab])+`<div class="ahead"><div class="art big4 smt" style="background:linear-gradient(135deg,${s.col})">${icon(s.ic)}</div><h2>${s.name}</h2><small>${list.length} ${list.length===1?'canción':'canciones'} · ${s.sub}</small>${list.length?`<div class="acts" style="margin:10px 0 14px"><button class="gbtn" data-a="m3uout" style="height:38px;font-size:14px">${icon('file')}Exportar .m3u</button></div>`:''}</div>`+(list.length?playBtns('sm')+songRows(list,{alb:1}):`<p class="muted">${s.empty}</p>`)}
  if(d.type==='pl'){const p=PL.get(d.key);if(!p)return null;const list=PL.tracks(p);
@@ -2006,7 +2014,7 @@ function backupV(){
 const LV={img:null,src:'',raf:0,tx:0,ty:0,gx:0,gy:0,bright:[],parts:[],prevE:0,start:performance.now(),f:{}};
 const AUTO_ST=[['cine','Cine','Se desliza lento por la portada, como una cámara'],['liquido','Líquido','La portada ondula como agua, más fuerte con el bajo'],['pulso','Pulso','Late con el bajo y deja un eco de la portada'],['luz','Luz','Partículas de luz con los colores de la portada']];
 function autoStyle(t){const id=cvId(t||{}),o=S.ui.cvst||{};if(o[id])return o[id];if(S.ui.cvAll&&S.ui.cvAll!=='auto')return S.ui.cvAll;let h=0;for(const c of String(t&&(t.albumId||t.album)||''))h=(h*31+c.charCodeAt(0))|0;return AUTO_ST[Math.abs(h)%4][0]}
-function liveOn(){return S.ui.live!==false&&S.ui.style==='flag'&&S.ui.anim!=='off'&&!!cur()?.art}
+function liveOn(){return false} // covers stay still (no cover animations)
 function liveCover(){
  const np=$('#np'),t=cur();
  if(!liveOn()){np.classList.remove('livec');cancelAnimationFrame(LV.raf);return}
@@ -2135,11 +2143,14 @@ async function anLoop(){
  if(anBusy)return;anBusy=true;
  try{while(true){if(document.hidden&&!au.paused){await new Promise(r=>setTimeout(r,4000));continue}
   if(CLIP.rec){await new Promise(r=>setTimeout(r,3000));continue}
-  const t=(DJ&&queue.find(x=>!AN.get(x.id)&&!x.ext))||tracks.find(x=>!AN.get(x.id)&&!x.ext);if(!t)break;
+  // while music plays only the Auto-DJ's next few songs get analyzed; the rest of the library waits for a pause (no lag)
+  const djNext=DJ&&queue.slice(qi,qi+4).find(x=>!AN.get(x.id)&&!x.ext);
+  if(!au.paused&&!djNext){await new Promise(r=>setTimeout(r,5000));if(!tracks.some(x=>!AN.get(x.id)&&!x.ext))break;continue}
+  const t=djNext||tracks.find(x=>!AN.get(x.id)&&!x.ext);if(!t)break;
   const r=await analyze(t);AN.put(t.id,r&&!r.fail?r:{fail:1});anCount++;
   const st=$('#anSt');if(st){const s=anStatus();st.textContent=`Analizadas ${s.d} de ${s.n} canciones`;$('#anBar').style.width=(s.d/s.n*100)+'%'}
   if(cur()===t)djUi();if(DJ&&!DJ.manual&&(queue.indexOf(t,qi+1)>qi||queue.length-qi<12)){clearTimeout(DJ.rt);DJ.rt=setTimeout(()=>{if(DJ&&!DJ.manual)djReorder()},4000)}
-  await new Promise(r=>setTimeout(r,au.paused?250:900))}}finally{anBusy=false}
+  await new Promise(r=>setTimeout(r,au.paused?400:2500))}}finally{anBusy=false}
 }
 
 /* ---------- Auto-DJ: harmonic order, tempo match, beat-aligned transitions ---------- */
@@ -2642,16 +2653,14 @@ AUS.forEach(a=>['play','pause'].forEach(ev=>a.addEventListener(ev,()=>{if(a===au
 document.addEventListener('visibilitychange',cvUpdate);
 const CV_SITE='https://bendodson.com/projects/apple-music-artwork-finder/';
 function cvStyleMenu(t){const id=cvId(t),curS=autoStyle(t);sheet('Estilo del canvas automático','“'+(t.album||t.title)+'”',[...AUTO_ST.map(([k,n,d])=>({ic:curS===k?'check':'film',label:n+' · '+d,fn:()=>{S.ui.cvst=S.ui.cvst||{};S.ui.cvst[id]=k;save();LV.dust=[];toast('Estilo: '+n)}})),...((S.ui.cvst||{})[id]?[{ic:'x',label:'Volver al estilo por defecto',fn:()=>{delete S.ui.cvst[id];save();LV.dust=[];toast('Estilo por defecto')}}]:[])])}
-function canvasMenu(t){const id=cvId(t),has=cvHas(t);if(!NATIVE||PC||!AndroidBridge.pickCanvas){cvStyleMenu(t);return}
- sheet('Canvas de “'+(t.album||t.title)+'”',has?'Este álbum usa tu video.':'Este álbum ya tiene canvas automático. Si quieres, ponle el video original de Apple Music.',[
-  ...(has?[]:[{ic:'film',label:'Estilo del canvas automático ('+AUTO_ST.find(s=>s[0]===autoStyle(t))[1]+')',fn:()=>cvStyleMenu(t)}]),
+function canvasMenu(t){const id=cvId(t),has=cvHas(t);if(!NATIVE||PC||!AndroidBridge.pickCanvas){toast('Disponible en la app del teléfono');return}
+ sheet('Canvas de “'+(t.album||t.title)+'”','Un video corto opcional que se repite detrás del reproductor mientras suena este álbum.',[
   {ic:'search',label:'Buscar el canvas (copia el nombre y abre la página)',fn:()=>cvFind(t)},
   {ic:'plus',label:'Pegar enlace del video',fn:()=>cvPaste(t)},
   {ic:'film',label:has?'Cambiar por un video del teléfono':'Elegir video del teléfono (.mp4)',fn:()=>{toast('Elige el video del canvas');AndroidBridge.pickCanvas(id)}},
   {ic:'note',label:'¿Cómo funciona?',fn:()=>canvasHelp(t)},
   ...(has?[{ic:'x',label:'Quitar el canvas',danger:1,fn:()=>{try{AndroidBridge.deleteCanvas(id)}catch(e){}CV.set.delete(id);cvUpdate();render(true);toast('Canvas quitado')}}]:[])])}
 function canvasHelp(t){sheet('Cómo poner el canvas de Apple Music','1. Toca “Buscar el canvas”: el nombre del álbum se copia y se abre Apple Music Artwork Finder.\n2. En la página pega el nombre en el buscador y elige tu álbum.\n3. Si tiene animación, mantén presionado el enlace del video .mp4 (mejor el vertical) y elige “Copiar dirección del enlace”.\n4. Vuelve a Música: la app detecta el enlace y te pregunta si lo pone. También puedes tocar “Pegar enlace del video”.',[{ic:'search',label:'Abrir Apple Music Artwork Finder',fn:()=>{location.href=CV_SITE}},{ic:'film',label:'Ya lo tengo: elegir video',fn:()=>{AndroidBridge.pickCanvas(cvId(t))}}])}
-addEventListener('cvst',e=>{S.ui.cvAll=e.detail;LV.dust=[]});
 window.cvOpenList=()=>{view.detail={type:'cvlist'};render();scrollTo(0,0)};
 window.nativeCanvas=(id,ok,err)=>{CV.busy=false;if(ok){if(CV.pending&&CV.pending.id===id)CV.pending=null;CV.set.add(id);CV.ver[id]=Date.now();toast('¡Canvas listo!');hap(15);logEv('info','Canvas agregado al álbum '+id);cvUpdate();render(true)}
  else if(err!=='cancel')toast(err==='hls'?'Ese enlace es de streaming (.m3u8). Copia el enlace del video .mp4.':err==='tipo'?'Ese enlace no es un video. Copia el enlace del .mp4.':err==='https'?'El enlace tiene que empezar con https://':'No se pudo bajar el video'+(err==='grande'?' (máximo 120 MB)':/^HTTP/.test(err)?' ('+err+')':''))};

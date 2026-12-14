@@ -31,7 +31,7 @@ public class WidgetProvider extends AppWidgetProvider {
         v.setTextViewText(R.id.w_artist, lastArtist);
         if (lastArt != null) v.setImageViewBitmap(R.id.w_art, lastArt);
         else v.setImageViewResource(R.id.w_art, R.mipmap.ic_launcher);
-        v.setImageViewResource(R.id.w_play, lastPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
+        v.setImageViewResource(R.id.w_play, lastPlaying ? R.drawable.ic_pause : R.drawable.ic_play);
         Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent po = PendingIntent.getActivity(c, 99, open, PendingIntent.FLAG_IMMUTABLE);
         v.setOnClickPendingIntent(R.id.w_root, po);

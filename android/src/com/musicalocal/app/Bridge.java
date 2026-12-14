@@ -271,4 +271,47 @@ public class Bridge {
             else a.startService(i);
         } catch (Exception ignored) { }
     }
+
+    // ---------- Dolby Atmos / audio espacial del teléfono ----------
+    @JavascriptInterface public String soundFx() {
+        org.json.JSONObject o = new org.json.JSONObject();
+        try {
+            boolean dolby = false; String name = "";
+            for (android.media.audiofx.AudioEffect.Descriptor d : android.media.audiofx.AudioEffect.queryEffects()) {
+                String n = (d.name + " " + d.implementor).toLowerCase();
+                if (n.contains("dolby") || n.contains("dap") && n.contains("atmos")) { dolby = true; name = d.name; break; }
+            }
+            if (!dolby) { try { a.getPackageManager().getPackageInfo("com.dolby.daxappui", 0); dolby = true; name = "Dolby Atmos"; } catch (Exception ignored) { } }
+            if (!dolby) { try { a.getPackageManager().getPackageInfo("com.dolby.dax2appUI", 0); dolby = true; name = "Dolby Atmos"; } catch (Exception ignored) { } }
+            o.put("dolby", dolby); o.put("name", name);
+            String brand = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase();
+            o.put("brand", brand);
+            Intent fx = new Intent(android.media.audiofx.AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL);
+            o.put("panel", fx.resolveActivity(a.getPackageManager()) != null);
+            if (Build.VERSION.SDK_INT >= 32) {
+                android.media.Spatializer sp = ((android.media.AudioManager) a.getSystemService(android.content.Context.AUDIO_SERVICE)).getSpatializer();
+                o.put("spatial", sp.getImmersiveAudioLevel() != android.media.Spatializer.SPATIALIZER_IMMERSIVE_LEVEL_NONE);
+                o.put("spatialOn", sp.isEnabled() && sp.isAvailable());
+            }
+        } catch (Exception ignored) { }
+        return o.toString();
+    }
+    @JavascriptInterface public String openSoundFx() {
+        final String[] r = {"none"};
+        try {
+            Intent fx = new Intent(android.media.audiofx.AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL)
+                    .putExtra(android.media.audiofx.AudioEffect.EXTRA_AUDIO_SESSION, 0)
+                    .putExtra(android.media.audiofx.AudioEffect.EXTRA_PACKAGE_NAME, a.getPackageName())
+                    .putExtra(android.media.audiofx.AudioEffect.EXTRA_CONTENT_TYPE, android.media.audiofx.AudioEffect.CONTENT_TYPE_MUSIC);
+            if (fx.resolveActivity(a.getPackageManager()) != null) { a.ui.post(() -> { try { a.startActivityForResult(fx, 41); } catch (Exception ignored) { } }); return "panel"; }
+            for (String pkg : new String[]{"com.dolby.daxappui", "com.dolby.dax2appUI"}) {
+                Intent l = a.getPackageManager().getLaunchIntentForPackage(pkg);
+                if (l != null) { a.ui.post(() -> { try { a.startActivity(l); } catch (Exception ignored) { } }); return "app"; }
+            }
+            Intent st = new Intent(android.provider.Settings.ACTION_SOUND_SETTINGS);
+            a.ui.post(() -> { try { a.startActivity(st); } catch (Exception ignored) { } });
+            r[0] = "settings";
+        } catch (Exception ignored) { }
+        return r[0];
+    }
 }
