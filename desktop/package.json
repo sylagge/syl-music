@@ -1,7 +1,7 @@
 {
   "name": "musica-pc",
   "productName": "Música",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Música: reproductor de música local con Epicenter, letras y conexión con tu teléfono",
   "main": "main.js",
   "author": "sylagge",
@@ -28,6 +28,7 @@
       "main.js",
       "preload.js",
       "phone.js",
+      "discord.js",
       "package.json",
       "icon.png",
       "app/**"

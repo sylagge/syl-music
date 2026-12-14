@@ -1395,12 +1395,13 @@ function settingsV(){
  if(view.sub==='behav')return back('Ajustes')+head('Comportamiento')+behavV();
  if(view.sub==='hide')return back('Ajustes')+head('Audios ocultos')+hideV();
  if(view.sub==='phone')return back('Ajustes')+head('Tu teléfono')+phoneV();
+ if(view.sub==='discord')return back('Ajustes')+head('Discord')+discordV();
  if(view.sub==='pcdirs')return back('Ajustes')+head('Carpetas de música')+pcDirsV();
  if(view.sub==='about')return back('Ajustes')+head('Acerca de')+`<div class="bigc"><span style="color:var(--sub);font-size:13px">Versión</span><div class="about">${esc(appVer())}</div><p style="color:var(--sub);margin:10px 0 16px">Reproductor local con ecualizador de 10 bandas y realce de graves por síntesis de subarmónicos. Sin cuentas ni anuncios: tu música se queda en tu dispositivo.</p>${NATIVE?`<button class="wbtn" data-a="upd">Buscar actualizaciones</button>`:''}</div>`;
- const RC={lab:'#ff375f',style:'#bf5af2',play:'#30d158',backup:'#0a84ff',behav:'#ff9f0a',hide:'#64d2ff',phone:'#30d158',pcdirs:'#ffd60a',report:'#ff453a',about:'#8e8e93'};
+ const RC={discord:'#5865f2',lab:'#ff375f',style:'#bf5af2',play:'#30d158',backup:'#0a84ff',behav:'#ff9f0a',hide:'#64d2ff',phone:'#30d158',pcdirs:'#ffd60a',report:'#ff453a',about:'#8e8e93'};
  const row=(k,ic,t,s)=>`<button class="setrow" data-sub="${k}"><span class="ti" style="${RC[k]?`background:${RC[k]};color:#fff`:''}">${icon(ic)}</span><b>${t}${s?`<small>${s}</small>`:''}</b>${icon('chev')}</button>`;
  return head('Ajustes')+`<div class="reco"><span>Recomendado</span><button class="setrow" data-sub="lab"><span class="ti">${icon('bars')}</span><b>Configura el ecualizador<small>Ajustes › Audio Lab</small></b>${icon('chev')}</button></div>`
-  +(PC?row('phone','phone','Conectar con el teléfono',PHN.conn?'Conectado a '+PHN.conn.name:'Pasa canciones de tu celular a esta computadora')+row('pcdirs','folder','Carpetas de música',pcDirs().folders.length+' '+(pcDirs().folders.length===1?'carpeta':'carpetas')):'')
+  +(PC?row('phone','phone','Conectar con el teléfono',PHN.conn?'Conectado a '+PHN.conn.name:'Pasa canciones de tu celular a esta computadora')+row('discord','cast','Discord',pcDisc().on?(pcDisc().connected?'Mostrando lo que escuchas':'Activado · abre Discord en esta PC'):'Apagado')+row('pcdirs','folder','Carpetas de música',pcDirs().folders.length+' '+(pcDirs().folders.length===1?'carpeta':'carpetas')):'')
   +row('lab','bars','Audio Lab','Ecualizador, Epicenter y limitador')
   +row('style','palette','Tema y estilo',(S.ui.theme==='glass'?'Liquid Glass':'Negro')+' · '+(S.ui.style==='tt'?'Tocadiscos':'Portada'))
   +row('play','play','Reproducción','Transición, volumen parejo y temporizador')
@@ -1505,6 +1506,7 @@ document.addEventListener('click',e=>{
   if(k==='newpl'){PL.create()}
   if(k==='hero'){const t=tracks.find(x=>x.id===a.dataset.id);if(!t)return;if(cur()===t)toggle();else playList(tracks,tracks.indexOf(t));setTimeout(()=>render(true),120)}
   if(k==='pfav'){const l=tracks.filter(t=>favs.has(t.id));if(l.length)playList(l,Math.random()*l.length|0,true)}
+  if(k==='discsw'){const on=a.getAttribute('aria-checked')!=='true';try{AndroidBridge.pcDiscord(on)}catch(err){}a.setAttribute('aria-checked',on);setTimeout(()=>{if(view.sub==='discord')render()},1500)}
   if(k==='pcadd'){try{AndroidBridge.pcAddFolder()}catch(err){}}
   if(k==='pcrm'){try{AndroidBridge.pcRemoveFolder(a.dataset.p)}catch(err){}}
   if(k==='pcopen'){try{AndroidBridge.pcOpen(a.dataset.p)}catch(err){}}
@@ -2430,6 +2432,10 @@ $('#shrAdj').oninput=e=>{S.ui.shareAdj=+e.target.value;$('#shrAdjV').textContent
 AUS.forEach(a=>['play','pause','seeked','ratechange'].forEach(ev=>a.addEventListener(ev,()=>{if(a===au)shareSend()})));
 
 /* ---------- PC: music folders and the phone link ---------- */
+function pcDisc(){try{return JSON.parse(AndroidBridge.pcDiscordState())}catch(e){return {on:false,connected:false}}}
+function discordV(){const d=pcDisc();return `<div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Mostrar lo que escucho</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Tu perfil de Discord muestra “Escuchando Música” con la canción, el artista, la portada y el tiempo.</p></div><button class="sw" data-a="discsw" role="switch" aria-checked="${d.on}" aria-label="Mostrar en Discord"></button></div>
+ <p style="margin:12px 0 0;font-size:14px;color:${d.connected?'#30d158':'var(--sub)'}">${!d.on?'Apagado.':d.connected?'● Conectado a Discord':'Esperando a Discord: ábrelo en esta computadora (la app de escritorio, no la web).'}</p></div>
+ <p class="muted" style="font-size:13px">Si no aparece, en Discord ve a Configuración → Privacidad de actividad y activa “Compartir mi actividad”.</p>`}
 function pcDirs(){try{return JSON.parse(AndroidBridge.pcFolders())}catch(e){return {folders:[],dl:''}}}
 window.pcFoldersChanged=()=>{if(view.sub==='pcdirs'||view.tab==='settings')render()};
 function pcDirsV(){const d=pcDirs();return `<p style="color:var(--sub);margin:-4px 0 14px;font-size:14px">La app muestra la música de estas carpetas (y de sus subcarpetas). Las canciones que pases desde el teléfono se guardan en <b style="color:var(--ink)">${esc(d.dl)}</b>.</p>

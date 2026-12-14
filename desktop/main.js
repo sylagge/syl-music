@@ -6,6 +6,7 @@ const http = require('http'), crypto = require('crypto');
 const path = require('path'), fs = require('fs'), os = require('os');
 const { Readable } = require('stream');
 const phone = require('./phone');
+const discord = require('./discord');
 
 
 const AUD = /\.(mp3|flac|m4a|aac|ogg|oga|opus|wav|aif|aiff|wma)$/i;
@@ -164,13 +165,18 @@ const sync = {
   deviceInfo() { return JSON.stringify({ model: os.hostname(), manufacturer: 'PC', android: 'Windows ' + os.release(), sdk: 0, webview: process.versions.chrome, app: VERSION }); },
   appVersion() { return VERSION; },
   pcFolders() { return JSON.stringify({ folders: cfg.folders, dl: cfg.dl }); },
+  pcDiscordState() { return JSON.stringify({ on: cfg.discord !== false, connected: discord.connected() }); },
 };
 
 // ---------- bridge: fire-and-forget calls ----------
 let fileOut = null;
 const calls = {
   requestLibrary: () => scan(),
-  nowPlaying(title, artist) { if (win) win.setTitle(title ? `${title}${artist ? ' — ' + artist : ''} · Música` : 'Música'); },
+  nowPlaying(title, artist, album, playing, id, dur, pos) {
+    if (win) win.setTitle(title ? `${title}${artist ? ' — ' + artist : ''} · Música` : 'Música');
+    discord.update({ title, artist, album, playing: !!playing, dur: (+dur || 0) / 1000, pos: (+pos || 0) / 1000 });
+  },
+  pcDiscord(on) { cfg.discord = !!on; saveCfg(); discord.setEnabled(!!on); },
   async httpGet(id, url) {
     let code = 0, body = '';
     try {
@@ -286,6 +292,7 @@ else {
   app.whenReady().then(async () => {
     loadCfg();
     await startServer();
+    discord.init(cfg.discord !== false);
     await session.defaultSession.cookies.set({ url: `http://127.0.0.1:${PORT}`, name: 'mk', value: TOKEN, httpOnly: true, sameSite: 'strict' });
     createWindow();
   });
