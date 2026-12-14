@@ -1468,6 +1468,7 @@ document.addEventListener('click',e=>{
   if(k==='phnone'){PHN.sel.clear();render(true)}
   if(k==='phdl'){phoneDownload()}
   if(k==='phcancel'){try{AndroidBridge.pcCancel()}catch(err){}}
+  if(k==='phlisten'){if(PHN.conn&&PHN.pin){try{AndroidBridge.pcListen(PHN.conn.ip,PHN.conn.port,PHN.pin);toast('Abriendo Escuchar juntos…')}catch(err){}}}
   if(k==='phout'){PHN.conn=null;PHN.lib=[];PHN.sel.clear();PHN.pick=null;render()}
   if(k==='phonly'){PHN.only=!PHN.only;render(true)}
   if(k==='voice'){e.preventDefault();voiceStart()}
@@ -2389,7 +2390,7 @@ function pcDirsV(){const d=pcDirs();return `<p style="color:var(--sub);margin:-4
 const PHN={phones:null,scanning:false,pick:null,conn:null,lib:[],sel:new Set(),err:'',only:true,dl:null,q:''};
 function phoneScan(){PHN.scanning=true;PHN.phones=null;PHN.err='';render();try{AndroidBridge.pcScanPhones()}catch(e){}}
 window.pcPhones=r=>{PHN.scanning=false;PHN.phones=r.phones||[];PHN.nets=r.nets||[];if(PHN.phones.length===1&&!PHN.pick)PHN.pick=PHN.phones[0];if(view.sub==='phone')render()};
-function phoneGo(){const pin=($('#phPin')?.value||'').replace(/\D/g,'');if(pin.length!==6){toast('El código tiene 6 números');return}PHN.err='';PHN.busy=true;render();try{AndroidBridge.pcConnect(PHN.pick.ip,PHN.pick.port,pin)}catch(e){}}
+function phoneGo(){const pin=($('#phPin')?.value||'').replace(/\D/g,'');if(pin.length!==6){toast('El código tiene 6 números');return}PHN.err='';PHN.pin=pin;PHN.busy=true;render();try{AndroidBridge.pcConnect(PHN.pick.ip,PHN.pick.port,pin)}catch(e){}}
 const phKey=(t,a)=>plainN(t)+'|'+plainN(a);
 window.pcPhoneLib=r=>{PHN.busy=false;if(!r.ok){PHN.err=r.err;if(view.sub==='phone')render();return}
  const mine=new Set(tracks.map(t=>phKey(t.title,t.artist))),mineF=new Set(tracks.map(t=>(t.fname||'').toLowerCase()).filter(Boolean));
@@ -2398,6 +2399,8 @@ window.pcPhoneLib=r=>{PHN.busy=false;if(!r.ok){PHN.err=r.err;if(view.sub==='phon
  PHN.sel=new Set(PHN.lib.filter(x=>!x.have).map(x=>x.id));PHN.only=PHN.lib.some(x=>!x.have);logEv('info',`Teléfono conectado: ${PHN.conn.name} (${PHN.lib.length} canciones)`);if(view.sub==='phone')render()};
 function phBind(){const phq=$('#phQ');if(phq)phq.oninput=()=>{PHN.q=phq.value;render(true)};const pp=$('#phPin');if(pp)pp.onkeydown=e=>{if(e.key==='Enter')phoneGo()}}
 function phoneDownload(){const L=PHN.lib.filter(x=>PHN.sel.has(x.id));if(!L.length){toast('Elige canciones para pasar');return}PHN.dl={i:0,n:L.length,title:'',pct:0};render();try{AndroidBridge.pcDownload(JSON.stringify(L))}catch(e){}}
+window.pcListenFail=()=>toast('No pude abrir Escuchar juntos. ¿Sigue abierta esa pantalla en el teléfono?');
+window.pcListenClosed=()=>{};
 window.pcDl=p=>{PHN.dl=p;const b=$('#phDl');if(b){b.querySelector('i').style.width=((p.i-1+p.pct/100)/p.n*100)+'%';$('#phDlT').textContent=`Pasando ${p.i} de ${p.n} · ${p.title}`}};
 window.pcDlDone=r=>{PHN.dl=null;toast(r.cancelled?'Se detuvo la copia':r.fail?`${r.ok} canciones pasadas · ${r.fail} fallaron`:(r.ok===1?'1 canción pasada':r.ok+' canciones pasadas'));logEv('info',`Copiadas ${r.ok} canciones del teléfono${r.fail?' ('+r.fail+' fallaron)':''}`);
  PHN.lib.forEach(x=>{if(PHN.sel.has(x.id)&&!r.cancelled)x.have=true});PHN.sel=new Set(PHN.lib.filter(x=>!x.have&&PHN.sel.has(x.id)).map(x=>x.id));if(view.sub==='phone')render()};
@@ -2406,7 +2409,8 @@ function phoneV(){
   <div id="phDl"><div class="dlbar"><i style="width:${p.n?((Math.max(0,p.i-1)+p.pct/100)/p.n*100):0}%"></i></div><p id="phDlT" style="margin:0;color:var(--sub);font-size:13px">${p.i?`Pasando ${p.i} de ${p.n} · ${esc(p.title)}`:'Empezando…'}</p></div>
   <button class="gbtn" data-a="phcancel" style="margin-top:12px">Detener</button></div>`}
  if(PHN.conn){const L=PHN.lib,q=plainN(PHN.q),nw=L.filter(x=>!x.have).length;let vis=L.filter(x=>(!PHN.only||!x.have)&&(!q||plainN(x.title+' '+x.artist+' '+x.album).includes(q)));const more=vis.length>500?vis.length-500:0;vis=vis.slice(0,500);
-  return `<div class="bigc"><div class="phc"><span class="ti">${icon('phone')}</span><div style="flex:1"><h3 style="margin:0;font-size:18px">${esc(PHN.conn.name)}</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">${L.length} canciones · ${nw?`<b style="color:#30d158">${nw} que no tienes</b>`:'ya tienes todas'}</p></div><button class="gbtn" data-a="phout" style="height:34px;font-size:13px">Desconectar</button></div></div>
+  return `<div class="bigc"><div class="phc"><span class="ti">${icon('phone')}</span><div style="flex:1"><h3 style="margin:0;font-size:18px">${esc(PHN.conn.name)}</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">${L.length} canciones · ${nw?`<b style="color:#30d158">${nw} que no tienes</b>`:'ya tienes todas'}</p></div><button class="gbtn" data-a="phout" style="height:34px;font-size:13px">Desconectar</button></div>
+  <div class="phc" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"><div style="flex:1"><b style="font-size:15px">Escuchar al mismo tiempo</b><p style="margin:2px 0 0;color:var(--sub);font-size:13px">La computadora suena sincronizada con lo que pongas en el teléfono.</p></div><button class="wbtn" data-a="phlisten" style="height:40px">${icon('cast')}Escuchar juntos</button></div></div>
   <label class="srch">${icon('search')}<input id="phQ" type="search" placeholder="Buscar en el teléfono" value="${esc(PHN.q)}" autocomplete="off"></label>
   <div class="acts" style="margin-bottom:10px;flex-wrap:wrap"><button class="wbtn" data-a="phdl">${icon('down')}Pasar a la PC (<span id="phCnt">${PHN.sel.size}</span>)</button><button class="gbtn" data-a="phnew">Elegir todas las nuevas</button><button class="gbtn" data-a="phnone">Ninguna</button><button class="gbtn" data-a="phonly">${PHN.only?'Ver todas':'Solo las que no tengo'}</button></div>
   <div id="phList">${vis.map(x=>`<div class="prow${PHN.sel.has(x.id)?' on':''}" data-ph="${x.id}"><i class="ck"></i><div class="m"><b>${esc(x.title)}</b><span>${esc([x.artist,x.album].filter(Boolean).join(' · '))}${x.dur?' · '+fmtT(x.dur):''}</span></div>${x.have?'<em class="have">Ya la tienes</em>':''}</div>`).join('')||'<p class="muted">No hay canciones para mostrar.</p>'}${more?`<p class="muted">Y ${more} más: usa el buscador.</p>`:''}</div>`}

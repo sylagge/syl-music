@@ -13,7 +13,7 @@ const MIME = { mp3: 'audio/mpeg', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'au
 const LYRIC_HOSTS = ['lrclib.net', 'music.163.com', 'api.lyrics.ovh', 'itunes.apple.com', 'raw.githubusercontent.com'];
 const VERSION = require('./package.json').version;
 
-let win = null, cfg = null, cache = {}, byId = new Map(), scanning = false, rescanAgain = false;
+let win = null, listenWin = null, cfg = null, cache = {}, byId = new Map(), scanning = false, rescanAgain = false;
 const UD = () => app.getPath('userData');
 const cfgPath = () => path.join(UD(), 'config.json');
 const cachePath = () => path.join(UD(), 'library-cache.json');
@@ -251,6 +251,18 @@ const calls = {
     scan();
   },
   pcCancel() { phone.cancel(); },
+  pcListen(ip, port, pin) {
+    // the phone's own "Escuchar juntos" page, in its own window, started automatically
+    js("window.nativeCommand&&nativeCommand('pause')");
+    if (listenWin && !listenWin.isDestroyed()) { listenWin.focus(); return; }
+    listenWin = new BrowserWindow({ width: 460, height: 820, minWidth: 360, minHeight: 560, backgroundColor: '#000000', title: 'Escuchar juntos · Música', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
+      webPreferences: { contextIsolation: true, nodeIntegration: false, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false } });
+    listenWin.setMenuBarVisibility(false);
+    listenWin.webContents.on('did-finish-load', () => listenWin.webContents.executeJavaScript("setTimeout(()=>{const g=document.getElementById('go');g&&g.click()},500)").catch(() => {}));
+    listenWin.webContents.on('did-fail-load', () => js("window.pcListenFail&&pcListenFail()"));
+    listenWin.on('closed', () => { listenWin = null; js("window.pcListenClosed&&pcListenClosed()"); });
+    listenWin.loadURL(`http://${ip}:${+port}/?k=${encodeURIComponent(pin)}`);
+  },
 };
 
 ipcMain.on('sync', (e, name, args) => { try { e.returnValue = sync[name] ? sync[name](...args) : ''; } catch (er) { e.returnValue = ''; } });
