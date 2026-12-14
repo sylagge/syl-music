@@ -1,6 +1,6 @@
 {
-  "version": "1.18.0",
-  "notes": "Nuevo: canvas para tus álbumes. En un álbum toca Canvas y elige un video .mp4 (por ejemplo, el que descargas con Apple Music Artwork Finder): se repite detrás del reproductor cada vez que suena ese álbum.",
-  "apk": "releases/Musica-1.18.0.apk",
+  "version": "1.19.0",
+  "notes": "Canvas más fácil: pega el enlace del video y la app lo baja sola. Nueva lista 'Canvas de tus álbumes' (en Biblioteca → Álbumes) con Buscar y Pegar en cada álbum; al volver de la página la app detecta el enlace copiado y te pregunta si lo pone.",
+  "apk": "releases/Musica-1.19.0.apk",
   "size": 371125
 }

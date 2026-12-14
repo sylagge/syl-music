@@ -208,6 +208,44 @@ public class Bridge {
     // ---------- album canvas (user-provided looping video) ----------
     @JavascriptInterface public void pickCanvas(String albumId) { a.ui.post(() -> a.extras.pickCanvas(albumId)); }
     @JavascriptInterface public void deleteCanvas(String albumId) { a.canvasFile(albumId).delete(); }
+    @JavascriptInterface public void copy(String text) { a.ui.post(() -> { try { ((android.content.ClipboardManager) a.getSystemService(android.content.Context.CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("Música", text)); } catch (Exception ignored) { } }); }
+    @JavascriptInterface public String clipText() {
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) a.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+            android.content.ClipData c = cm.getPrimaryClip();
+            if (c == null || c.getItemCount() == 0) return "";
+            CharSequence t = c.getItemAt(0).coerceToText(a);
+            return t == null ? "" : t.toString();
+        } catch (Exception e) { return ""; }
+    }
+    /** Downloads a canvas video from a link the user pasted (https only, up to 120 MB, must be a video). */
+    @JavascriptInterface public void canvasFromUrl(final String albumId, final String url) {
+        new Thread(() -> {
+            String err = "";
+            java.io.File f = a.canvasFile(albumId), tmp = new java.io.File(f.getPath() + ".part");
+            try {
+                java.net.URL u = new java.net.URL(url);
+                if (!"https".equals(u.getProtocol())) throw new Exception("https");
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
+                c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setInstanceFollowRedirects(true);
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) Musica");
+                int code = c.getResponseCode();
+                if (code >= 400) throw new Exception("HTTP " + code);
+                String ct = String.valueOf(c.getContentType()).toLowerCase();
+                if (ct.contains("mpegurl")) throw new Exception("hls");
+                if (!ct.startsWith("video/") && !ct.contains("octet-stream") && !ct.contains("mp4")) throw new Exception("tipo");
+                f.getParentFile().mkdirs();
+                long n = 0;
+                try (java.io.InputStream in = c.getInputStream(); java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                    byte[] b = new byte[65536]; int k;
+                    while ((k = in.read(b)) > 0) { n += k; if (n > 120L * 1024 * 1024) throw new Exception("grande"); out.write(b, 0, k); }
+                }
+                if (n < 10000) throw new Exception("tipo");
+                if (!tmp.renameTo(f)) throw new Exception("guardar");
+            } catch (Exception e) { err = String.valueOf(e.getMessage()); tmp.delete(); }
+            a.js("window.nativeCanvas&&nativeCanvas(" + org.json.JSONObject.quote(albumId) + "," + err.isEmpty() + "," + org.json.JSONObject.quote(err) + ")");
+        }).start();
+    }
     @JavascriptInterface public String canvasList() {
         org.json.JSONArray arr = new org.json.JSONArray();
         java.io.File[] fs = new java.io.File(a.getFilesDir(), "canvas").listFiles();

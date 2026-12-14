@@ -1388,7 +1388,7 @@ function libRes(){
  const q=view.lq.trim().toLowerCase(),has=s=>!q||(s||'').toLowerCase().includes(q);
  if(view.seg==='lists'){const ps=PL.all().filter(p=>has(p.name));return `<div class="acts" style="margin-bottom:12px"><button class="wbtn" data-a="newpl">${icon('plus')}Nueva lista</button><button class="gbtn" data-a="m3uin">${icon('file')}Importar .m3u</button></div>`+smartRows(has)+(ps.length||momentList().length?`<div class="sec" style="margin-top:14px"><h2>Tus listas</h2></div>`:'')+(momentList().length?`<div class="row" data-a="moments"><div class="art" style="background:linear-gradient(135deg,#ffd60a,#ff375f);color:#fff">${icon('starf')}</div><div class="m"><b>Solo lo mejor</b><span>${momentList().length} momentos marcados con la estrella</span></div></div>`:'')+(ps.length?ps.map(p=>`<div class="row" data-pl="${esc(p.id)}">${PL.mosaic(p)}<div class="m"><b>${esc(p.name)}</b><span>${p.ids.length} ${p.ids.length===1?'canción':'canciones'}</span></div></div>`).join(''):'<p class="muted">Crea una lista y agrega canciones desde el menú ⋯ de cada canción.</p>')}
  if(view.seg==='folders'){const fs=folders().filter(f=>has(f.path));return fs.length?fs.map(f=>`<div class="row" data-fo="${esc(f.path)}"><div class="art fo">${icon('folder')}</div><div class="m"><b>${esc(f.name)}</b><span>${esc(f.path)} · ${f.list.length}</span></div></div>`).join(''):'<p class="muted">No hay carpetas para mostrar.</p>'}
- if(view.seg==='albums'){const l=lib.albums.filter(a=>has(a.name)||has(a.artist));return l.length?`<div class="grid">${l.map(albCard).join('')}</div>`:'<p class="muted">Sin resultados.</p>'}
+ if(view.seg==='albums'){const l=lib.albums.filter(a=>has(a.name)||has(a.artist));const cvN=NATIVE&&!PC?lib.albums.filter(a=>a.list[0]&&cvHas(a.list[0])).length:-1;return (cvN>=0?`<button class="setrow" data-a="cvlist" style="margin-bottom:12px"><span class="ti" style="background:linear-gradient(135deg,#ff375f,#5e5ce6);color:#fff">${icon('film')}</span><b>Canvas de tus álbumes<small>${cvN} de ${lib.albums.length} con canvas · toca para agregar</small></b></button>`:'')+(l.length?`<div class="grid">${l.map(albCard).join('')}</div>`:'<p class="muted">Sin resultados.</p>')}
  if(view.seg==='artists'){const l=lib.artists.filter(a=>has(a.name));return l.map(a=>`<div class="row" data-ar="${esc(a.name)}">${artHtml(a.art).replace('class="art"','class="art" style="border-radius:50%"')}<div class="m"><b>${esc(a.name)}</b><span>${a.list.length} ${a.list.length===1?'canción':'canciones'}</span></div></div>`).join('')||'<p class="muted">Sin resultados.</p>'}
  const l=(view.seg==='favs'?tracks.filter(t=>favs.has(t.id)):tracks).filter(t=>has(t.title)||has(t.artist)||has(t.album));
  if(!l.length)return `<p class="muted">${view.seg==='favs'?'Toca el corazón en el reproductor para guardar favoritas.':'Sin resultados.'}</p>`;
@@ -1484,6 +1484,8 @@ function labV(){
 function detailV(){
  const d=view.detail;
  if(d.type==='recap')return recapV();
+ if(d.type==='cvlist'){const al=lib.albums.filter(a=>a.list[0]),done=al.filter(a=>cvHas(a.list[0])),todo=al.filter(a=>!cvHas(a.list[0]));const row=a=>`<div class="row" style="cursor:default">${artHtml(a.art)}<div class="m"><b>${esc(a.name)}</b><span>${esc(a.artist||'')}</span></div>${cvHas(a.list[0])?`<button class="gbtn" data-cva="${esc(a.key)}" style="height:34px;font-size:13px;padding:0 14px;flex:none">✓ Cambiar</button>`:`<button class="wbtn" data-cvs="${esc(a.key)}" style="height:34px;font-size:13px;padding:0 14px;flex:none">Buscar</button><button class="gbtn" data-cvp="${esc(a.key)}" style="height:34px;font-size:13px;padding:0 14px;margin-left:6px;flex:none">Pegar</button>`}</div>`;
+  return back(TAB_LABEL[view.tab])+`<h1 style="font-size:30px;margin:8px 0 2px">Canvas de tus álbumes</h1><div style="color:var(--sub);font-size:14px;margin-bottom:10px">${done.length} de ${al.length} con canvas</div><div style="height:6px;border-radius:3px;background:var(--fill,#222);overflow:hidden;margin-bottom:14px"><div style="height:100%;width:${al.length?done.length/al.length*100:0}%;background:linear-gradient(90deg,#ff375f,#5e5ce6)"></div></div><p style="color:var(--sub);font-size:14px;margin:0 0 14px">“Buscar” copia el nombre y abre la página. Copia ahí el enlace del video .mp4 y al volver la app te pregunta si lo pone.</p>`+(todo.length?`<div class="sec"><h2>Sin canvas</h2></div>`+todo.map(row).join(''):'')+(done.length?`<div class="sec"><h2>Con canvas</h2></div>`+done.map(row).join(''):'')}
  if(d.type==='smart'){const s=SMART.find(x=>x.k===d.key);if(!s)return null;const list=s.list();
   return back(TAB_LABEL[view.tab])+`<div class="ahead"><div class="art big4 smt" style="background:linear-gradient(135deg,${s.col})">${icon(s.ic)}</div><h2>${s.name}</h2><small>${list.length} ${list.length===1?'canción':'canciones'} · ${s.sub}</small>${list.length?`<div class="acts" style="margin:10px 0 14px"><button class="gbtn" data-a="m3uout" style="height:38px;font-size:14px">${icon('file')}Exportar .m3u</button></div>`:''}</div>`+(list.length?playBtns('sm')+songRows(list,{alb:1}):`<p class="muted">${s.empty}</p>`)}
  if(d.type==='pl'){const p=PL.get(d.key);if(!p)return null;const list=PL.tracks(p);
@@ -1533,6 +1535,7 @@ document.addEventListener('click',e=>{
   if(k==='tolists'){go('library');view.seg='lists';render()}
   if(k==='upd'){checkUpdate(true)}
   if(k==='newpl'){PL.create()}
+  if(k==='cvlist'){cvOpenList()}
   if(k==='canvas'){const al=lib.albums.find(x=>x.key===view.detail?.key);if(al&&al.list[0])canvasMenu(al.list[0])}
   if(k==='aeqsw'){const m=S.ui.aeq||{},p=m[OUT.name];if(p){p.on=p.on===false;save();aeqApply();render()}}
   if(k==='aeqrm'){const m=S.ui.aeq||{};delete m[OUT.name];S.ui.aeq=m;save();aeqApply();render();toast('Corrección quitada')}
@@ -1592,6 +1595,7 @@ document.addEventListener('click',e=>{
  const ar=e.target.closest('#view [data-ar]');if(ar){view.detail={type:'artist',key:ar.dataset.ar};render();scrollTo(0,0);return}
  const rp=e.target.closest('#view [data-rp]');if(rp){view.recap=rp.dataset.rp;render();return}
  const pr=e.target.closest('#view [data-ph]');if(pr){const id=+pr.dataset.ph;PHN.sel.has(id)?PHN.sel.delete(id):PHN.sel.add(id);pr.classList.toggle('on',PHN.sel.has(id));const c=$('#phCnt');if(c)c.textContent=PHN.sel.size;return}
+ const cvb=e.target.closest('#view [data-cvs],#view [data-cvp],#view [data-cva]');if(cvb){const k=cvb.dataset.cvs||cvb.dataset.cvp||cvb.dataset.cva,a=lib.albums.find(x=>x.key===k);if(a&&a.list[0]){if(cvb.dataset.cvs)cvFind(a.list[0]);else if(cvb.dataset.cvp)cvPaste(a.list[0]);else canvasMenu(a.list[0])}return}
  const aq=e.target.closest('#view [data-aeqi]');if(aq){aeqPick(AEQ.idx[+aq.dataset.aeqi]);return}
  const sb=e.target.closest('#view [data-sub]');if(sb){view.sub=sb.dataset.sub;render();scrollTo(0,0);return}
  const st=e.target.closest('#view [data-sty]');if(st){S.ui.style=st.dataset.sty;save();applyUi();render();toast('Estilo: '+(S.ui.style==='tt'?'Tocadiscos':'Portada'));return}
@@ -2621,12 +2625,22 @@ document.addEventListener('visibilitychange',cvUpdate);
 const CV_SITE='https://bendodson.com/projects/apple-music-artwork-finder/';
 function canvasMenu(t){if(!AndroidBridge.pickCanvas){toast('Disponible en la app del teléfono');return}const id=cvId(t),has=cvHas(t);
  sheet('Canvas de “'+(t.album||t.title)+'”','Un video corto que se repite detrás del reproductor mientras suena este álbum.',[
-  {ic:'film',label:has?'Cambiar el video':'Elegir video (.mp4)',fn:()=>{toast('Elige el video del canvas');AndroidBridge.pickCanvas(id)}},
-  {ic:'search',label:'¿De dónde saco el canvas?',fn:()=>canvasHelp(t)},
+  {ic:'search',label:'Buscar el canvas (copia el nombre y abre la página)',fn:()=>cvFind(t)},
+  {ic:'plus',label:'Pegar enlace del video',fn:()=>cvPaste(t)},
+  {ic:'film',label:has?'Cambiar por un video del teléfono':'Elegir video del teléfono (.mp4)',fn:()=>{toast('Elige el video del canvas');AndroidBridge.pickCanvas(id)}},
+  {ic:'note',label:'¿Cómo funciona?',fn:()=>canvasHelp(t)},
   ...(has?[{ic:'x',label:'Quitar el canvas',danger:1,fn:()=>{try{AndroidBridge.deleteCanvas(id)}catch(e){}CV.set.delete(id);cvUpdate();render(true);toast('Canvas quitado')}}]:[])])}
-function canvasHelp(t){sheet('Descargar el canvas de Apple Music','1. En Apple Music (app o web) busca el álbum y toca Compartir → Copiar enlace.\n2. Abre Apple Music Artwork Finder, elige “Search by URL”, pega el enlace y busca.\n3. Si el álbum tiene animación, descarga el video .mp4 (el vertical se ve mejor con la portada a pantalla completa).\n4. Vuelve aquí y toca “Elegir video”.',[{ic:'search',label:'Abrir Apple Music Artwork Finder',fn:()=>{location.href=CV_SITE}},{ic:'film',label:'Ya lo tengo: elegir video',fn:()=>{AndroidBridge.pickCanvas(cvId(t))}}])}
-window.nativeCanvas=(id,ok,err)=>{if(ok){CV.set.add(id);CV.ver[id]=Date.now();toast('¡Canvas listo!');hap(15);logEv('info','Canvas agregado al álbum '+id);cvUpdate();render(true)}
- else if(err!=='cancel')toast('No se pudo guardar el video'+(err==='grande'?' (máximo 120 MB)':''))};
+function canvasHelp(t){sheet('Cómo poner el canvas de Apple Music','1. Toca “Buscar el canvas”: el nombre del álbum se copia y se abre Apple Music Artwork Finder.\n2. En la página pega el nombre en el buscador y elige tu álbum.\n3. Si tiene animación, mantén presionado el enlace del video .mp4 (mejor el vertical) y elige “Copiar dirección del enlace”.\n4. Vuelve a Música: la app detecta el enlace y te pregunta si lo pone. También puedes tocar “Pegar enlace del video”.',[{ic:'search',label:'Abrir Apple Music Artwork Finder',fn:()=>{location.href=CV_SITE}},{ic:'film',label:'Ya lo tengo: elegir video',fn:()=>{AndroidBridge.pickCanvas(cvId(t))}}])}
+window.cvOpenList=()=>{view.detail={type:'cvlist'};render();scrollTo(0,0)};
+window.nativeCanvas=(id,ok,err)=>{CV.busy=false;if(ok){if(CV.pending&&CV.pending.id===id)CV.pending=null;CV.set.add(id);CV.ver[id]=Date.now();toast('¡Canvas listo!');hap(15);logEv('info','Canvas agregado al álbum '+id);cvUpdate();render(true)}
+ else if(err!=='cancel')toast(err==='hls'?'Ese enlace es de streaming (.m3u8). Copia el enlace del video .mp4.':err==='tipo'?'Ese enlace no es un video. Copia el enlace del .mp4.':err==='https'?'El enlace tiene que empezar con https://':'No se pudo bajar el video'+(err==='grande'?' (máximo 120 MB)':/^HTTP/.test(err)?' ('+err+')':''))};
+const cvLink=s=>{const m=String(s||'').match(/https:\/\/\S+/);return m?m[0].replace(/[)\]"'>]+$/,''):''};
+function cvDownload(t,url){if(!url){toast('Pega un enlace que empiece con https://');return}if(CV.busy)return;CV.busy=true;toast('Bajando el canvas de “'+(t.album||t.title)+'”…');try{AndroidBridge.canvasFromUrl(cvId(t),url)}catch(e){CV.busy=false}}
+async function cvPaste(t){let c='';try{c=cvLink(AndroidBridge.clipText())}catch(e){}const v=await ask('Enlace del video del canvas (.mp4)',c,'Poner canvas');if(v)cvDownload(t,cvLink(v))}
+function cvFind(t){CV.pending={id:cvId(t),t,at:Date.now()};try{CV.clip0=AndroidBridge.clipText()}catch(e){}const q=(t.album||t.title)+(t.artist?' '+t.artist:'');try{AndroidBridge.copy(q)}catch(e){}toast('Copiado: '+q);setTimeout(()=>{location.href=CV_SITE},500)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!CV.pending||!NATIVE||!AndroidBridge.clipText)return;if(Date.now()-CV.pending.at>30*60e3){CV.pending=null;return}
+ setTimeout(()=>{let c='';try{c=AndroidBridge.clipText()}catch(e){}const url=cvLink(c);if(!url||c===CV.clip0||/bendodson|music\.apple\.com\/[a-z]{2}\/album/.test(url))return;CV.clip0=c;const p=CV.pending;
+  sheet('¿Usar este video como canvas?','Álbum: '+(p.t.album||p.t.title)+'\n'+url.slice(0,80)+(url.length>80?'…':''),[{ic:'film',label:'Sí, ponerlo',fn:()=>cvDownload(p.t,url)},{ic:'x',label:'No'}])},700)});
 
 /* ---------- multi-select ---------- */
 const SEL={on:false,ids:new Set(),lid:null};
