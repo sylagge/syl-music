@@ -1,6 +1,6 @@
 {
-  "version": "1.17.0",
-  "notes": "Nuevo: corrección para tus audífonos (Audio Lab → elige tu modelo entre más de 8.000), tu música en la tele con Roku Media Player (Sonido → En la tele), y pídele música al Asistente: “Ok Google, pon Suzuki en Música”.",
-  "apk": "releases/Musica-1.17.0.apk",
-  "size": 367029
+  "version": "1.18.0",
+  "notes": "Nuevo: canvas para tus álbumes. En un álbum toca Canvas y elige un video .mp4 (por ejemplo, el que descargas con Apple Music Artwork Finder): se repite detrás del reproductor cada vez que suena ese álbum.",
+  "apk": "releases/Musica-1.18.0.apk",
+  "size": 371125
 }

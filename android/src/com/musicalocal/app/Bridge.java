@@ -205,6 +205,16 @@ public class Bridge {
     @JavascriptInterface public String dlnaStart() { try { if (a.dlna == null) { a.dlna = new DlnaServer(a); a.dlna.start(); } return a.dlna.name; } catch (Exception e) { a.dlna = null; return ""; } }
     @JavascriptInterface public void dlnaStop() { if (a.dlna != null) { a.dlna.stop(); a.dlna = null; } }
 
+    // ---------- album canvas (user-provided looping video) ----------
+    @JavascriptInterface public void pickCanvas(String albumId) { a.ui.post(() -> a.extras.pickCanvas(albumId)); }
+    @JavascriptInterface public void deleteCanvas(String albumId) { a.canvasFile(albumId).delete(); }
+    @JavascriptInterface public String canvasList() {
+        org.json.JSONArray arr = new org.json.JSONArray();
+        java.io.File[] fs = new java.io.File(a.getFilesDir(), "canvas").listFiles();
+        if (fs != null) for (java.io.File f : fs) if (f.getName().endsWith(".mp4")) arr.put(f.getName().replace(".mp4", ""));
+        return arr.toString();
+    }
+
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }

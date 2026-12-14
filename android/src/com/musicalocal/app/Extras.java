@@ -34,7 +34,8 @@ class Extras {
     boolean ready;
     int extN = 0;
     String pendingBackup;
-    static final int REQ_SAVE = 31, REQ_OPEN = 32, REQ_DELETE = 33, REQ_VOICE = 34;
+    static final int REQ_SAVE = 31, REQ_OPEN = 32, REQ_DELETE = 33, REQ_VOICE = 34, REQ_CANVAS = 35;
+    String pendingCanvas;
     String pendingMime = "application/json", pendingKind = "backup", openKind = "backup", pendingDelete;
 
     Extras(MainActivity a) {
@@ -189,6 +190,25 @@ class Extras {
                 if ("backup".equals(openKind)) a.js("window.nativeRestore&&nativeRestore(" + JSONObject.quote(bo.toString("UTF-8")) + ")");
                 else a.js("window.nativeFileOpened&&nativeFileOpened(" + JSONObject.quote(openKind) + "," + JSONObject.quote(bo.toString("UTF-8")) + "," + JSONObject.quote(displayName(u)) + ")");
             } catch (Exception e) { a.js("window.nativeError&&nativeError('No se pudo leer el archivo')"); }
+        } else if (req == REQ_CANVAS) {
+            final String id = pendingCanvas; pendingCanvas = null;
+            final Uri cu = res == android.app.Activity.RESULT_OK && data != null ? data.getData() : null;
+            if (id == null) return;
+            if (cu == null) { a.js("window.nativeCanvas&&nativeCanvas(" + JSONObject.quote(id) + ",false,'cancel')"); return; }
+            new Thread(() -> {
+                String err = "";
+                try {
+                    java.io.File f = a.canvasFile(id), tmp = new java.io.File(f.getPath() + ".part");
+                    f.getParentFile().mkdirs();
+                    long n = 0;
+                    try (InputStream in = a.getContentResolver().openInputStream(cu); java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                        byte[] b = new byte[65536]; int k;
+                        while ((k = in.read(b)) > 0) { n += k; if (n > 120L * 1024 * 1024) throw new Exception("grande"); out.write(b, 0, k); }
+                    }
+                    if (!tmp.renameTo(f)) throw new Exception("guardar");
+                } catch (Exception e) { err = String.valueOf(e.getMessage()); }
+                a.js("window.nativeCanvas&&nativeCanvas(" + JSONObject.quote(id) + "," + err.isEmpty() + "," + JSONObject.quote(err) + ")");
+            }).start();
         } else if (req == REQ_VOICE) {
             org.json.JSONArray arr = new org.json.JSONArray();
             if (res == android.app.Activity.RESULT_OK && data != null) {
@@ -213,6 +233,13 @@ class Extras {
                 .putExtra("android.speech.extra.PREFER_OFFLINE", true);
         try { a.startActivityForResult(i, REQ_VOICE); }
         catch (Exception e) { a.js("window.nativeVoice&&nativeVoice(null)"); }
+    }
+
+    /** Lets the user pick a short video to loop behind the player for an album ("canvas"). */
+    void pickCanvas(String albumId) {
+        pendingCanvas = albumId;
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/*");
+        try { a.startActivityForResult(i, REQ_CANVAS); } catch (Exception e) { a.js("window.nativeCanvas&&nativeCanvas(" + JSONObject.quote(albumId) + ",false,'')"); }
     }
 
     String displayName(Uri u) {

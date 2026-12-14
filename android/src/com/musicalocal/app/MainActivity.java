@@ -96,6 +96,7 @@ public class MainActivity extends Activity {
         }
         if (p.startsWith("/media/")) return media(Long.parseLong(p.substring(7)), h);
         if (p.startsWith("/art/")) return art(Long.parseLong(p.substring(5)));
+        if (p.startsWith("/canvas/")) { java.io.File f = canvasFile(p.substring(8)); return f.exists() ? media(Uri.fromFile(f), h, "video/mp4") : status(404); }
         if (p.startsWith("/ext/")) { Uri eu = extras.ext.get(p.substring(5)); return eu == null ? status(404) : media(eu, h); }
         return status(404);
     }
@@ -110,9 +111,13 @@ public class MainActivity extends Activity {
         return media(ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id), h);
     }
 
-    WebResourceResponse media(Uri uri, Map<String, String> h) throws IOException {
+    java.io.File canvasFile(String albumId) { return new java.io.File(new java.io.File(getFilesDir(), "canvas"), albumId.replaceAll("[^A-Za-z0-9_-]", "_") + ".mp4"); }
+
+    WebResourceResponse media(Uri uri, Map<String, String> h) throws IOException { return media(uri, h, null); }
+
+    WebResourceResponse media(Uri uri, Map<String, String> h, String forceMime) throws IOException {
         ContentResolver cr = getContentResolver();
-        String mime = cr.getType(uri);
+        String mime = forceMime != null ? forceMime : cr.getType(uri);
         if (mime == null) mime = "audio/mpeg";
         ParcelFileDescriptor pfd = cr.openFileDescriptor(uri, "r");
         if (pfd == null) return status(404);
