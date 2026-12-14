@@ -1,6 +1,6 @@
 {
-  "version": "1.14.1",
-  "notes": "Escuchar juntos mucho más estable: la computadora baja la canción completa antes de tocarla (sin pausas por el Wi-Fi), carga la siguiente por adelantado y se sincroniza sin cambiar cómo suena.",
-  "apk": "releases/Musica-1.14.1.apk",
-  "size": 346549
+  "version": "1.15.0",
+  "notes": "Nuevo diseño: inicio con Sigue escuchando y Para ti, artistas redondos, Buscar con categorías de colores y colores que cambian con la portada. Y nuevo: manda tu música a tu tele Roku (Sonido → En la tele).",
+  "apk": "releases/Musica-1.15.0.apk",
+  "size": 350645
 }

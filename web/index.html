@@ -522,6 +522,7 @@ input[type=range]::-moz-range-thumb{width:var(--tw,0px);height:var(--tw,0px);bor
     <button class="rb xSnd" aria-label="Sonido: Epicenter, espacial y más"><svg class="i"><use href="#i-sliders"/></svg><i class="dot"></i></button>
     <button class="rb xQ" aria-label="Cola"><svg class="i"><use href="#i-queue"/></svg></button>
    </div>
+   <div class="tvbar"><svg class="i" style="width:18px;height:18px"><use href="#i-film"/></svg><b class="tvN">Sonando en la tele</b><button class="tvStop">Dejar la tele</button></div>
    <button class="dev cap xDev" aria-label="Elegir dónde suena"><svg class="i"><use href="#i-spk"/></svg><span>Este teléfono</span><em class="xQl"></em></button>
   </div>
  </div>
@@ -560,6 +561,7 @@ input[type=range]::-moz-range-thumb{width:var(--tw,0px);height:var(--tw,0px);bor
     <button id="qClip"><svg class="i"><use href="#i-film"/></svg><span>Clip</span></button>
     <button id="qLab"><svg class="i"><use href="#i-sliders"/></svg><span>Audio Lab</span></button>
     <button id="qShare"><svg class="i"><use href="#i-cast"/></svg><span>Escuchar juntos</span></button>
+    <button id="qTv"><svg class="i"><use href="#i-film"/></svg><span>En la tele</span></button>
    </div>
   </div>
  </div>
@@ -729,7 +731,9 @@ body.glass .selbar{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(
 .pin{font:800 40px/1.1 "InterApp",-apple-system,system-ui,sans-serif;letter-spacing:.18em;text-align:center;font-variant-numeric:tabular-nums;padding:6px 0 2px}
 .shrhelp{margin:4px 2px 10px;font-size:13.5px;color:rgba(255,255,255,.7)}.shrhelp summary{cursor:pointer;font-weight:700;color:#fff;padding:8px 0}.shrhelp ol{margin:4px 0 0;padding-left:20px;line-height:1.45}.shrhelp li{margin-bottom:6px}#shrTest{color:#0a84ff;cursor:pointer}
 
-html.pc .smic,html.pc [data-a="voice"],html.pc #qShare{display:none!important}
+html.pc .smic,html.pc [data-a="voice"],html.pc #qShare,html.pc #qTv{display:none!important}
+.stiles #qTv.on{background:linear-gradient(140deg,#6f2dbd,#ff375f);color:#fff}
+.tvbar{display:none;align-items:center;gap:10px;margin:0 auto 6px;padding:8px 14px;border-radius:16px;background:rgba(111,45,189,.35);font-size:13px;font-weight:600;max-width:420px}.np.tvon .tvbar{display:flex}.tvbar b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tvbar button{height:28px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.18);font-size:12px;font-weight:700}
 html.pc body{min-height:100vh}
 .phc{display:flex;align-items:center;gap:14px}.phc .ti{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(140deg,#30d158,#0a84ff);color:#fff;flex:none}.phc .ti svg.i{width:26px;height:26px}
 .pinin{width:100%;height:58px;border-radius:18px;border:0;background:var(--s2);color:var(--ink);font:800 30px/1 "InterApp",system-ui,sans-serif;letter-spacing:.3em;text-align:center;margin:10px 0}
@@ -739,6 +743,39 @@ html.pc body{min-height:100vh}
 .prow .have{font-size:11px;font-weight:700;color:#30d158;border:1px solid rgba(48,209,88,.5);border-radius:8px;padding:2px 6px;flex:none}
 .dlbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0 4px}.dlbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#30d158,#0a84ff);transition:width .3s}
 .fdr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.fdr code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+
+/* ---------- 1.15 design ---------- */
+:root{--acc:color-mix(in srgb,var(--c1,#ff375f) 72%,#fff)}
+.hdate{margin:-12px 0 18px;color:var(--sub);font-size:15px;font-weight:600}
+.hero2{position:relative;border-radius:28px;overflow:hidden;margin:0 0 26px;cursor:pointer;box-shadow:0 18px 50px rgba(0,0,0,.45);isolation:isolate}
+.hero2 .hbg{position:absolute;inset:-30%;z-index:-1;filter:blur(38px) saturate(1.7) brightness(.62);transform:scale(1.1)}
+.hero2 .hbg .art{position:absolute;inset:0;border-radius:0}
+.hero2::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,rgba(0,0,0,.05),rgba(0,0,0,.35))}
+.hin{display:flex;align-items:center;gap:16px;padding:18px}
+.hin>.art{width:96px;height:96px;border-radius:16px;flex:none;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.htx{flex:1;min-width:0}.htx small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:rgba(255,255,255,.75);margin-bottom:5px}
+.htx b{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.htx span{display:block;font-size:15px;color:rgba(255,255,255,.78);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hplay{width:54px;height:54px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;flex:none;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .18s cubic-bezier(.2,.9,.3,1.5)}.hplay:active{transform:scale(.88)}.hplay svg.i{width:24px;height:24px}
+.mixes{gap:12px}
+.mixc{flex:none;width:148px;height:178px;border-radius:24px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}
+.mixc:active{transform:scale(.95)}
+.mixc::before{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.14);top:-60px;right:-60px}
+.mixc .mic{position:absolute;top:16px;left:16px;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;backdrop-filter:blur(6px)}.mixc .mic svg.i{width:22px;height:22px}
+.mixc b{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.mixc small{font-size:12.5px;opacity:.85;margin-top:4px}
+.avs{gap:16px}.av{flex:none;width:100px;text-align:center;cursor:pointer}
+.avi{width:100px;height:100px;border-radius:50%;overflow:hidden;position:relative;box-shadow:0 10px 26px rgba(0,0,0,.4);background:linear-gradient(140deg,hsl(var(--h) 55% 45%),hsl(calc(var(--h) + 50) 50% 28%));display:grid;place-items:center;transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}
+.avi .art{position:absolute;inset:0;border-radius:50%}.avi span{font-size:38px;font-weight:800}.av:active .avi{transform:scale(.93)}
+.av b{display:block;margin-top:8px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.av small{font-size:12px;color:var(--sub)}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.cat{position:relative;height:104px;border-radius:20px;overflow:hidden;padding:14px;cursor:pointer;color:#fff;transition:transform .2s cubic-bezier(.2,.9,.3,1.4)}.cat:active{transform:scale(.95)}
+.cat b{position:relative;z-index:1;font-size:17px;font-weight:800;letter-spacing:-.02em;display:block;max-width:70%;line-height:1.15}
+.cart{position:absolute;right:-14px;bottom:-8px;width:74px;height:74px;transform:rotate(22deg);border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.4)}.cart .art{position:absolute;inset:0;border-radius:0}
+.mini{background:linear-gradient(100deg,color-mix(in srgb,var(--c1,#333) 34%,rgba(24,24,26,.92)),rgba(24,24,26,.9) 70%)}
+#tabs button.on{background:color-mix(in srgb,var(--acc) 22%,rgba(255,255,255,.08))}
+#tabs button.on svg.i{color:var(--acc)}
+.sw[aria-checked=true]{background:var(--acc)}
+.sec h2{font-size:24px}
+@supports not (color:color-mix(in srgb,red,blue)){:root{--acc:#ff375f}}
 </style>
 <script id="worklet" type="text/plain">
 class SubGen{constructor(sr){this.sr=sr;this.ph=0;this.inc=0;this.tInc=0;this.cnt=0;this.env=0;this.px=0;this.half=false;this.gate=0;this.ok=0;this.atk=1-Math.exp(-1/(.004*sr));this.rel=1-Math.exp(-1/(.09*sr));this.gl=1-Math.exp(-1/(.012*sr));this.gt=1-Math.exp(-1/(.03*sr))}
@@ -1067,12 +1104,12 @@ function load(play,at){
  const t=cur();if(!t)return;buildGraph();xfCancel();
  if(at===undefined){if(MM)at=MM.segs[qi];else if(mstart.has(t.id)&&MOM.of(t.id).length)at=MOM.of(t.id)[0]}
  au.src=srcOf(t);if(at){const set=()=>{try{au.currentTime=at}catch(e){}au.removeEventListener('loadedmetadata',set)};au.addEventListener('loadedmetadata',set)}
- if(play){ctx.resume();au.play().catch(()=>{})}
+ if(play&&!RK.dev){ctx.resume();au.play().catch(()=>{})}
  onTrackStart(t);
 }
-function onTrackStart(t){lockLoad(t);shareSend();{const m=$('#mini');m.classList.remove('bump');void m.offsetWidth;m.classList.add('bump');setTimeout(()=>m.classList.remove('bump'),260)}logEv('play',t.title+(t.artist?' · '+t.artist:'')+(t.fmt?' ['+t.fmt+']':''));recent=[t.id,...recent.filter(x=>x!==t.id)].slice(0,24);store.set('lm-recent',recent);updateNow();render(true);saveState(true);sendNative(true)}
+function onTrackStart(t){lockLoad(t);if(RK.dev)rokuSend(t);shareSend();{const m=$('#mini');m.classList.remove('bump');void m.offsetWidth;m.classList.add('bump');setTimeout(()=>m.classList.remove('bump'),260)}logEv('play',t.title+(t.artist?' · '+t.artist:'')+(t.fmt?' ['+t.fmt+']':''));recent=[t.id,...recent.filter(x=>x!==t.id)].slice(0,24);store.set('lm-recent',recent);updateNow();render(true);saveState(true);sendNative(true)}
 const hap=ms=>{if(S.ui.haptic!==false&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
-function toggle(){hap(10);if(!cur()){if(tracks.length)playList(tracks,0);return}if(!au.src||au.src===location.href){load(true);return}buildGraph();ctx.resume();au.paused?au.play().catch(()=>{}):au.pause()}
+function toggle(){hap(10);if(RK.dev){rokuToggle();return}if(!cur()){if(tracks.length)playList(tracks,0);return}if(!au.src||au.src===location.href){load(true);return}buildGraph();ctx.resume();au.paused?au.play().catch(()=>{}):au.pause()}
 function next(auto){
  if(!queue.length)return;
  if(auto&&sleep.eot){sleepDone();return}
@@ -1297,19 +1334,23 @@ function importCard(){
 }
 const hueOf=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 function homeV(){
- const hr=new Date().getHours(),greet=hr<6?'Buenas noches':hr<13?'Buenos días':hr<20?'Buenas tardes':'Buenas noches';
- let h=head(greet,micBtn()+addBtn());
+ const now=new Date(),hr=now.getHours(),greet=hr<6?'Buenas noches':hr<13?'Buenos días':hr<20?'Buenas tardes':'Buenas noches';
+ const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+ let h=head(greet,micBtn()+addBtn())+`<p class="hdate">${DIAS[now.getDay()]} ${now.getDate()} de ${MESES[now.getMonth()]}</p>`;
  if(!tracks.length)return h+importCard();
- const rec=recent.map(id=>tracks.find(t=>t.id===id)).filter(Boolean).slice(0,10);
- if(rec.length)h+=`<div class="sec"><h2>Escuchado hace poco</h2></div><hr class="l"><div class="hscroll">${rec.map(t=>`<div class="alb" data-tr="${esc(t.id)}">${artHtml(t.art)}<b>${esc(t.title)}</b><span>${esc(t.artist||'')}</span></div>`).join('')}</div>`;
- const arts=lib.artists.slice().sort((a,b)=>b.list.length-a.list.length).slice(0,8);
- h+=`<div class="sec"><h2>Tus artistas</h2></div><hr class="l"><div class="tiles">${arts.map(a=>{const hu=hueOf(a.name),covers=[...new Set(a.list.map(t=>t.art).filter(Boolean))].slice(0,2);return `<div class="tile" data-ar="${esc(a.name)}" style="background:linear-gradient(135deg,hsl(${hu} 32% 34%),hsl(${(hu+30)%360} 28% 22%))"><b>${esc(a.name)}</b><div class="stk">${(covers.length?covers:[null,null]).slice(0,2).map(c=>artHtml(c)).join('')}</div></div>`}).join('')}</div>`;
- h+=`<div class="sec"><h2>Álbumes</h2><button data-a="toalb">Ver todo</button></div><hr class="l"><div class="hscroll">${lib.albums.slice(0,14).map(albCard).join('')}</div>`;
+ const rec=recent.map(id=>tracks.find(t=>t.id===id)).filter(Boolean).slice(0,10),hero=cur()||rec[0];
+ if(hero)h+=`<div class="hero2" data-a="hero" data-id="${esc(hero.id)}"><div class="hbg">${artHtml(hero.art)}</div><div class="hin">${artHtml(hero.art)}<div class="htx"><small>${cur()&&!au.paused?'SONANDO AHORA':'SIGUE ESCUCHANDO'}</small><b>${esc(hero.title)}</b><span>${esc(hero.artist||'')}</span></div><button class="hplay" aria-label="Reproducir">${icon(cur()===hero&&!au.paused?'pause':'play')}</button></div></div>`;
+ const favN=tracks.filter(t=>favs.has(t.id)).length;
+ const mixes=[{a:'dj',t:'Auto-DJ',s:'Mezcla como DJ',ic:'dj',g:'#5e5ce6,#ff375f'},...SMART.map(x=>({sm:x.k,t:x.name,s:x.list().length+' canciones',ic:x.ic,g:x.col})).filter(x=>!/^0 /.test(x.s)),
+  favN?{a:'pfav',t:'Tus favoritas',s:favN+' canciones',ic:'heartf',g:'#ff375f,#ff9f0a'}:null,momentList().length?{a:'moments',t:'Solo lo mejor',s:momentList().length+' momentos',ic:'starf',g:'#ffd60a,#ff375f'}:null,{a:'mix',t:'Mezcla aleatoria',s:tracks.length+' canciones',ic:'shuffle',g:'#30d158,#0a84ff'}].filter(Boolean);
+ h+=`<div class="sec"><h2>Para ti</h2></div><div class="hscroll mixes">${mixes.map(m=>`<div class="mixc" ${m.sm?`data-smart="${m.sm}"`:`data-a="${m.a}"`} style="background:linear-gradient(150deg,${m.g})"><span class="mic">${icon(m.ic)}</span><b>${esc(m.t)}</b><small>${esc(m.s)}</small></div>`).join('')}</div>`;
+ if(rec.length>1)h+=`<div class="sec"><h2>Escuchado hace poco</h2></div><div class="hscroll">${rec.slice(cur()?0:1).map(t=>`<div class="alb" data-tr="${esc(t.id)}">${artHtml(t.art)}<b>${esc(t.title)}</b><span>${esc(t.artist||'')}</span></div>`).join('')}</div>`;
+ const arts=lib.artists.slice().sort((a,b)=>b.list.length-a.list.length).slice(0,14);
+ h+=`<div class="sec"><h2>Tus artistas</h2></div><div class="hscroll avs">${arts.map(a=>{const c=a.list.find(t=>t.art);return `<div class="av" data-ar="${esc(a.name)}"><div class="avi" style="--h:${hueOf(a.name)}">${c?artHtml(c.art):`<span>${esc((a.name[0]||'?').toUpperCase())}</span>`}</div><b>${esc(a.name)}</b><small>${a.list.length} ${a.list.length===1?'canción':'canciones'}</small></div>`}).join('')}</div>`;
+ h+=`<div class="sec"><h2>Álbumes</h2><button data-a="toalb">Ver todo</button></div><div class="hscroll">${lib.albums.slice(0,14).map(albCard).join('')}</div>`;
  {const s=anStatus();h+=`<div class="bigc" id="djCard" style="margin-top:24px"><div style="display:flex;align-items:center;gap:16px"><div style="flex:1"><h3 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em">Auto-DJ ${DJ?'<span style="font-size:12px;vertical-align:middle;padding:3px 8px;border-radius:10px;background:linear-gradient(90deg,#5e5ce6,#ff375f);margin-left:4px">ACTIVADO</span>':''}</h3><p style="margin:2px 0 0;color:var(--sub);font-size:14px">${DJ?'Lo que escuches se mezcla al compás, como un DJ':'Actívalo y lo que escuches se mezcla al compás'}</p></div><button class="sw djsw" role="switch" aria-checked="${!!DJ}" aria-label="Auto-DJ" data-a="djsw"></button></div>
  <div class="acts" style="margin-top:12px"><button class="gbtn" data-a="dj" style="height:40px;font-size:14px">${icon('dj')}Mezclar toda mi música</button></div><div class="anbar"><i id="anBar" style="width:${s.n?s.d/s.n*100:0}%"></i></div><p id="anSt" style="margin:6px 0 0;color:var(--sub);font-size:12px">Analizadas ${s.d} de ${s.n} canciones</p></div>`;}
- if(momentList().length)h+=`<div class="bigc" style="display:flex;align-items:center;gap:16px"><div style="flex:1"><h3 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em">Solo lo mejor</h3><p style="margin:2px 0 0;color:var(--sub);font-size:14px">${momentList().length} momentos favoritos, uno tras otro</p></div><button class="wbtn" data-a="moments">${icon('starf')}Escuchar</button></div>`;
  {const R=recapData('month');h+=`<div class="bigc rcard" data-a="recap" style="cursor:pointer;display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 55%,#111),color-mix(in srgb,var(--c2) 45%,#111))"><div style="flex:1"><h3 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em">Tu resumen de ${periodName('month').toLowerCase()}</h3><p style="margin:2px 0 0;color:rgba(255,255,255,.8);font-size:14px">${R.total>=60?fmtDur(R.total)+' de música'+(R.songs[0]?' · tu favorita: '+esc(R.songs[0].title):''):'Se arma a medida que escuchas'}</p></div>${icon('chev')}</div>`}
- h+=`<div class="bigc" style="display:flex;align-items:center;gap:16px"><div style="flex:1"><h3 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em">Mezcla aleatoria</h3><p style="margin:2px 0 0;color:var(--sub);font-size:14px">${tracks.length} canciones de tu biblioteca</p></div><button class="wbtn" data-a="mix">${icon('shuffle')}Mezclar</button></div>`;
  return h;
 }
 function libraryV(){
@@ -1335,7 +1376,9 @@ function searchV(){
 function searchRes(){
  const q=view.q.trim().toLowerCase();
  if(!tracks.length)return importCard();
- if(!q){const arts=lib.artists.slice(0,10);return `<div class="sec"><h2>Explora tu música</h2></div><hr class="l"><div class="tiles">${arts.map(a=>{const hu=hueOf(a.name);const covers=[...new Set(a.list.map(t=>t.art).filter(Boolean))].slice(0,2);return `<div class="tile" data-ar="${esc(a.name)}" style="background:linear-gradient(135deg,hsl(${hu} 30% 32%),hsl(${(hu+40)%360} 26% 20%))"><b>${esc(a.name)}</b><div class="stk">${(covers.length?covers:[null,null]).slice(0,2).map(c=>artHtml(c)).join('')}</div></div>`}).join('')}</div>`}
+ if(!q){const arts=lib.artists.slice(0,10);const cv=(k,o=0)=>{const w=k.filter(x=>x.art);const t=w.length?w[o%w.length]:null;return t?artHtml(t.art):''};
+  const cats=[...SMART.map(s=>({d:`data-smart="${s.k}"`,t:s.name,g:s.col,l:s.list()})),{d:'data-a="pfav"',t:'Favoritas',g:'#ff375f,#ff9f0a',l:tracks.filter(t=>favs.has(t.id))},{d:'data-a="dj"',t:'Auto-DJ',g:'#5e5ce6,#ff375f',l:tracks,o:3},{d:'data-a="toalb"',t:'Álbumes',g:'#ff9f0a,#ff375f',l:tracks,o:6},{d:'data-a="toart"',t:'Artistas',g:'#64d2ff,#5e5ce6',l:tracks,o:9},{d:'data-a="tolists"',t:'Tus listas',g:'#30d158,#64d2ff',l:tracks,o:12},{d:'data-a="mix"',t:'Mezcla aleatoria',g:'#ffd60a,#30d158',l:tracks,o:15}].filter(c=>c.l.length);
+  return `<div class="sec"><h2>Explorar todo</h2></div><div class="cats">${cats.map(c=>`<div class="cat" ${c.d} style="background:linear-gradient(140deg,${c.g})"><b>${esc(c.t)}</b><div class="cart">${cv(c.l,c.o)}</div></div>`).join('')}</div><div class="sec"><h2>Tus artistas</h2></div><div class="tiles">${arts.map(a=>{const hu=hueOf(a.name);const covers=[...new Set(a.list.map(t=>t.art).filter(Boolean))].slice(0,2);return `<div class="tile" data-ar="${esc(a.name)}" style="background:linear-gradient(135deg,hsl(${hu} 30% 32%),hsl(${(hu+40)%360} 26% 20%))"><b>${esc(a.name)}</b><div class="stk">${(covers.length?covers:[null,null]).slice(0,2).map(c=>artHtml(c)).join('')}</div></div>`}).join('')}</div>`}
  const has=s=>(s||'').toLowerCase().includes(q);
  const ar=lib.artists.filter(a=>has(a.name)).slice(0,10),al=lib.albums.filter(a=>has(a.name)||has(a.artist)).slice(0,12),so=tracks.filter(t=>has(t.title)||has(t.artist)||has(t.album)).slice(0,100);
  if(!ar.length&&!al.length&&!so.length)return `<p class="muted" id="noRes">Sin resultados en títulos para “${esc(view.q)}”.</p>`;
@@ -1354,7 +1397,8 @@ function settingsV(){
  if(view.sub==='phone')return back('Ajustes')+head('Tu teléfono')+phoneV();
  if(view.sub==='pcdirs')return back('Ajustes')+head('Carpetas de música')+pcDirsV();
  if(view.sub==='about')return back('Ajustes')+head('Acerca de')+`<div class="bigc"><span style="color:var(--sub);font-size:13px">Versión</span><div class="about">${esc(appVer())}</div><p style="color:var(--sub);margin:10px 0 16px">Reproductor local con ecualizador de 10 bandas y realce de graves por síntesis de subarmónicos. Sin cuentas ni anuncios: tu música se queda en tu dispositivo.</p>${NATIVE?`<button class="wbtn" data-a="upd">Buscar actualizaciones</button>`:''}</div>`;
- const row=(k,ic,t,s)=>`<button class="setrow" data-sub="${k}"><span class="ti">${icon(ic)}</span><b>${t}${s?`<small>${s}</small>`:''}</b>${icon('chev')}</button>`;
+ const RC={lab:'#ff375f',style:'#bf5af2',play:'#30d158',backup:'#0a84ff',behav:'#ff9f0a',hide:'#64d2ff',phone:'#30d158',pcdirs:'#ffd60a',report:'#ff453a',about:'#8e8e93'};
+ const row=(k,ic,t,s)=>`<button class="setrow" data-sub="${k}"><span class="ti" style="${RC[k]?`background:${RC[k]};color:#fff`:''}">${icon(ic)}</span><b>${t}${s?`<small>${s}</small>`:''}</b>${icon('chev')}</button>`;
  return head('Ajustes')+`<div class="reco"><span>Recomendado</span><button class="setrow" data-sub="lab"><span class="ti">${icon('bars')}</span><b>Configura el ecualizador<small>Ajustes › Audio Lab</small></b>${icon('chev')}</button></div>`
   +(PC?row('phone','phone','Conectar con el teléfono',PHN.conn?'Conectado a '+PHN.conn.name:'Pasa canciones de tu celular a esta computadora')+row('pcdirs','folder','Carpetas de música',pcDirs().folders.length+' '+(pcDirs().folders.length===1?'carpeta':'carpetas')):'')
   +row('lab','bars','Audio Lab','Ecualizador, Epicenter y limitador')
@@ -1455,8 +1499,12 @@ document.addEventListener('click',e=>{
   if(k==='scan'){try{AndroidBridge.requestLibrary()}catch(err){}}
   if(k==='back'){if(SEL.on)selEnd();if(view.detail)view.detail=null;else view.sub=null;render();scrollTo(0,0)}
   if(k==='toalb'){go('library');view.seg='albums';render()}
+  if(k==='toart'){go('library');view.seg='artists';render()}
+  if(k==='tolists'){go('library');view.seg='lists';render()}
   if(k==='upd'){checkUpdate(true)}
   if(k==='newpl'){PL.create()}
+  if(k==='hero'){const t=tracks.find(x=>x.id===a.dataset.id);if(!t)return;if(cur()===t)toggle();else playList(tracks,tracks.indexOf(t));setTimeout(()=>render(true),120)}
+  if(k==='pfav'){const l=tracks.filter(t=>favs.has(t.id));if(l.length)playList(l,Math.random()*l.length|0,true)}
   if(k==='pcadd'){try{AndroidBridge.pcAddFolder()}catch(err){}}
   if(k==='pcrm'){try{AndroidBridge.pcRemoveFolder(a.dataset.p)}catch(err){}}
   if(k==='pcopen'){try{AndroidBridge.pcOpen(a.dataset.p)}catch(err){}}
@@ -2424,6 +2472,35 @@ function phoneV(){
   ${PHN.phones&&!PHN.phones.length?`<p style="color:#ff9f0a;font-size:14px;margin:12px 0 4px">No encontré ningún teléfono.</p><p style="color:var(--sub);font-size:13px;margin:0 0 8px">Revisa que “Escuchar juntos” esté abierto y que ambos estén en el mismo Wi-Fi${PHN.nets&&PHN.nets.length?` (esta computadora es ${esc(PHN.nets.join(', '))})`:''}. Si tu router no deja que los aparatos se hablen entre sí, prende el punto de acceso del teléfono y conecta la computadora a él.</p>`:''}
   ${(PHN.phones||[]).map(p=>`<button class="setrow" data-a="phpick" data-ip="${esc(p.ip)}" data-port="${p.port}" data-name="${esc(p.name)}"><span class="ti">${icon('phone')}</span><b>${esc(p.name)}<small>${esc(p.ip)}</small></b></button>`).join('')}
   <details style="margin-top:12px;color:var(--sub);font-size:13px"><summary style="cursor:pointer">Escribir la dirección a mano</summary><div class="acts" style="margin-top:8px"><input id="phIp" class="pinin" style="font-size:16px;letter-spacing:0;height:44px;margin:0;flex:1" placeholder="192.168.1.34:8765"><button class="gbtn" data-a="phmanual">Usar</button></div></details></div>`}
+
+/* ---------- Roku TV ---------- */
+const RK={dev:null,base:'',key:'',sent:0,seen:false,paused:false,poll:0,tid:null,fails:0};
+const rkFmt=t=>{const m=(t.mime||t.fmt||'').toLowerCase();return /flac/.test(m)?'flac':/mp4|m4a|aac|alac/.test(m)?'mp4':/wav/.test(m)?'wav':/ogg|opus/.test(m)?'ogg':'mp3'};
+function rokuPick(){if(!NATIVE||!AndroidBridge.rokuScan){toast('Esto funciona en la app del teléfono');return}openSnd(false);
+ if(RK.dev){sheet('Sonando en '+RK.dev.name,'',[{ic:'x',label:'Dejar de usar la tele',fn:rokuStop},{ic:'search',label:'Buscar otra tele',fn:()=>{rokuStop(true);rokuPick()}}]);return}
+ toast('Buscando tu Roku en el Wi-Fi…');RK.scanning=true;try{AndroidBridge.rokuScan()}catch(e){}}
+function rokuStart(d){const url=AndroidBridge.shareStart();if(!url){toast('Conéctate a un Wi-Fi primero');return}
+ const m=/^(http:\/\/[^/]+)\/\?k=(.+)$/.exec(url);RK.base=m[1];RK.key=m[2];RK.dev=d;RK.fails=0;
+ if(!au.paused)au.pause();$('#np').classList.add('tvon');$$('.tvN').forEach(x=>x.textContent='Sonando en '+d.name);$('#qTv').classList.add('on');
+ logEv('info','Roku: '+d.name+' ('+d.ip+')');const t=cur();if(t)rokuSend(t);else toast('Pon una canción y sonará en '+d.name);clearInterval(RK.poll);RK.poll=setInterval(rokuPoll,2000)}
+function rokuSend(t){if(!RK.dev||!t)return;if(!t.nid){toast('Esta canción no se puede mandar a la tele');return}RK.tid=t.id;RK.sent=Date.now();RK.seen=false;RK.paused=false;au.pause();
+ const id=String(t.nid),q='?k='+RK.key;try{AndroidBridge.rokuPlay(RK.dev.ip,RK.base+'/audio/'+id+q,t.title,t.artist||'',rkFmt(t),RK.base+'/art/'+id+q)}catch(e){}playStateTv()}
+function rokuToggle(){if(!RK.dev)return;try{AndroidBridge.rokuKey(RK.dev.ip,'Play')}catch(e){}RK.paused=!RK.paused;playStateTv()}
+function playStateTv(){const p=!RK.paused;$$('.xPP,#mPlay').forEach(b=>{b.innerHTML=icon(p?'pause':'play');b.setAttribute('aria-label',p?'Pausa':'Reproducir')})}
+function rokuPoll(){if(!RK.dev)return;try{AndroidBridge.rokuState(RK.dev.ip)}catch(e){}}
+function rokuStop(silent){clearInterval(RK.poll);if(RK.dev&&!silent)toast('La música vuelve a sonar en este teléfono');RK.dev=null;$('#np').classList.remove('tvon');$('#qTv').classList.remove('on');try{OUT=JSON.parse(AndroidBridge.output())}catch(e){}devUi()}
+window.nativeRoku=(k,r)=>{
+ if(k==='scan'){RK.scanning=false;if(!r.length){sheet('No encontré tu Roku','Revisa que la tele esté prendida y en el mismo Wi-Fi que el teléfono.',[{ic:'search',label:'Buscar de nuevo',fn:rokuPick}]);return}
+  sheet('¿En qué tele?','Antes, en el Roku: Configuración → Sistema → Configuración avanzada del sistema → Control por aplicaciones móviles → Activado.',r.map(d=>({ic:'film',label:d.name+(d.model?' · '+d.model:''),fn:()=>rokuStart(d)})));return}
+ if(k==='play'&&!r.ok){toast('La tele no respondió. Revisa “Control por aplicaciones móviles” en el Roku.');logEv('warn','Roku play: '+r.err)}
+ if(k==='state'&&RK.dev){if(r.state==='offline'){if(++RK.fails>3){toast('Se perdió la conexión con la tele');rokuStop(true)}return}RK.fails=0;
+  if(r.state==='play'||r.state==='buffer'){RK.seen=true;if(r.pos&&cur()&&cur().id===RK.tid){try{au.currentTime=r.pos/1000}catch(e){}}if(RK.paused&&r.state==='play'){RK.paused=false;playStateTv()}}
+  if(r.state==='pause'&&!RK.paused){RK.paused=true;playStateTv()}
+  const since=Date.now()-RK.sent;
+  if(!RK.seen&&since>12000&&RK.tid){RK.tid=null;const t=cur();toast(`Tu Roku no pudo reproducir “${t?t.title:''}”${t&&rkFmt(t)==='flac'?' (los FLAC no siempre funcionan en Roku)':''}. Pasando a la siguiente…`);logEv('warn','Roku no reprodujo '+(t?t.title+' ['+rkFmt(t)+']':''));next()}
+  else if(RK.seen&&since>5000&&(r.state==='stop'||r.state==='close'||r.state==='none'||r.state==='')&&!RK.paused){RK.seen=false;next(true)}}};
+$('#qTv').onclick=rokuPick;$$('.tvStop').forEach(b=>b.onclick=e=>{e.stopPropagation();rokuStop()});
+AUS.forEach(a=>a.addEventListener('play',()=>{if(RK.dev&&a===au)a.pause()}));
 
 /* ---------- multi-select ---------- */
 const SEL={on:false,ids:new Set(),lid:null};
