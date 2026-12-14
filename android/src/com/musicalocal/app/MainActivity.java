@@ -57,6 +57,10 @@ public class MainActivity extends Activity {
         extras = new Extras(this);
         noisy = new NoisyRx();
         registerReceiver(noisy, new android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+        screenRx = new ScreenRx();
+        android.content.IntentFilter sf = new android.content.IntentFilter(Intent.ACTION_SCREEN_OFF);
+        sf.addAction(Intent.ACTION_SCREEN_ON); sf.addAction(Intent.ACTION_USER_PRESENT);
+        registerReceiver(screenRx, sf);
         Window w = getWindow();
         w.setStatusBarColor(0xFF000000);
         w.setNavigationBarColor(0xFF000000);
@@ -308,6 +312,8 @@ public class MainActivity extends Activity {
     void js(final String code) { ui.post(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
 
     NoisyRx noisy;
+    static volatile long screenOffAt = 0;
+    android.content.BroadcastReceiver screenRx;
     ShareServer share;
     volatile String lastLibrary = "[]";
 
@@ -345,6 +351,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         try { if (noisy != null) unregisterReceiver(noisy); } catch (Exception ignored) { }
+        try { if (screenRx != null) unregisterReceiver(screenRx); } catch (Exception ignored) { }
         if (share != null) { share.stop(); share = null; }
         if (instance == this) instance = null;
         stopService(new Intent(this, PlaybackService.class));

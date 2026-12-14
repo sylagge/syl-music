@@ -179,6 +179,28 @@ public class Bridge {
     @JavascriptInterface public void rokuKey(String ip, String k) { roku().key(ip, k); }
     @JavascriptInterface public void rokuState(String ip) { roku().state(ip); }
 
+    @JavascriptInterface public long screenOffMs() { long t = MainActivity.screenOffAt; return t == 0 ? 0 : System.currentTimeMillis() - t; }
+    /** Writes a file to Download/Música without asking (used for the weekly automatic backup). */
+    @JavascriptInterface public boolean saveDownload(String name, String text) {
+        if (android.os.Build.VERSION.SDK_INT < 29) return false;
+        try {
+            android.content.ContentResolver cr = a.getContentResolver();
+            android.net.Uri col = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, u = null;
+            String rel = android.os.Environment.DIRECTORY_DOWNLOADS + "/Música/";
+            try (android.database.Cursor c = cr.query(col, new String[]{android.provider.MediaStore.MediaColumns._ID}, android.provider.MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + android.provider.MediaStore.MediaColumns.RELATIVE_PATH + "=?", new String[]{name, rel}, null)) {
+                if (c != null && c.moveToFirst()) u = android.content.ContentUris.withAppendedId(col, c.getLong(0));
+            }
+            if (u == null) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, rel);
+                u = cr.insert(col, v);
+            }
+            try (java.io.OutputStream o = cr.openOutputStream(u, "wt")) { o.write(text.getBytes("UTF-8")); }
+            return true;
+        } catch (Exception e) { return false; }
+    }
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }

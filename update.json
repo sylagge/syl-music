@@ -1,6 +1,6 @@
 {
-  "version": "1.15.2",
-  "notes": "Roku: ahora abre el reproductor de la tele con tu canción (antes solo funcionaba si ya estaba abierto) y guarda en el reporte lo que responde la tele.",
-  "apk": "releases/Musica-1.15.2.apk",
-  "size": 354741
+  "version": "1.16.0",
+  "notes": "Nuevo: desliza el mini reproductor para cambiar de canción, botón de Música en los ajustes rápidos, detector de sueño (pausa suave de noche), copia automática semanal, y Arreglar biblioteca: nombres raros arreglados solos, editar nombres y borrar canciones repetidas dejando la mejor calidad.",
+  "apk": "releases/Musica-1.16.0.apk",
+  "size": 358837
 }

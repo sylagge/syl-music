@@ -20,7 +20,8 @@ public class PlaybackService extends Service {
     static final int NID = 1;
     MediaSession session;
     PowerManager.WakeLock wake;
-    static volatile boolean sharing;
+    static volatile boolean sharing, isPlaying;
+    static volatile String curTitle = "";
     static PlaybackService inst;
 
     /** Re-evaluates foreground state (sharing keeps the app awake even while paused). */
@@ -132,6 +133,7 @@ public class PlaybackService extends Service {
         Notification n = nb.build();
         WidgetProvider.push(this, title, artist, art, playing);
 
+        if (isPlaying != playing || !title.equals(curTitle)) { isPlaying = playing; curTitle = title; PlayTile.ping(this); }
         if (playing || sharing) {
             try {
                 if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
