@@ -1,6 +1,6 @@
 {
-  "version": "1.15.1",
-  "notes": "Arreglo: ahora encuentra tu Roku (Android bloqueaba la conexión con la tele). También puedes escribir la dirección del Roku y la app la recuerda.",
-  "apk": "releases/Musica-1.15.1.apk",
+  "version": "1.15.2",
+  "notes": "Roku: ahora abre el reproductor de la tele con tu canción (antes solo funcionaba si ya estaba abierto) y guarda en el reporte lo que responde la tele.",
+  "apk": "releases/Musica-1.15.2.apk",
   "size": 354741
 }

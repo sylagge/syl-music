@@ -107,15 +107,35 @@ class RokuCast {
         }).start();
     }
 
-    /** Plays a song URL through Roku's "Play on Roku" channel (15985). */
+    /** Plays a song through Roku's "Play on Roku" app (15985): launch it with the song, and if it isn't up, send it again. */
     void play(String ip, String url, String title, String artist, String fmt, String art) {
         new Thread(() -> {
             String q = "t=a&u=" + enc(url) + "&songName=" + enc(title) + "&artistName=" + enc(artist) + "&songFormat=" + enc(fmt) + (art == null || art.isEmpty() ? "" : "&albumArtUrl=" + enc(art));
-            String r = "{\"ok\":true}";
-            try { http("POST", "http://" + ip + ":8060/input/15985?" + q, 4000); }
-            catch (Exception e) { r = "{\"ok\":false,\"err\":" + JSONObject.quote(String.valueOf(e.getMessage())) + "}"; }
-            cb("play", r);
+            JSONObject o = new JSONObject();
+            try {
+                o.put("launch", code("POST", "http://" + ip + ":8060/launch/15985?" + q));
+                Thread.sleep(2500);
+                String app = activeApp(ip);
+                o.put("app", app);
+                if (!"15985".equals(app)) { o.put("input", code("POST", "http://" + ip + ":8060/input/15985?" + q)); Thread.sleep(1500); o.put("app2", activeApp(ip)); }
+                try {
+                    String x = http("GET", "http://" + ip + ":8060/query/media-player", 2500);
+                    Matcher m = Pattern.compile("<player[^>]*state=\"([^\"]*)\"").matcher(x);
+                    o.put("state", m.find() ? m.group(1) : "");
+                    o.put("error", x.contains("error=\"true\""));
+                } catch (Exception e) { o.put("state", "?"); }
+                int lc = o.optInt("launch"), ic = o.optInt("input", 200);
+                o.put("ok", lc < 400 || ic < 400);
+            } catch (Exception e) { try { o.put("ok", false); o.put("err", String.valueOf(e.getMessage())); } catch (Exception ignored) { } }
+            cb("play", o.toString());
         }).start();
+    }
+    static int code(String method, String url) {
+        try { http(method, url, 4000); return 200; } catch (HttpErr e) { return e.code; } catch (Exception e) { return 0; }
+    }
+    static String activeApp(String ip) {
+        try { Matcher m = Pattern.compile("<app[^>]*id=\"([^\"]*)\"").matcher(http("GET", "http://" + ip + ":8060/query/active-app", 2500)); return m.find() ? m.group(1) : "home"; }
+        catch (Exception e) { return "?"; }
     }
 
     void key(String ip, String k) {

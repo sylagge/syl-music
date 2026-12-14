@@ -2502,7 +2502,8 @@ window.nativeRoku=(k,r)=>{
  if(k==='probe'){const man=RK.manual;RK.manual=false;if(r.none){if(man)sheet('No respondió '+r.ip,'Revisa la dirección y que la tele esté prendida y en el mismo Wi-Fi.',[{ic:'search',label:'Escribir otra dirección',fn:rokuManual},{ic:'search',label:'Buscar en el Wi-Fi',fn:()=>{RK.retried=true;rokuPick()}}]);else rokuPick();return}rokuStart(r);return}
  if(k==='scan'){RK.scanning=false;if(!r.length){sheet('No encontré tu Roku','Revisa que la tele esté prendida y en el mismo Wi-Fi. También puedes escribir su dirección.',[{ic:'search',label:'Escribir la dirección del Roku',fn:rokuManual},{ic:'search',label:'Buscar de nuevo',fn:rokuPick}]);return}
   sheet('¿En qué tele?',RK_HELP,[...r.map(d=>({ic:'film',label:d.name+(d.model?' · '+d.model:'')+(d.blocked?' (sin permiso)':''),fn:()=>rokuStart(d)})),{ic:'search',label:'Escribir la dirección a mano',fn:rokuManual}]);return}
- if(k==='play'&&!r.ok){toast('La tele no respondió. Revisa “Control por aplicaciones móviles” en el Roku.');logEv('warn','Roku play: '+r.err)}
+ if(k==='play'){logEv(r.ok?'info':'warn','Roku → abrir:'+r.launch+(r.input!=null?' enviar:'+r.input:'')+' app:'+(r.app2||r.app)+' estado:'+r.state+(r.error?' (error del Roku)':'')+(r.err?' '+r.err:''));
+  if(!r.ok||r.launch===403||r.input===403)toast('El Roku rechazó la canción. Revisa “Control por aplicaciones móviles” → Activado (o Permisivo).');else if(r.error)toast('El Roku no pudo abrir este formato.')}
  if(k==='state'&&RK.dev){if(r.state==='offline'){if(++RK.fails>3){toast('Se perdió la conexión con la tele');rokuStop(true)}return}RK.fails=0;
   if(r.state==='play'||r.state==='buffer'){RK.seen=true;if(r.pos&&cur()&&cur().id===RK.tid){try{au.currentTime=r.pos/1000}catch(e){}}if(RK.paused&&r.state==='play'){RK.paused=false;playStateTv()}}
   if(r.state==='pause'&&!RK.paused){RK.paused=true;playStateTv()}
