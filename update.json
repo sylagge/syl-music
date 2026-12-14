@@ -1,6 +1,6 @@
 {
-  "version": "1.16.0",
-  "notes": "Nuevo: desliza el mini reproductor para cambiar de canción, botón de Música en los ajustes rápidos, detector de sueño (pausa suave de noche), copia automática semanal, y Arreglar biblioteca: nombres raros arreglados solos, editar nombres y borrar canciones repetidas dejando la mejor calidad.",
-  "apk": "releases/Musica-1.16.0.apk",
-  "size": 358837
+  "version": "1.17.0",
+  "notes": "Nuevo: corrección para tus audífonos (Audio Lab → elige tu modelo entre más de 8.000), tu música en la tele con Roku Media Player (Sonido → En la tele), y pídele música al Asistente: “Ok Google, pon Suzuki en Música”.",
+  "apk": "releases/Musica-1.17.0.apk",
+  "size": 367029
 }

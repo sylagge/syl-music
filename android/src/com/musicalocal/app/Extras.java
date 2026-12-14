@@ -114,6 +114,11 @@ class Extras {
     // ---------- open with / share ----------
     void handle(Intent i) {
         if (i == null) return;
+        if ("android.media.action.MEDIA_PLAY_FROM_SEARCH".equals(i.getAction())) {
+            String q = i.getStringExtra(android.app.SearchManager.QUERY);
+            run("window.nativeAssistant&&nativeAssistant(" + JSONObject.quote(q == null ? "" : q) + ")");
+            return;
+        }
         Uri u = null;
         if (Intent.ACTION_VIEW.equals(i.getAction())) u = i.getData();
         else if (Intent.ACTION_SEND.equals(i.getAction())) u = i.getParcelableExtra(Intent.EXTRA_STREAM);

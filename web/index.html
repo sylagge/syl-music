@@ -1013,7 +1013,7 @@ function buildGraph(){
  const tail=node=>{epi.det2.connect(node);node.connect(epi.lp1);epi.lp1.connect(epi.hp);epi.hp.connect(epi.shape);epi.shape.connect(epi.g);epi.g.connect(mix)};
  const fallback=()=>{const sp=ctx.createScriptProcessor(1024,2,1);const g=new SubGen(ctx.sampleRate);sp.onaudioprocess=ev=>{const ib=ev.inputBuffer,L=ib.getChannelData(0),R=ib.numberOfChannels>1?ib.getChannelData(1):L,o=ev.outputBuffer.getChannelData(0);g.run(L,R,o,L.length)};tail(sp);epi.sp=sp};
  if(ctx.audioWorklet){const url=URL.createObjectURL(new Blob([$('#worklet').textContent],{type:'application/javascript'}));ctx.audioWorklet.addModule(url).then(()=>{try{agcNode=new AudioWorkletNode(ctx,'agc',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});agcIn.disconnect();agcIn.connect(agcNode);agcNode.connect(pre);applyAll()}catch(err){}const w=new AudioWorkletNode(ctx,'epi-sub',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});tail(w)}).catch(fallback)}else fallback();
- spaceBuild();hr.connect(lim);lim.connect(outG);hr.connect(limBy);limBy.connect(outG);outG.connect(clipIn);clipIn.connect(clip);clip.connect(ana);ana.connect(ctx.destination);
+ spaceBuild();{let n=hr;AQ.f=[];for(let i=0;i<10;i++){const f=ctx.createBiquadFilter();f.type='peaking';f.gain.value=0;n.connect(f);n=f;AQ.f.push(f)}AQ.g=ctx.createGain();n.connect(AQ.g)}AQ.g.connect(lim);lim.connect(outG);AQ.g.connect(limBy);aeqApply();limBy.connect(outG);outG.connect(clipIn);clipIn.connect(clip);clip.connect(ana);ana.connect(ctx.destination);
  applyAll();
 }
 const dB=x=>Math.pow(10,x/20);
@@ -1046,6 +1046,12 @@ function spaceApply(){if(!SPC.dry)return;const m=S.space||'off',t=ctx.currentTim
  if(m!=='off'){spLink('conv',m==='hall');if(m==='8d'){spLink('hi',true);spLink('lo',true)}}
  SPC.dry.gain.setTargetAtTime(g[0],t,T);SPC.loG.gain.setTargetAtTime(g[1],t,T);SPC.hiG.gain.setTargetAtTime(g[2],t,T);SPC.wet.gain.setTargetAtTime(g[3],t,T);
  clearTimeout(SPC.off);SPC.off=setTimeout(()=>{if(m!=='hall')spLink('conv',false);if(m!=='8d'){spLink('hi',false);spLink('lo',false)}},700);SPC.mode=m}
+/* headphone correction (AutoEq parametric profiles), per output device */
+const AQ={};
+function aeqCur(){const m=(S.ui&&S.ui.aeq)||{};let k='';try{k=OUT.name}catch(e){}const p=m[k];return p&&p.on!==false?p:null}
+function aeqApply(){if(!AQ.f)return;const p=aeqCur(),t=ctx.currentTime;for(let i=0;i<10;i++){const f=AQ.f[i],x=p&&p.f[i];
+ if(x){f.type=x.t==='LSC'?'lowshelf':x.t==='HSC'?'highshelf':'peaking';f.frequency.setTargetAtTime(Math.min(20000,Math.max(20,x.fc)),t,.03);f.gain.setTargetAtTime(x.g,t,.03);f.Q.value=x.q||.7}else{f.gain.setTargetAtTime(0,t,.03)}}
+ AQ.g.gain.setTargetAtTime(p?Math.pow(10,Math.min(0,p.pre||0)/20):1,t,.03)}
 function applyAll(){
  hrDb=headroom();
  if(!ctx)return;const t=ctx.currentTime;
@@ -1399,7 +1405,8 @@ function searchRes(){
   +(ar.length?`<div class="sec"><h2>Artistas</h2></div>`+ar.map(a=>`<div class="row" data-ar="${esc(a.name)}">${artHtml(a.art).replace('class="art"','class="art" style="border-radius:50%"')}<div class="m"><b>${esc(a.name)}</b><span>Artista</span></div></div>`).join(''):'');
 }
 function settingsV(){
- if(view.sub==='lab')return back('Ajustes')+head('Audio Lab')+labV();
+ if(view.sub==='lab')return back('Ajustes')+head('Audio Lab')+aeqCard()+labV();
+ if(view.sub==='aeq')return back('Ajustes').replace('data-a="back"','data-sub="lab"').replace('>Ajustes<','>Audio Lab<')+head('Tus audífonos')+aeqV();
  if(view.sub==='style')return back('Ajustes')+head('Estilos')+styleV();
  if(view.sub==='report')return back('Ajustes')+head('Reportar un problema')+reportV();
  if(view.sub==='fix')return back('Ajustes')+head('Arreglar biblioteca')+fixV();
@@ -1503,6 +1510,7 @@ function render(soft){
  $('#view').innerHTML=h;enterFx(!!(v.detail||v.sub));
  const sq=$('#sq');if(sq){let lt;sq.oninput=()=>{v.q=sq.value;ctxList.clear();lid=0;$('#sres').innerHTML=searchRes();clearTimeout(lt);lt=setTimeout(lyricResults,250)};if(v.q)lyricResults()}
  phBind();
+ const aqi=$('#aeqQ');if(aqi){aqi.oninput=()=>{AEQ.q=aqi.value;$('#aeqR').innerHTML=aeqRes()};if(!AEQ.idx&&!AEQ.loading)aeqLoad()}
  const lq=$('#lq');if(lq){lq.oninput=()=>{v.lq=lq.value;ctxList.clear();lid=0;$('#lres')&&($('#lres').innerHTML=libRes())}}
  if($('#eqv'))bindEq();
 }
@@ -1518,6 +1526,9 @@ document.addEventListener('click',e=>{
   if(k==='tolists'){go('library');view.seg='lists';render()}
   if(k==='upd'){checkUpdate(true)}
   if(k==='newpl'){PL.create()}
+  if(k==='aeqsw'){const m=S.ui.aeq||{},p=m[OUT.name];if(p){p.on=p.on===false;save();aeqApply();render()}}
+  if(k==='aeqrm'){const m=S.ui.aeq||{};delete m[OUT.name];S.ui.aeq=m;save();aeqApply();render();toast('Corrección quitada')}
+  if(k==='tvdlna'){dlnaToggle()}
   if(k==='hero'){const t=tracks.find(x=>x.id===a.dataset.id);if(!t)return;if(cur()===t)toggle();else playList(tracks,tracks.indexOf(t));setTimeout(()=>render(true),120)}
   if(k==='pfav'){const l=tracks.filter(t=>favs.has(t.id));if(l.length)playList(l,Math.random()*l.length|0,true)}
   if(k==='discsw'){const on=a.getAttribute('aria-checked')!=='true';try{AndroidBridge.pcDiscord(on)}catch(err){}a.setAttribute('aria-checked',on);setTimeout(()=>{if(view.sub==='discord')render()},1500)}
@@ -1573,6 +1584,7 @@ document.addEventListener('click',e=>{
  const ar=e.target.closest('#view [data-ar]');if(ar){view.detail={type:'artist',key:ar.dataset.ar};render();scrollTo(0,0);return}
  const rp=e.target.closest('#view [data-rp]');if(rp){view.recap=rp.dataset.rp;render();return}
  const pr=e.target.closest('#view [data-ph]');if(pr){const id=+pr.dataset.ph;PHN.sel.has(id)?PHN.sel.delete(id):PHN.sel.add(id);pr.classList.toggle('on',PHN.sel.has(id));const c=$('#phCnt');if(c)c.textContent=PHN.sel.size;return}
+ const aq=e.target.closest('#view [data-aeqi]');if(aq){aeqPick(AEQ.idx[+aq.dataset.aeqi]);return}
  const sb=e.target.closest('#view [data-sub]');if(sb){view.sub=sb.dataset.sub;render();scrollTo(0,0);return}
  const st=e.target.closest('#view [data-sty]');if(st){S.ui.style=st.dataset.sty;save();applyUi();render();toast('Estilo: '+(S.ui.style==='tt'?'Tocadiscos':'Portada'));return}
  const ui=e.target.closest('#view [data-ui]');if(ui){S.ui.blur=!S.ui.blur;save();applyUi();ui.setAttribute('aria-checked',S.ui.blur);return}
@@ -1920,7 +1932,7 @@ window.onEqSave=()=>{if(devLoading||!S.ui.devEq)return;const p=store.get('lm-dev
 function devUi(){const ic=OUT.type==='bt'||OUT.type==='wired'?'hp':OUT.type==='usb'?'usb':'spk';
  $$('.xDev').forEach(b=>{b.classList.toggle('spk',OUT.type==='speaker');b.querySelector('use').setAttribute('href','#i-'+ic);b.querySelector('span').textContent=OUT.name;b.style.display=NATIVE?'':'none'});
  const lab=$('#devNote');if(lab)lab.textContent=S.ui.devEq?'Perfil activo: '+OUT.name:'Un solo ajuste para todos los dispositivos.'}
-window.nativeOutput=o=>{if(!o||!o.name)return;if(o.name!==OUT.name)logEv('info','Salida: '+o.name+' ('+o.type+')');const prev=OUT;OUT=o;devUi();hpConnected(prev,o);
+window.nativeOutput=o=>{if(!o||!o.name)return;if(o.name!==OUT.name)logEv('info','Salida: '+o.name+' ('+o.type+')');const prev=OUT;OUT=o;devUi();hpConnected(prev,o);try{aeqApply()}catch(e){}
  if(S.ui.devEq&&devKey(prev)!==devKey(o)){const p=store.get('lm-deveq',{}),s=p[devKey(o)];if(s){devLoading=true;Object.assign(S,JSON.parse(JSON.stringify(s)));applyAll();store.set('lm-eq-v1',S);devLoading=false;if($('#eqv'))syncEqUI();syncQuick&&syncQuick();toast('Ecualizador: perfil de '+o.name)}else{window.onEqSave()}}
  if((prev.name!==o.name&&prev.name!==(PC?'Esta computadora':'Este teléfono')||o.type!=='speaker'&&prev.name!==o.name)&&Date.now()-HP.byNoisy>3000)toast('Reproduciendo en '+o.name)};
 document.addEventListener('click',e=>{if(e.target.closest('.xDev')){hap(6);try{AndroidBridge.showOutputSwitcher()}catch(err){}}});
@@ -2526,7 +2538,7 @@ window.nativeRoku=(k,r)=>{
   const since=Date.now()-RK.sent;
   if(!RK.seen&&since>12000&&RK.tid){RK.tid=null;const t=cur();toast(`Tu Roku no pudo reproducir “${t?t.title:''}”${t&&rkFmt(t)==='flac'?' (los FLAC no siempre funcionan en Roku)':''}. Pasando a la siguiente…`);logEv('warn','Roku no reprodujo '+(t?t.title+' ['+rkFmt(t)+']':''));next()}
   else if(RK.seen&&since>5000&&(r.state==='stop'||r.state==='close'||r.state==='none'||r.state==='')&&!RK.paused){RK.seen=false;next(true)}}};
-$('#qTv').onclick=rokuPick;$$('.tvStop').forEach(b=>b.onclick=e=>{e.stopPropagation();rokuStop()});
+$('#qTv').onclick=()=>{if(RK.dev){rokuPick();return}openSnd(false);sheet('¿Cómo quieres usar la tele?','',[{ic:'film',label:DL.on?'Dejar de mostrar mi música en la tele':'Ver mi música en Roku Media Player (recomendado)',fn:dlnaToggle},{ic:'search',label:'Controlar desde el teléfono (Play on Roku)',fn:rokuPick}])};$$('.tvStop').forEach(b=>b.onclick=e=>{e.stopPropagation();rokuStop()});
 AUS.forEach(a=>a.addEventListener('play',()=>{if(RK.dev&&a===au)a.pause()}));
 
 /* ---------- mini player: swipe to change song ---------- */
@@ -2559,6 +2571,34 @@ function fixV(){const gs=dupGroups(),extra=gs.reduce((s,g)=>s+g.length-1,0),edit
  <div class="sec"><h2>Canciones repetidas</h2></div>${gs.length?`<p style="color:var(--sub);margin:-6px 0 10px;font-size:14px">${gs.length} ${gs.length===1?'canción está':'canciones están'} más de una vez. Marcamos con ★ la de mejor calidad.</p>${NATIVE?`<div class="acts"><button class="wbtn" data-dupdel="1">${icon('trash')}${extra===1?'Borrar la copia de peor calidad':'Borrar las '+extra+' copias de peor calidad'}</button></div>`:''}`:'<p class="muted">No hay canciones repetidas. ✓</p>'}
  ${gs.slice(0,80).map(g=>`<div class="bigc" style="padding:10px 14px">${g.map((q,i)=>`<div class="prow${i===0?' on':''}" style="cursor:default"><i class="ck"></i><div class="m"><b>${i===0?'★ ':''}${esc(q.t.title)}</b><span>${esc([q.t.fmt||'',q.bits?q.bits+' bits':'',q.rate?(q.rate/1000).toFixed(1).replace('.0','')+' kHz':'',q.kbps?q.kbps+' kbps':'',q.t.folder].filter(Boolean).join(' · '))}</span></div></div>`).join('')}</div>`).join('')}`}
 function dupDelete(){const ids=dupGroups().flatMap(g=>g.slice(1).map(q=>q.t.nid)).filter(Boolean);if(!ids.length)return;sheet('¿Borrar '+ids.length+' '+(ids.length===1?'copia':'copias')+' de peor calidad?','Se queda la mejor versión de cada canción. Android te pedirá confirmar.',[{ic:'trash',label:'Borrar '+ids.length,danger:1,fn:()=>{try{AndroidBridge.deleteSongs(ids.join(','))}catch(e){}}}])}
+
+/* ---------- headphone correction (AutoEq) ---------- */
+const AEQ={idx:null,q:'',loading:false},AEQ_BASE='https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/';
+function aeqCard(){const p=(S.ui.aeq||{})[OUT.name];return `<div class="bigc" data-sub="aeq" style="cursor:pointer;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(94,92,230,.35),rgba(255,55,95,.2))"><span class="ti" style="width:44px;height:44px;border-radius:14px;background:#5e5ce6;display:grid;place-items:center;flex:none">${icon('hp')}</span><div style="flex:1;min-width:0"><h3 style="margin:0;font-size:17px">Corrección para tus audífonos</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p?(p.on===false?'Pausada · ':'Activa · ')+esc(p.name):'Para '+esc(OUT.name)+': elige tu modelo'}</p></div>${icon('chev')}</div>`}
+async function aeqLoad(){AEQ.loading=true;try{const r=await httpGet(AEQ_BASE+'INDEX.md');if(r.status!==200)throw 0;AEQ.idx=r.body.split('\n').map(l=>{const m=l.match(/^- \[(.+?)\]\(\.\/(.+?)\) by (.+?)(?: on .*)?$/);return m?{n:m[1],p:m[2],s:m[3],k:plainN(m[1])}:null}).filter(Boolean)}catch(e){toast('No pude cargar la lista de audífonos. Revisa tu conexión.')}AEQ.loading=false;const r=$('#aeqR');if(r)r.innerHTML=aeqRes()}
+function aeqRes(){if(!AEQ.idx)return `<p class="muted">${AEQ.loading?'Cargando la lista de audífonos…':''}</p>`;const q=plainN(AEQ.q);if(q.length<2)return `<p class="muted">Escribe la marca o el modelo. Hay ${AEQ.idx.length.toLocaleString('es')} audífonos medidos.</p>`;
+ const ws=q.split(' '),r=AEQ.idx.filter(x=>ws.every(w=>x.k.includes(w))).slice(0,40);return r.length?r.map(x=>`<button class="setrow" data-aeqi="${AEQ.idx.indexOf(x)}"><span class="ti" style="background:#5e5ce6;color:#fff">${icon('hp')}</span><b>${esc(x.n)}<small>medido por ${esc(x.s)}</small></b></button>`).join(''):'<p class="muted">No encontré ese modelo. Prueba solo con la marca, o un modelo parecido de la misma marca.</p>'}
+function aeqV(){const p=(S.ui.aeq||{})[OUT.name];
+ return `<p style="color:var(--sub);margin:-6px 0 14px;font-size:14px">Cada modelo de audífonos suena distinto. Esta corrección, medida en laboratorio para tu modelo, lo deja sonando neutro y detallado. Se aplica solo cuando suena por <b style="color:var(--ink)">${esc(OUT.name)}</b>; puedes elegir otra para cada audífono.</p>
+ ${p?`<div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:17px">${esc(p.name)}</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Medido por ${esc(p.src)} · ${p.f.length} filtros · preamplificador ${p.pre} dB</p></div><button class="sw" data-a="aeqsw" role="switch" aria-checked="${p.on!==false}" aria-label="Corrección activa"></button></div><div class="acts" style="margin-top:10px"><button class="gbtn" data-a="aeqrm" style="height:36px;font-size:14px">Quitar</button></div></div>`:''}
+ <label class="srch">${icon('search')}<input id="aeqQ" type="search" placeholder="Ej.: realme Buds Air 5, Galaxy Buds, AirPods" value="${esc(AEQ.q)}" autocomplete="off"></label><div id="aeqR">${aeqRes()}</div>
+ <p class="muted" style="font-size:12px;margin-top:14px">Perfiles del proyecto AutoEq (licencia MIT).</p>`}
+async function aeqPick(x){if(!x)return;toast('Descargando la corrección de '+x.n+'…');const leaf=decodeURIComponent(x.p.split('/').pop());
+ try{const r=await httpGet(AEQ_BASE+x.p+'/'+encodeURIComponent(leaf+' ParametricEQ.txt'));if(r.status!==200)throw 0;
+  const pre=+((r.body.match(/Preamp:\s*(-?[\d.]+)/)||[])[1]||0),f=[...r.body.matchAll(/Filter \d+: ON (PK|LSC|HSC|LS|HS) Fc ([\d.]+) Hz Gain (-?[\d.]+) dB Q ([\d.]+)/g)].slice(0,10).map(m=>({t:m[1].replace(/^LS$/,'LSC').replace(/^HS$/,'HSC'),fc:+m[2],g:+m[3],q:+m[4]}));
+  if(!f.length)throw 0;const m=S.ui.aeq||{};m[OUT.name]={name:x.n,src:x.s,pre,f,on:true};S.ui.aeq=m;save();aeqApply();render();hap(15);toast('Corrección activa para '+OUT.name);logEv('info','AutoEq: '+x.n+' en '+OUT.name)}
+ catch(e){toast('No pude descargar esa corrección. Prueba otra medición del mismo modelo.')}}
+
+/* ---------- TV library (Roku Media Player via DLNA) ---------- */
+const DL={on:false,name:''};
+function dlnaToggle(){if(!NATIVE||!AndroidBridge.dlnaStart){toast('Esto funciona en la app del teléfono');return}
+ if(DL.on){try{AndroidBridge.dlnaStop()}catch(e){}DL.on=false;$('#qTv').classList.toggle('on',!!RK.dev);toast('Tu música ya no aparece en la tele');return}
+ const n=AndroidBridge.dlnaStart();if(!n){toast('No se pudo iniciar. ¿Estás conectado a un Wi-Fi?');return}DL.on=true;DL.name=n;$('#qTv').classList.add('on');logEv('info','Biblioteca para la tele: '+n);
+ sheet('Tu música ya está en la tele','En el Roku abre la app “Roku Media Player” (si no la tienes, búscala en la Tienda de canales), elige “'+n+'” y entra a Música. Deja la app Música abierta en el teléfono mientras escuchas.',[{ic:'x',label:'Dejar de mostrar mi música',fn:dlnaToggle}])}
+window.nativeAssistant=q=>{q=String(q||'').trim();logEv('info','Asistente: '+(q||'(sin búsqueda)'));
+ if(!q){if(cur()){if(au.paused)toggle()}else if(tracks.length)playList(tracks,Math.random()*tracks.length|0,true);return}
+ const tryIt=()=>{if(!tracks.length)return false;if(!voiceRun('pon '+q,true)&&!voiceRun(q,false))toast('No encontré “'+q+'” en tu música');return true};
+ if(!tryIt()){let n=0;const iv=setInterval(()=>{if(tryIt()||++n>20)clearInterval(iv)},500)}};
 
 /* ---------- multi-select ---------- */
 const SEL={on:false,ids:new Set(),lid:null};

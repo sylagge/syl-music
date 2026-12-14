@@ -17,7 +17,7 @@ public class Bridge {
             try {
                 java.net.URL u = new java.net.URL(url);
                 String h = u.getHost();
-                if (!"https".equals(u.getProtocol()) || !(h.equals("lrclib.net") || h.equals("music.163.com") || h.equals("api.lyrics.ovh") || h.equals("itunes.apple.com"))) throw new Exception("host");
+                if (!"https".equals(u.getProtocol()) || !(h.equals("lrclib.net") || h.equals("music.163.com") || h.equals("api.lyrics.ovh") || h.equals("itunes.apple.com") || h.equals("raw.githubusercontent.com"))) throw new Exception("host");
                 java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
                 c.setRequestProperty("User-Agent", "SylMusic/" + a.updater.localVersion() + " (https://github.com/sylagge/syl-music)");
                 if (h.equals("music.163.com")) c.setRequestProperty("Referer", "https://music.163.com/");
@@ -201,6 +201,10 @@ public class Bridge {
             return true;
         } catch (Exception e) { return false; }
     }
+    // ---------- DLNA library for TVs ----------
+    @JavascriptInterface public String dlnaStart() { try { if (a.dlna == null) { a.dlna = new DlnaServer(a); a.dlna.start(); } return a.dlna.name; } catch (Exception e) { a.dlna = null; return ""; } }
+    @JavascriptInterface public void dlnaStop() { if (a.dlna != null) { a.dlna.stop(); a.dlna = null; } }
+
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }

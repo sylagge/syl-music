@@ -315,6 +315,7 @@ public class MainActivity extends Activity {
     static volatile long screenOffAt = 0;
     android.content.BroadcastReceiver screenRx;
     ShareServer share;
+    DlnaServer dlna;
     volatile String lastLibrary = "[]";
 
     static void command(String c) {
@@ -353,6 +354,7 @@ public class MainActivity extends Activity {
         try { if (noisy != null) unregisterReceiver(noisy); } catch (Exception ignored) { }
         try { if (screenRx != null) unregisterReceiver(screenRx); } catch (Exception ignored) { }
         if (share != null) { share.stop(); share = null; }
+        if (dlna != null) { dlna.stop(); dlna = null; }
         if (instance == this) instance = null;
         stopService(new Intent(this, PlaybackService.class));
         if (web != null) { web.destroy(); web = null; }
