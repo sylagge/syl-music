@@ -2361,7 +2361,7 @@ function voiceRun(raw,strict){const s=plainN(raw).replace(/\b(por favor|porfa|po
 const SH={on:false,url:'',tm:0};
 function shareSend(){if(!SH.on||!NATIVE)return;const t=cur();let pos=0,lat=0;try{lat=(ctx&&(ctx.outputLatency||ctx.baseLatency))||0}catch(e){}
  if(t)pos=Math.max(0,au.currentTime-lat-(+S.ui.shareAdj||0)/1000);
- const st=t?{id:t.nid?String(t.nid).replace(/^n/,''):null,title:t.title,artist:t.artist||'',album:t.album||'',dur:au.duration||t.dur||0,pos,at:Date.now(),playing:!au.paused,rate:au.playbackRate||1}:{id:null,title:''};
+ const nx=queue[qi+1],st=t?{next:nx&&nx.nid?String(nx.nid):null,id:t.nid?String(t.nid).replace(/^n/,''):null,title:t.title,artist:t.artist||'',album:t.album||'',dur:au.duration||t.dur||0,pos,at:Date.now(),playing:!au.paused,rate:au.playbackRate||1}:{id:null,title:''};
  try{AndroidBridge.shareState(JSON.stringify(st))}catch(e){}}
 function shareOpen(){if(!NATIVE||!AndroidBridge.shareStart){toast('Escuchar juntos funciona en la app del teléfono');return}
  const url=AndroidBridge.shareStart();if(!url){toast('No se pudo iniciar. ¿Estás conectado a un Wi-Fi?');return}

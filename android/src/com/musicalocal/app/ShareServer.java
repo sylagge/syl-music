@@ -28,7 +28,7 @@ class ShareServer {
     volatile boolean running;
     ServerSocket ss;
     int port;
-    final ExecutorService pool = Executors.newFixedThreadPool(6);
+    final ExecutorService pool = Executors.newCachedThreadPool();
     volatile int listeners;
     final java.util.Map<String, Long> seen = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -104,6 +104,7 @@ class ShareServer {
     void handle(Socket s) {
         try {
             s.setSoTimeout(15000);
+            s.setTcpNoDelay(true);
             InputStream in = s.getInputStream();
             BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.ISO_8859_1));
             String line = r.readLine();

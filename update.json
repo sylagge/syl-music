@@ -1,6 +1,6 @@
 {
-  "version": "1.14.0",
-  "notes": "Escuchar juntos ya no se corta con la pantalla apagada, muestra un código de 6 números para conectar la nueva app de PC, y trae ayuda si la computadora no abre el enlace.",
-  "apk": "releases/Musica-1.14.0.apk",
-  "size": 342453
+  "version": "1.14.1",
+  "notes": "Escuchar juntos mucho más estable: la computadora baja la canción completa antes de tocarla (sin pausas por el Wi-Fi), carga la siguiente por adelantado y se sincroniza sin cambiar cómo suena.",
+  "apk": "releases/Musica-1.14.1.apk",
+  "size": 346549
 }
