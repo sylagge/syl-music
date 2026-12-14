@@ -1,6 +1,6 @@
 {
-  "version": "1.21.0",
-  "notes": "Arreglos: la cola ya abre; sin animaciones en las portadas; menos lag (las canciones se analizan solo en pausa); menos cortes en segundo plano (portada liviana en la pantalla de bloqueo, letra solo con pantalla encendida, audio más liviano); botones nítidos en el widget y la notificación; Dolby Atmos en el panel Sonido (si tu teléfono lo tiene).",
-  "apk": "releases/Musica-1.21.0.apk",
-  "size": 379598
+  "version": "1.22.0",
+  "notes": "Gran update: Auto-DJ nuevo (encuentra el coro de cada canción y hace que la siguiente entre justo en el compás: estilos Variado, Al drop y Suave); canciones sin pausa entre una y otra; seguir la música al conectar el carro o audífonos (eliges en cuáles, y con la app cerrada te avisa); letras: elige la versión correcta, otras versiones, buscar con otro nombre, archivo .lrc y ajuste de tiempo por canción, y más fluidas; la portada se desliza al cambiar de canción; Liquid Glass mejorado y botones con respuesta al tocar.",
+  "apk": "releases/Musica-1.22.0.apk",
+  "size": 387790
 }

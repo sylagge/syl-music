@@ -115,6 +115,11 @@ class Extras {
     // ---------- open with / share ----------
     void handle(Intent i) {
         if (i == null) return;
+        if ("com.musicalocal.app.RESUME".equals(i.getAction())) {
+            try { ((android.app.NotificationManager) a.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(77); } catch (Exception ignored) { }
+            run("window.nativeResume&&nativeResume()");
+            return;
+        }
         if ("android.media.action.MEDIA_PLAY_FROM_SEARCH".equals(i.getAction())) {
             String q = i.getStringExtra(android.app.SearchManager.QUERY);
             run("window.nativeAssistant&&nativeAssistant(" + JSONObject.quote(q == null ? "" : q) + ")");

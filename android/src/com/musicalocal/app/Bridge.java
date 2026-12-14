@@ -119,6 +119,30 @@ public class Bridge {
             a.js("window.nativePcm&&nativePcm(" + org.json.JSONObject.quote(id) + "," + r + ")");
         }).start();
     }
+    @JavascriptInterface public void profile(final String id, final String mediaId) {
+        new Thread(() -> {
+            String r;
+            try { r = Decoder.profile(a, android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, Long.parseLong(mediaId))); }
+            catch (Exception e) { r = "{\"error\":\"id\"}"; }
+            a.js("window.nativePcm&&nativePcm(" + org.json.JSONObject.quote(id) + "," + r + ")");
+        }).start();
+    }
+    /** Settings for "seguir al conectar" with the app closed: on/off, the song to show, devices turned off. */
+    @JavascriptInterface public void btPrefs(boolean closed, String song, String offJson) {
+        try {
+            java.util.HashSet<String> off = new java.util.HashSet<>();
+            org.json.JSONArray j = new org.json.JSONArray(offJson == null ? "[]" : offJson);
+            for (int k = 0; k < j.length(); k++) off.add(j.getString(k));
+            a.getSharedPreferences("bt", android.content.Context.MODE_PRIVATE).edit().putBoolean("closed", closed).putString("song", song == null ? "" : song).putStringSet("off", off).apply();
+        } catch (Exception ignored) { }
+    }
+    /** Android 12+ needs permission to hear about Bluetooth connections. */
+    @JavascriptInterface public boolean btPerm() {
+        if (Build.VERSION.SDK_INT < 31) return true;
+        if (a.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == android.content.pm.PackageManager.PERMISSION_GRANTED) return true;
+        a.ui.post(() -> a.requestPermissions(new String[]{android.Manifest.permission.BLUETOOTH_CONNECT}, 52));
+        return false;
+    }
     /** Lowers (never raises) the media volume to pct% of the maximum; used once when the app opens. */
     @JavascriptInterface public String startVolume(int pct) {
         try {
