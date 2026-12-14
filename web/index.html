@@ -266,6 +266,8 @@ body.glass .nav .pill b{background:linear-gradient(160deg,rgba(255,255,255,.3),r
 body.glass .nav::after,body.glass .mini::after,body.glass .bigc::after,body.glass .sheet::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(140deg,rgba(255,255,255,.7),rgba(255,255,255,.12) 28%,rgba(255,255,255,0) 52%,rgba(255,255,255,.08) 72%,rgba(255,255,255,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 body.glass .bigc,body.glass .sheet{position:relative}
 .hero .art.ghost{pointer-events:none;z-index:1}
+.flag .hero .art.duo{z-index:2;pointer-events:none;will-change:transform;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden;transform-origin:50% 50%}
+.flag .hero{background:radial-gradient(120% 80% at 50% 35%,color-mix(in srgb,var(--c1,#333) 70%,#000),color-mix(in srgb,var(--c0,#111) 55%,#000));transition:--c0 .9s,--c1 .9s}
 .nav svg.i{width:26px;height:26px}
 </style>
 <nav class="dock" aria-label="Navegación">
@@ -1163,6 +1165,29 @@ function next(auto){
  load(true);
 }
 const CSL={};
+/* two-card cover transition (like TikTok's song switch): the cover shrinks into a square card on the left, the next
+   one lands beside it, then the old card leaves and the new one grows back to fill the screen */
+const DUO={on:false,a:null,b:null,t:null},DUO_E='cubic-bezier(.32,.72,0,1)',DUO_S=.46,DUO_X=26;
+const duoMs=()=>S.ui.anim==='fast'?.62:1;
+function duoCard(art){const h=$('.flag .hero');if(!h)return null;const w=document.createElement('div');w.innerHTML=artHtml(art,'art');const c=w.firstElementChild;c.classList.add('duo');
+ const W=h.offsetWidth,H=h.offsetHeight;c.style.cssText=`inset:auto;left:0;width:${W}px;height:${W}px;top:${(H-W)/2}px`;h.appendChild(c);DUO.dy=Math.max(0,H/2-Math.max(W*DUO_S/2+64,H*.36));return {c,full:`translate(0,0) scale(${Math.max(1,H/W)})`}}
+const duoL=()=>`translate(-${DUO_X}%,-${DUO.dy||0}px) scale(${DUO_S})`,duoR=()=>`translate(${DUO_X}%,-${DUO.dy||0}px) scale(${DUO_S})`,duoAt=x=>`translate(${x}%,-${DUO.dy||0}px) scale(${DUO_S})`;
+function duoHide(on){const h=$('#hArt');if(h)h.style.visibility=on?'hidden':''}
+function duoReset(){for(const k of ['a','b'])if(DUO[k])DUO[k].c.remove();$$('.hero .art.duo').forEach(x=>x.remove());duoHide(false);DUO.on=false;DUO.a=DUO.b=DUO.t=null}
+function duoOpen(nt){if(S.ui.anim==='off'||S.ui.style==='tt'||!nt||DUO.on||!cur())return;const A=duoCard(cur().art),B=duoCard(nt.art);if(!A||!B)return;duoHide(true);
+ const D=520*duoMs(),r='44px';
+ A.c.animate([{transform:A.full,borderRadius:'0px'},{transform:duoL(),borderRadius:r}],{duration:D,easing:DUO_E,fill:'forwards'});
+ B.c.animate([{transform:duoAt(125),borderRadius:r},{transform:duoR(),borderRadius:r}],{duration:D,easing:DUO_E,fill:'forwards'});
+ DUO.on=true;DUO.a=A;DUO.b=B;DUO.t=nt}
+function duoSwap(oldArt,t,wasDuo,dir){const r='44px';
+ if(wasDuo){const A=DUO.a,B=DUO.b,D=620*duoMs();DUO.on=false;DUO.a=DUO.b=DUO.t=null;duoHide(true);
+  A.c.animate([{transform:duoL(),borderRadius:r,opacity:1},{transform:duoAt(-150),borderRadius:r,opacity:.6}],{duration:D,easing:DUO_E,fill:'forwards'}).onfinish=()=>A.c.remove();
+  B.c.getAnimations().forEach(a=>a.cancel());B.c.animate([{transform:duoR(),borderRadius:r},{transform:B.full,borderRadius:'0px'}],{duration:D,easing:DUO_E,fill:'forwards'}).onfinish=()=>{duoHide(false);B.c.remove()};return}
+ // skipping by hand: the whole sequence, quick (previous song: mirrored)
+ const A=duoCard(oldArt),B=duoCard(t.art);if(!A||!B)return;duoHide(true);
+ const s=dir<0?-1:1,Lx=s>0?duoL():duoR(),Rx=s>0?duoR():duoL(),D=1250*duoMs();
+ A.c.animate([{transform:A.full,borderRadius:'0px',offset:0,easing:DUO_E},{transform:Lx,borderRadius:r,offset:.36},{transform:Lx,borderRadius:r,offset:.56,easing:DUO_E},{transform:duoAt(-s*150),borderRadius:r,offset:1}],{duration:D,fill:'forwards'}).onfinish=()=>A.c.remove();
+ B.c.animate([{transform:duoAt(s*125),borderRadius:r,offset:0,easing:DUO_E},{transform:Rx,borderRadius:r,offset:.36},{transform:Rx,borderRadius:r,offset:.56,easing:DUO_E},{transform:B.full,borderRadius:'0px',offset:1}],{duration:D,fill:'forwards'}).onfinish=()=>{duoHide(false);B.c.remove()}}
 function prev(){CSL.dir=-1;if(au.currentTime>3){au.currentTime=0;return}qi=qi>0?qi-1:queue.length-1;load(true)}
 const onAu=(ev,fn)=>AUS.forEach(a=>a.addEventListener(ev,e=>{if(e.target===au)fn(e)}));
 onAu('ended',()=>next(true));
@@ -1227,12 +1252,11 @@ function updateNow(){
  $$('.xA').forEach(e=>e.textContent=t.artist||'Artista desconocido');
  $$('.xF').forEach(e=>{e.textContent=t.fmt||'';e.style.display=t.fmt?'':'none'});
  const chg=CSL.last!==undefined&&CSL.last!==t.id&&S.ui.anim!=='off',dir=CSL.dir||1;CSL.dir=1;CSL.last=t.id;
- let ghost=null;if(chg){const o=$('#hArt');if(o&&o.querySelector('img')){ghost=o.cloneNode(true);ghost.removeAttribute('id');ghost.classList.add('ghost');o.after(ghost)}}
+ const duo=chg&&S.ui.style!=='tt'&&!!$('.flag .hero'),wasDuo=duo&&DUO.on&&DUO.t===t,oldArt=CSL.prevArt;if(DUO.on&&chg&&!wasDuo)duoReset();CSL.prevArt=t.art;
  if(chg||CSL.art!==t.art){CSL.art=t.art;for(const [id,cls] of [['mArt','art'],['hArt','art'],['tArt','lbl art'],['lArt','art']])$('#'+id).outerHTML=artHtml(t.art,cls).replace(`class="${cls}"`,`class="${cls}" id="${id}"`)}
  if(chg){const E='cubic-bezier(.22,.85,.22,1)',D=S.ui.anim==='fast'?380:560;
   // the old cover slides out to one side while the new one comes in from the other
-  if(ghost)ghost.animate([{transform:'translateX(0) scale(1)',opacity:1},{transform:`translateX(${-dir*100}%) scale(.94)`,opacity:.4}],{duration:D,easing:E,fill:'forwards'}).onfinish=()=>ghost.remove();
-  $('#hArt').animate([{transform:`translateX(${dir*100}%) scale(1.04)`},{transform:'translateX(0) scale(1)'}],{duration:D,easing:E});
+  if(duo)duoSwap(oldArt,t,wasDuo,dir);
   $('#mArt').animate([{transform:`translateX(${dir*40}px)`,opacity:0},{transform:'translateX(0)',opacity:1}],{duration:D*.8,easing:E})}
  $('#ringT').textContent=(' '+t.title+' · '+(t.artist||'')+' ·').repeat(4).toUpperCase();
  heartUi();tint(t.art);renderQueue();playState();lyrOnTrack();qualityUi();devUi();liveCover();momentsUi();djUi();
@@ -2362,7 +2386,7 @@ function djGo(p){
   // tempos too far apart to lock: this one echoes out on its downbeat and the next comes straight in on its beat
   lpO.setValueAtTime(22000,H-P);lpO.exponentialRampToValueAtTime(1500,H);eO.setValueAtTime(0,H-P);eO.linearRampToValueAtTime(.9,H-.01);eO.linearRampToValueAtTime(0,H+.02);
   gO.setValueAtTime(1,H-.02);gO.linearRampToValueAtTime(0,H+.012);gN.setValueAtTime(0,H-.012);gN.linearRampToValueAtTime(1,H+.012)}
- nu.play().catch(()=>{});
+ nu.play().catch(()=>{});if(p.type!=='echo')duoOpen(t);
  // keep the incoming song locked to the outgoing beat (fine tempo nudges, like a DJ riding the pitch)
  clearInterval(DJ.lock);const lockEnd=p.type==='echo'?p.H:end;
  DJ.lock=setInterval(()=>{const a=old.currentTime;if(old.paused||a>=lockEnd||!xf||xf.dj!==p){clearInterval(DJ.lock);if(xf&&xf.dj===p||au===nu){nu.playbackRate=p.r;djGlide(nu,p.r,p.PB*32)}return}
