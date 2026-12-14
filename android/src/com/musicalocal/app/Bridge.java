@@ -139,6 +139,25 @@ public class Bridge {
     @JavascriptInterface public void saveFile(String text, String name, String mime, String kind) { a.ui.post(() -> a.extras.saveAs(text, name, mime, kind)); }
     @JavascriptInterface public void openFile(String kind) { a.ui.post(() -> a.extras.openAs(kind)); }
     @JavascriptInterface public void deleteSongs(String ids) { a.ui.post(() -> a.extras.delete(ids)); }
+    // ---------- Escuchar juntos ----------
+    @JavascriptInterface public String shareStart() {
+        try {
+            if (a.share == null) {
+                String k = Long.toString(new java.security.SecureRandom().nextLong() & Long.MAX_VALUE, 36);
+                a.share = new ShareServer(a, k);
+                return a.share.start();
+            }
+            return "http://" + ShareServer.ip() + ":" + a.share.port + "/?k=" + a.share.key;
+        } catch (Exception e) { a.share = null; return ""; }
+    }
+    @JavascriptInterface public void shareStop() { if (a.share != null) { a.share.stop(); a.share = null; } }
+    @JavascriptInterface public void shareState(String json) { if (a.share != null) a.share.state = json; }
+    @JavascriptInterface public int shareListeners() { return a.share == null ? 0 : a.share.listeners; }
+    @JavascriptInterface public long now() { return System.currentTimeMillis(); }
+
+    // ---------- voice ----------
+    @JavascriptInterface public void voice() { a.ui.post(() -> a.extras.voice()); }
+
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }

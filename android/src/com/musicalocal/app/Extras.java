@@ -34,7 +34,7 @@ class Extras {
     boolean ready;
     int extN = 0;
     String pendingBackup;
-    static final int REQ_SAVE = 31, REQ_OPEN = 32, REQ_DELETE = 33;
+    static final int REQ_SAVE = 31, REQ_OPEN = 32, REQ_DELETE = 33, REQ_VOICE = 34;
     String pendingMime = "application/json", pendingKind = "backup", openKind = "backup", pendingDelete;
 
     Extras(MainActivity a) {
@@ -184,11 +184,30 @@ class Extras {
                 if ("backup".equals(openKind)) a.js("window.nativeRestore&&nativeRestore(" + JSONObject.quote(bo.toString("UTF-8")) + ")");
                 else a.js("window.nativeFileOpened&&nativeFileOpened(" + JSONObject.quote(openKind) + "," + JSONObject.quote(bo.toString("UTF-8")) + "," + JSONObject.quote(displayName(u)) + ")");
             } catch (Exception e) { a.js("window.nativeError&&nativeError('No se pudo leer el archivo')"); }
+        } else if (req == REQ_VOICE) {
+            org.json.JSONArray arr = new org.json.JSONArray();
+            if (res == android.app.Activity.RESULT_OK && data != null) {
+                java.util.ArrayList<String> r = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+                if (r != null) for (String s : r) arr.put(s);
+            }
+            a.js("window.nativeVoice&&nativeVoice(" + arr + ")");
         } else if (req == REQ_DELETE) {
             boolean ok = res == android.app.Activity.RESULT_OK;
             a.js("window.nativeDeleted&&nativeDeleted(" + ok + "," + JSONObject.quote(pendingDelete == null ? "" : pendingDelete) + ")");
             pendingDelete = null;
         }
+    }
+
+    /** Android's own speech recognizer (it handles the microphone, the app needs no permission). */
+    void voice() {
+        Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
+                .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "¿Qué quieres escuchar?")
+                .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                .putExtra("android.speech.extra.PREFER_OFFLINE", true);
+        try { a.startActivityForResult(i, REQ_VOICE); }
+        catch (Exception e) { a.js("window.nativeVoice&&nativeVoice(null)"); }
     }
 
     String displayName(Uri u) {

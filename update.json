@@ -1,6 +1,6 @@
 {
-  "version": "1.12.0",
-  "notes": "Nuevo: selecciona varias canciones (mantén presionada una), listas inteligentes, importar y exportar listas .m3u, pausa al desconectar los audífonos y sigue al conectarlos, y la portada ahora ocupa todo el reproductor.",
-  "apk": "releases/Musica-1.12.0.apk",
-  "size": 166261
+  "version": "1.13.0",
+  "notes": "Nuevo: pide música con la voz (micrófono en Inicio y en el buscador), Escuchar juntos (otro teléfono o la computadora suenan sincronizados con un QR), nueva fuente estilo iPhone y más animaciones en toda la app.",
+  "apk": "releases/Musica-1.13.0.apk",
+  "size": 338357
 }

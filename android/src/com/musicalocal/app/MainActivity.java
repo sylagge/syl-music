@@ -307,6 +307,7 @@ public class MainActivity extends Activity {
     void js(final String code) { ui.post(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
 
     NoisyRx noisy;
+    ShareServer share;
 
     static void command(String c) {
         MainActivity a = instance;
@@ -342,6 +343,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         try { if (noisy != null) unregisterReceiver(noisy); } catch (Exception ignored) { }
+        if (share != null) { share.stop(); share = null; }
         if (instance == this) instance = null;
         stopService(new Intent(this, PlaybackService.class));
         if (web != null) { web.destroy(); web = null; }
