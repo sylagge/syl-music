@@ -1,6 +1,6 @@
 {
-  "version": "1.19.0",
-  "notes": "Canvas más fácil: pega el enlace del video y la app lo baja sola. Nueva lista 'Canvas de tus álbumes' (en Biblioteca → Álbumes) con Buscar y Pegar en cada álbum; al volver de la página la app detecta el enlace copiado y te pregunta si lo pone.",
-  "apk": "releases/Musica-1.19.0.apk",
-  "size": 371125
+  "version": "1.20.0",
+  "notes": "Canvas automático: todos tus álbumes se animan solos con su portada al ritmo del bajo, sin descargar nada. 4 estilos (Cine, Líquido, Pulso, Luz); en 'Variado' cada álbum tiene el suyo. Cámbialo en Ajustes → Tema y estilo o en el menú Canvas de cada álbum. Si le pones el video de Apple a un álbum, ese tiene prioridad.",
+  "apk": "releases/Musica-1.20.0.apk",
+  "size": 375221
 }

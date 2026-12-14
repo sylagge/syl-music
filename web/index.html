@@ -1445,7 +1445,7 @@ function styleV(){
  const pvFlag=`<div class="pv" style="background:#1d1530"><div style="position:absolute;inset:0 0 34% 0;background:linear-gradient(160deg,#6a5acd,#1f1640)"></div><div style="position:absolute;inset:0;background:linear-gradient(transparent 40%,#1d1530 66%)"></div><div style="position:absolute;left:18px;right:18px;bottom:20px"><div style="font-weight:800;font-size:18px">Canción</div><div style="font-size:12px;opacity:.7">Artista</div><div style="height:4px;border-radius:2px;background:rgba(255,255,255,.25);margin:12px 0"><div style="width:30%;height:100%;background:#fff;border-radius:2px"></div></div><div style="display:flex;justify-content:space-around;margin-top:14px">${icon('prev')}${icon('play')}${icon('next')}</div></div></div>`;
  const pvTT=`<div class="pv" style="background:#16120f"><div style="position:absolute;width:300px;height:300px;left:-90px;top:30px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 1.5px,#1c1c1c 1.5px 3px)"><div style="position:absolute;inset:31%;border-radius:50%;background:linear-gradient(135deg,#ff7a59,#a8326e)"></div></div><div style="position:absolute;right:30px;top:16px;width:8px;height:210px;background:#d6d6da;border-radius:4px;transform:rotate(-6deg);transform-origin:top"></div><div style="position:absolute;left:18px;bottom:20px"><div style="font-weight:800;font-size:18px">Canción</div><div style="font-size:12px;opacity:.7">Artista</div></div></div>`;
  const themes=`<div class="sec" style="margin-top:6px"><h2>Tema de la app</h2></div><div class="opt" style="margin-bottom:22px">${[['black','Negro'],['glass','Liquid Glass']].map(([k,l])=>`<button data-theme="${k}" class="${S.ui.theme===k?'on':''}">${l}</button>`).join('')}</div><div class="sec"><h2>Reproductor</h2></div>`;
- return themes+coverModeV()+`<div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Portadas vivas</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">La portada se mueve al inclinar el teléfono, brilla y suelta destellos con el bajo (estilo Portada).</p></div><button class="sw" data-ui2="live" role="switch" aria-checked="${S.ui.live!==false}" aria-label="Portadas vivas"></button></div></div><p style="color:var(--sub);margin:-6px 0 14px">Elige cómo se ve la pantalla de reproducción.</p><div class="styles">${[['flag','Portada','Portada a pantalla completa',pvFlag],['tt','Tocadiscos','Disco que gira y brazo',pvTT]].map(([k,n,d,pv])=>`<button class="sty${S.ui.style===k?' on':''}" data-sty="${k}">${pv}<div class="lb"><div><b>${n}</b><small>${d}</small></div><span>${S.ui.style===k?'En uso':'Usar'}</span></div></button>`).join('')}</div>`;
+ return themes+coverModeV()+`<div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Canvas automático</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Todos tus álbumes se animan solos con su portada, al ritmo del bajo. Sin descargar nada.</p></div><button class="sw" data-ui2="live" role="switch" aria-checked="${S.ui.live!==false}" aria-label="Canvas automático"></button></div><div class="chips" style="margin:12px 0 0;padding:0;flex-wrap:wrap">${[['auto','Variado'],...AUTO_ST].map(([k,n])=>`<button class="chip${(S.ui.cvAll||'auto')===k?' on':''}" data-cvall="${k}">${n}</button>`).join('')}</div><p style="margin:8px 0 0;color:var(--sub);font-size:12px">“Variado” le da a cada álbum un estilo distinto. Puedes cambiar el de un álbum desde su menú Canvas.</p></div><p style="color:var(--sub);margin:-6px 0 14px">Elige cómo se ve la pantalla de reproducción.</p><div class="styles">${[['flag','Portada','Portada a pantalla completa',pvFlag],['tt','Tocadiscos','Disco que gira y brazo',pvTT]].map(([k,n,d,pv])=>`<button class="sty${S.ui.style===k?' on':''}" data-sty="${k}">${pv}<div class="lb"><div><b>${n}</b><small>${d}</small></div><span>${S.ui.style===k?'En uso':'Usar'}</span></div></button>`).join('')}</div>`;
 }
 function hideV(){
  const all=(LIBARR||[]).map(t=>({folder:t.folder||'',dur:(t.duration||0)/1000}));const by=new Map();for(const t of all){const k=fnorm(t.folder);by.set(k,(by.get(k)||0)+1)}
@@ -1485,7 +1485,7 @@ function detailV(){
  const d=view.detail;
  if(d.type==='recap')return recapV();
  if(d.type==='cvlist'){const al=lib.albums.filter(a=>a.list[0]),done=al.filter(a=>cvHas(a.list[0])),todo=al.filter(a=>!cvHas(a.list[0]));const row=a=>`<div class="row" style="cursor:default">${artHtml(a.art)}<div class="m"><b>${esc(a.name)}</b><span>${esc(a.artist||'')}</span></div>${cvHas(a.list[0])?`<button class="gbtn" data-cva="${esc(a.key)}" style="height:34px;font-size:13px;padding:0 14px;flex:none">✓ Cambiar</button>`:`<button class="wbtn" data-cvs="${esc(a.key)}" style="height:34px;font-size:13px;padding:0 14px;flex:none">Buscar</button><button class="gbtn" data-cvp="${esc(a.key)}" style="height:34px;font-size:13px;padding:0 14px;margin-left:6px;flex:none">Pegar</button>`}</div>`;
-  return back(TAB_LABEL[view.tab])+`<h1 style="font-size:30px;margin:8px 0 2px">Canvas de tus álbumes</h1><div style="color:var(--sub);font-size:14px;margin-bottom:10px">${done.length} de ${al.length} con canvas</div><div style="height:6px;border-radius:3px;background:var(--fill,#222);overflow:hidden;margin-bottom:14px"><div style="height:100%;width:${al.length?done.length/al.length*100:0}%;background:linear-gradient(90deg,#ff375f,#5e5ce6)"></div></div><p style="color:var(--sub);font-size:14px;margin:0 0 14px">“Buscar” copia el nombre y abre la página. Copia ahí el enlace del video .mp4 y al volver la app te pregunta si lo pone.</p>`+(todo.length?`<div class="sec"><h2>Sin canvas</h2></div>`+todo.map(row).join(''):'')+(done.length?`<div class="sec"><h2>Con canvas</h2></div>`+done.map(row).join(''):'')}
+  return back(TAB_LABEL[view.tab])+`<h1 style="font-size:30px;margin:8px 0 2px">Canvas de tus álbumes</h1><div style="color:var(--sub);font-size:14px;margin-bottom:10px">${al.length} de ${al.length} animados · ${done.length} con video de Apple</div><div style="height:6px;border-radius:3px;background:var(--fill,#222);overflow:hidden;margin-bottom:14px"><div style="height:100%;width:${al.length?done.length/al.length*100:0}%;background:linear-gradient(90deg,#ff375f,#5e5ce6)"></div></div><p style="color:var(--sub);font-size:14px;margin:0 0 14px">Todos tus álbumes ya se animan solos con el canvas automático. Esto es opcional, para poner el video original de Apple Music: “Buscar” copia el nombre y abre la página, copias el enlace del .mp4 y al volver la app te pregunta si lo pone.</p>`+(todo.length?`<div class="sec"><h2>Con canvas automático</h2></div>`+todo.map(row).join(''):'')+(done.length?`<div class="sec"><h2>Con video de Apple</h2></div>`+done.map(row).join(''):'')}
  if(d.type==='smart'){const s=SMART.find(x=>x.k===d.key);if(!s)return null;const list=s.list();
   return back(TAB_LABEL[view.tab])+`<div class="ahead"><div class="art big4 smt" style="background:linear-gradient(135deg,${s.col})">${icon(s.ic)}</div><h2>${s.name}</h2><small>${list.length} ${list.length===1?'canción':'canciones'} · ${s.sub}</small>${list.length?`<div class="acts" style="margin:10px 0 14px"><button class="gbtn" data-a="m3uout" style="height:38px;font-size:14px">${icon('file')}Exportar .m3u</button></div>`:''}</div>`+(list.length?playBtns('sm')+songRows(list,{alb:1}):`<p class="muted">${s.empty}</p>`)}
  if(d.type==='pl'){const p=PL.get(d.key);if(!p)return null;const list=PL.tracks(p);
@@ -1524,6 +1524,7 @@ function render(soft){
  if($('#eqv'))bindEq();
 }
 document.addEventListener('click',e=>{
+ const cva=e.target.closest('#view [data-cvall]');if(cva){S.ui.cvAll=cva.dataset.cvall;save();$$('#view [data-cvall]').forEach(x=>x.classList.toggle('on',x===cva));LV.dust=[];hap(6);return}
  if(e.target.closest('#np'))return;
  const a=e.target.closest('[data-a]');
  if(a){const k=a.dataset.a;
@@ -2003,6 +2004,8 @@ function backupV(){
 
 /* ---------- living covers: the cover drawn on a canvas with tilt depth, light sweep and bass sparkles ---------- */
 const LV={img:null,src:'',raf:0,tx:0,ty:0,gx:0,gy:0,bright:[],parts:[],prevE:0,start:performance.now(),f:{}};
+const AUTO_ST=[['cine','Cine','Se desliza lento por la portada, como una cámara'],['liquido','Líquido','La portada ondula como agua, más fuerte con el bajo'],['pulso','Pulso','Late con el bajo y deja un eco de la portada'],['luz','Luz','Partículas de luz con los colores de la portada']];
+function autoStyle(t){const id=cvId(t||{}),o=S.ui.cvst||{};if(o[id])return o[id];if(S.ui.cvAll&&S.ui.cvAll!=='auto')return S.ui.cvAll;let h=0;for(const c of String(t&&(t.albumId||t.album)||''))h=(h*31+c.charCodeAt(0))|0;return AUTO_ST[Math.abs(h)%4][0]}
 function liveOn(){return S.ui.live!==false&&S.ui.style==='flag'&&S.ui.anim!=='off'&&!!cur()?.art}
 function liveCover(){
  const np=$('#np'),t=cur();
@@ -2012,7 +2015,9 @@ function liveCover(){
   // bright spots where sparkles appear
   try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data;const pts=[];
    for(let i=0;i<576;i++){const l=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)/255;if(l>.55)pts.push([(i%24+.5)/24,(Math.floor(i/24)+.5)/24,l])}
-   LV.bright=pts.sort((a,b)=>b[2]-a[2]).slice(0,60)}catch(e){LV.bright=[]}
+   LV.bright=pts.sort((a,b)=>b[2]-a[2]).slice(0,60);
+   const cs=[];for(let i=0;i<576;i+=3){const r=d[i*4],g=d[i*4+1],bl=d[i*4+2],mx=Math.max(r,g,bl),mn=Math.min(r,g,bl);cs.push([r,g,bl,(mx-mn)+mx*.3])}LV.cols=cs.sort((a,b)=>b[3]-a[3]).slice(0,6).map(c=>c.slice(0,3))}catch(e){LV.bright=[];LV.cols=[[255,255,255]]}
+  LV.dust=[]
   np.classList.add('livec');liveLoop()};im.onerror=()=>np.classList.remove('livec');im.src=t.art;
 }
 addEventListener('deviceorientation',e=>{if(e.gamma==null)return;LV.gx=Math.max(-1,Math.min(1,e.gamma/25));LV.gy=Math.max(-1,Math.min(1,((e.beta||45)-45)/25))},{passive:true});
@@ -2027,10 +2032,23 @@ function liveLoop(){
  LV.tx+=(LV.gx-LV.tx)*.08;LV.ty+=(LV.gy-LV.ty)*.08;
  // bass energy
  let e=0;if(ana&&playing){bbuf=bbuf||new Uint8Array(ana.frequencyBinCount);ana.getByteFrequencyData(bbuf);const hz=ctx.sampleRate/2/ana.frequencyBinCount;let s=0,n=0;for(let i=Math.floor(35/hz);i<=Math.ceil(150/hz);i++){s+=bbuf[i];n++}e=Math.max(0,(s/n/255-.4)/.6)}
- // cover fit with breathing zoom + tilt parallax
- const zoom=1.07+.012*Math.sin(T/5.5),sc=Math.max(w/img.width,h/img.height)*zoom,dw=img.width*sc,dh=img.height*sc;
- const ox=(w-dw)/2-LV.tx*w*.03,oy=(h-dh)/2-LV.ty*h*.025;
- x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);x.drawImage(img,ox,oy,dw,dh);
+ // automatic canvas: each album gets a motion style, all react to the bass
+ const st=autoStyle(cur());LV.kick=Math.max((LV.kick||0)*.9,e);
+ let zoom=1.07+.012*Math.sin(T/5.5),px=0,py=0;
+ if(st==='cine'){zoom=1.2+.05*Math.sin(T/9);px=Math.sin(T/11);py=Math.cos(T/13)}
+ else if(st==='pulso'){zoom=1.06+LV.kick*.045}
+ else if(st==='liquido'){zoom=1.12}
+ const sc=Math.max(w/img.width,h/img.height)*zoom,dw=img.width*sc,dh=img.height*sc;
+ const ox=(w-dw)/2-LV.tx*w*.03+px*(dw-w)/2*.9,oy=(h-dh)/2-LV.ty*h*.025+py*(dh-h)/2*.9;
+ x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h);
+ if(st==='liquido'){const sh=Math.max(4,Math.round(7*dpr)),amp=w*(.012+LV.kick*.02),k=img.height/dh;
+  for(let y=0;y<h;y+=sh){const off=Math.sin(y/h*7+T*1.3)*amp+Math.sin(y/h*17-T*.7)*amp*.35;x.drawImage(img,0,(y-oy)*k,img.width,sh*k+1,ox+off,y,dw,sh+.5)}}
+ else x.drawImage(img,ox,oy,dw,dh);
+ if(st==='pulso'&&LV.kick>.08){const z2=1+LV.kick*.08;x.globalAlpha=Math.min(.35,LV.kick*.4);x.globalCompositeOperation='screen';x.drawImage(img,ox-dw*(z2-1)/2,oy-dh*(z2-1)/2,dw*z2,dh*z2);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+ if(st==='luz'){const cs=LV.cols&&LV.cols.length?LV.cols:[[255,255,255]];LV.dust=LV.dust||[];while(LV.dust.length<26)LV.dust.push({x:Math.random(),y:Math.random()*1.1,r:(.02+Math.random()*.05),v:.015+Math.random()*.03,c:cs[LV.dust.length%cs.length],p:Math.random()*6});
+  x.globalCompositeOperation='lighter';const dt=playing?1/30:1/120;
+  for(const d of LV.dust){d.y-=d.v*dt*(1+LV.kick*3);if(d.y<-.1){d.y=1.1;d.x=Math.random()}const R=d.r*w*(1+LV.kick*.6),cx=(d.x+Math.sin(T*.4+d.p)*.03)*w,cy=d.y*h,a=.22+.2*Math.sin(T*1.5+d.p)+LV.kick*.25,gr=x.createRadialGradient(cx,cy,0,cx,cy,R);gr.addColorStop(0,`rgba(${d.c[0]},${d.c[1]},${d.c[2]},${Math.max(0,Math.min(.7,a))})`);gr.addColorStop(1,`rgba(${d.c[0]},${d.c[1]},${d.c[2]},0)`);x.fillStyle=gr;x.fillRect(cx-R,cy-R,R*2,R*2)}
+  x.globalCompositeOperation='source-over'}
  // light sweep every ~8 s
  const ph=(T%8)/1.6;if(ph<1){const p=ph*1.6-.3,g=x.createLinearGradient(w*(p-.35),0,w*(p+.15),h);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,0)');x.globalCompositeOperation='screen';x.fillStyle=g;x.fillRect(0,0,w,h)}
  // sparkles on bass hits
@@ -2623,14 +2641,17 @@ function cvUpdate(){const v=$('#cvV');if(!v)return;const t=cur(),np=$('#np'),ope
 AUS.forEach(a=>['play','pause'].forEach(ev=>a.addEventListener(ev,()=>{if(a===au)cvUpdate()})));
 document.addEventListener('visibilitychange',cvUpdate);
 const CV_SITE='https://bendodson.com/projects/apple-music-artwork-finder/';
-function canvasMenu(t){if(!AndroidBridge.pickCanvas){toast('Disponible en la app del teléfono');return}const id=cvId(t),has=cvHas(t);
- sheet('Canvas de “'+(t.album||t.title)+'”','Un video corto que se repite detrás del reproductor mientras suena este álbum.',[
+function cvStyleMenu(t){const id=cvId(t),curS=autoStyle(t);sheet('Estilo del canvas automático','“'+(t.album||t.title)+'”',[...AUTO_ST.map(([k,n,d])=>({ic:curS===k?'check':'film',label:n+' · '+d,fn:()=>{S.ui.cvst=S.ui.cvst||{};S.ui.cvst[id]=k;save();LV.dust=[];toast('Estilo: '+n)}})),...((S.ui.cvst||{})[id]?[{ic:'x',label:'Volver al estilo por defecto',fn:()=>{delete S.ui.cvst[id];save();LV.dust=[];toast('Estilo por defecto')}}]:[])])}
+function canvasMenu(t){const id=cvId(t),has=cvHas(t);if(!NATIVE||PC||!AndroidBridge.pickCanvas){cvStyleMenu(t);return}
+ sheet('Canvas de “'+(t.album||t.title)+'”',has?'Este álbum usa tu video.':'Este álbum ya tiene canvas automático. Si quieres, ponle el video original de Apple Music.',[
+  ...(has?[]:[{ic:'film',label:'Estilo del canvas automático ('+AUTO_ST.find(s=>s[0]===autoStyle(t))[1]+')',fn:()=>cvStyleMenu(t)}]),
   {ic:'search',label:'Buscar el canvas (copia el nombre y abre la página)',fn:()=>cvFind(t)},
   {ic:'plus',label:'Pegar enlace del video',fn:()=>cvPaste(t)},
   {ic:'film',label:has?'Cambiar por un video del teléfono':'Elegir video del teléfono (.mp4)',fn:()=>{toast('Elige el video del canvas');AndroidBridge.pickCanvas(id)}},
   {ic:'note',label:'¿Cómo funciona?',fn:()=>canvasHelp(t)},
   ...(has?[{ic:'x',label:'Quitar el canvas',danger:1,fn:()=>{try{AndroidBridge.deleteCanvas(id)}catch(e){}CV.set.delete(id);cvUpdate();render(true);toast('Canvas quitado')}}]:[])])}
 function canvasHelp(t){sheet('Cómo poner el canvas de Apple Music','1. Toca “Buscar el canvas”: el nombre del álbum se copia y se abre Apple Music Artwork Finder.\n2. En la página pega el nombre en el buscador y elige tu álbum.\n3. Si tiene animación, mantén presionado el enlace del video .mp4 (mejor el vertical) y elige “Copiar dirección del enlace”.\n4. Vuelve a Música: la app detecta el enlace y te pregunta si lo pone. También puedes tocar “Pegar enlace del video”.',[{ic:'search',label:'Abrir Apple Music Artwork Finder',fn:()=>{location.href=CV_SITE}},{ic:'film',label:'Ya lo tengo: elegir video',fn:()=>{AndroidBridge.pickCanvas(cvId(t))}}])}
+addEventListener('cvst',e=>{S.ui.cvAll=e.detail;LV.dust=[]});
 window.cvOpenList=()=>{view.detail={type:'cvlist'};render();scrollTo(0,0)};
 window.nativeCanvas=(id,ok,err)=>{CV.busy=false;if(ok){if(CV.pending&&CV.pending.id===id)CV.pending=null;CV.set.add(id);CV.ver[id]=Date.now();toast('¡Canvas listo!');hap(15);logEv('info','Canvas agregado al álbum '+id);cvUpdate();render(true)}
  else if(err!=='cancel')toast(err==='hls'?'Ese enlace es de streaming (.m3u8). Copia el enlace del video .mp4.':err==='tipo'?'Ese enlace no es un video. Copia el enlace del .mp4.':err==='https'?'El enlace tiene que empezar con https://':'No se pudo bajar el video'+(err==='grande'?' (máximo 120 MB)':/^HTTP/.test(err)?' ('+err+')':''))};
