@@ -15,7 +15,7 @@ cp ../web/listen.html "$OUT/assets/listen.html"
 "$BT/aapt2" compile --dir res -o "$OUT/flat"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest AndroidManifest.xml \
   --java "$OUT/gen" -A "$OUT/assets" --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 23 --version-name 1.15.0 "$OUT"/flat/*.flat
+  --version-code 24 --version-name 1.15.1 "$OUT"/flat/*.flat
 
 javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -bootclasspath "$JAR" -cp "$JAR:$BT/core-lambda-stubs.jar" \
   -d "$OUT/classes" $(find src "$OUT/gen" -name '*.java')

@@ -1,6 +1,6 @@
 {
-  "version": "1.15.0",
-  "notes": "Nuevo diseño: inicio con Sigue escuchando y Para ti, artistas redondos, Buscar con categorías de colores y colores que cambian con la portada. Y nuevo: manda tu música a tu tele Roku (Sonido → En la tele).",
-  "apk": "releases/Musica-1.15.0.apk",
-  "size": 350645
+  "version": "1.15.1",
+  "notes": "Arreglo: ahora encuentra tu Roku (Android bloqueaba la conexión con la tele). También puedes escribir la dirección del Roku y la app la recuerda.",
+  "apk": "releases/Musica-1.15.1.apk",
+  "size": 354741
 }

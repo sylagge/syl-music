@@ -2484,8 +2484,11 @@ const RK={dev:null,base:'',key:'',sent:0,seen:false,paused:false,poll:0,tid:null
 const rkFmt=t=>{const m=(t.mime||t.fmt||'').toLowerCase();return /flac/.test(m)?'flac':/mp4|m4a|aac|alac/.test(m)?'mp4':/wav/.test(m)?'wav':/ogg|opus/.test(m)?'ogg':'mp3'};
 function rokuPick(){if(!NATIVE||!AndroidBridge.rokuScan){toast('Esto funciona en la app del teléfono');return}openSnd(false);
  if(RK.dev){sheet('Sonando en '+RK.dev.name,'',[{ic:'x',label:'Dejar de usar la tele',fn:rokuStop},{ic:'search',label:'Buscar otra tele',fn:()=>{rokuStop(true);rokuPick()}}]);return}
+ if(S.ui.rokuIp&&!RK.retried&&AndroidBridge.rokuProbe){RK.retried=true;toast('Conectando con tu Roku…');try{AndroidBridge.rokuProbe(S.ui.rokuIp)}catch(e){}return}RK.retried=false;
  toast('Buscando tu Roku en el Wi-Fi…');RK.scanning=true;try{AndroidBridge.rokuScan()}catch(e){}}
-function rokuStart(d){const url=AndroidBridge.shareStart();if(!url){toast('Conéctate a un Wi-Fi primero');return}
+async function rokuManual(){const v=await ask('Dirección de tu Roku (en el Roku: Configuración → Red → Acerca de)',S.ui.rokuIp||'192.168.','Conectar');if(!v)return;const ip=v.trim().replace(/,/g,'.').replace(/\s/g,'');if(!/^\d+\.\d+\.\d+\.\d+$/.test(ip)){toast('Escríbela así: 192.168.100.5');return}toast('Conectando con '+ip+'…');RK.manual=true;try{AndroidBridge.rokuProbe(ip)}catch(e){}}
+const RK_HELP='En el Roku: Configuración → Sistema → Configuración avanzada del sistema → Control por aplicaciones móviles → Activado.';
+function rokuStart(d){if(d.blocked){sheet('Tu Roku no acepta el control',RK_HELP,[{ic:'search',label:'Ya lo activé, probar otra vez',fn:()=>{try{AndroidBridge.rokuProbe(d.ip)}catch(e){}}}]);return}S.ui.rokuIp=d.ip;save();const url=AndroidBridge.shareStart();if(!url){toast('Conéctate a un Wi-Fi primero');return}
  const m=/^(http:\/\/[^/]+)\/\?k=(.+)$/.exec(url);RK.base=m[1];RK.key=m[2];RK.dev=d;RK.fails=0;
  if(!au.paused)au.pause();$('#np').classList.add('tvon');$$('.tvN').forEach(x=>x.textContent='Sonando en '+d.name);$('#qTv').classList.add('on');
  logEv('info','Roku: '+d.name+' ('+d.ip+')');const t=cur();if(t)rokuSend(t);else toast('Pon una canción y sonará en '+d.name);clearInterval(RK.poll);RK.poll=setInterval(rokuPoll,2000)}
@@ -2496,8 +2499,9 @@ function playStateTv(){const p=!RK.paused;$$('.xPP,#mPlay').forEach(b=>{b.innerH
 function rokuPoll(){if(!RK.dev)return;try{AndroidBridge.rokuState(RK.dev.ip)}catch(e){}}
 function rokuStop(silent){clearInterval(RK.poll);if(RK.dev&&!silent)toast('La música vuelve a sonar en este teléfono');RK.dev=null;$('#np').classList.remove('tvon');$('#qTv').classList.remove('on');try{OUT=JSON.parse(AndroidBridge.output())}catch(e){}devUi()}
 window.nativeRoku=(k,r)=>{
- if(k==='scan'){RK.scanning=false;if(!r.length){sheet('No encontré tu Roku','Revisa que la tele esté prendida y en el mismo Wi-Fi que el teléfono.',[{ic:'search',label:'Buscar de nuevo',fn:rokuPick}]);return}
-  sheet('¿En qué tele?','Antes, en el Roku: Configuración → Sistema → Configuración avanzada del sistema → Control por aplicaciones móviles → Activado.',r.map(d=>({ic:'film',label:d.name+(d.model?' · '+d.model:''),fn:()=>rokuStart(d)})));return}
+ if(k==='probe'){const man=RK.manual;RK.manual=false;if(r.none){if(man)sheet('No respondió '+r.ip,'Revisa la dirección y que la tele esté prendida y en el mismo Wi-Fi.',[{ic:'search',label:'Escribir otra dirección',fn:rokuManual},{ic:'search',label:'Buscar en el Wi-Fi',fn:()=>{RK.retried=true;rokuPick()}}]);else rokuPick();return}rokuStart(r);return}
+ if(k==='scan'){RK.scanning=false;if(!r.length){sheet('No encontré tu Roku','Revisa que la tele esté prendida y en el mismo Wi-Fi. También puedes escribir su dirección.',[{ic:'search',label:'Escribir la dirección del Roku',fn:rokuManual},{ic:'search',label:'Buscar de nuevo',fn:rokuPick}]);return}
+  sheet('¿En qué tele?',RK_HELP,[...r.map(d=>({ic:'film',label:d.name+(d.model?' · '+d.model:'')+(d.blocked?' (sin permiso)':''),fn:()=>rokuStart(d)})),{ic:'search',label:'Escribir la dirección a mano',fn:rokuManual}]);return}
  if(k==='play'&&!r.ok){toast('La tele no respondió. Revisa “Control por aplicaciones móviles” en el Roku.');logEv('warn','Roku play: '+r.err)}
  if(k==='state'&&RK.dev){if(r.state==='offline'){if(++RK.fails>3){toast('Se perdió la conexión con la tele');rokuStop(true)}return}RK.fails=0;
   if(r.state==='play'||r.state==='buffer'){RK.seen=true;if(r.pos&&cur()&&cur().id===RK.tid){try{au.currentTime=r.pos/1000}catch(e){}}if(RK.paused&&r.state==='play'){RK.paused=false;playStateTv()}}

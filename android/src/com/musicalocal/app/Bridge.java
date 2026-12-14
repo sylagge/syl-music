@@ -174,6 +174,7 @@ public class Bridge {
     RokuCast roku;
     RokuCast roku() { if (roku == null) roku = new RokuCast(a); return roku; }
     @JavascriptInterface public void rokuScan() { roku().scan(); }
+    @JavascriptInterface public void rokuProbe(String ip) { roku().probeOne(ip); }
     @JavascriptInterface public void rokuPlay(String ip, String url, String title, String artist, String fmt, String art) { roku().play(ip, url, title, artist, fmt, art); }
     @JavascriptInterface public void rokuKey(String ip, String k) { roku().key(ip, k); }
     @JavascriptInterface public void rokuState(String ip) { roku().state(ip); }
