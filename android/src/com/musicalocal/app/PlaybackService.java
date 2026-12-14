@@ -20,6 +20,13 @@ public class PlaybackService extends Service {
     static final int NID = 1;
     MediaSession session;
     PowerManager.WakeLock wake;
+    static volatile boolean sharing;
+    static PlaybackService inst;
+
+    /** Re-evaluates foreground state (sharing keeps the app awake even while paused). */
+    static void refresh(android.content.Context c) {
+        try { c.startService(new Intent(c, PlaybackService.class).setAction("refresh")); } catch (Exception ignored) { }
+    }
     String title = "", artist = "", album = "", albumId = "", line = "";
     boolean playing;
     long dur, pos, posAt;
@@ -46,7 +53,9 @@ public class PlaybackService extends Service {
     @Override
     public int onStartCommand(Intent i, int flags, int id) {
         String a = i == null ? null : i.getAction();
-        if ("line".equals(a)) {
+        if ("refresh".equals(a)) {
+            if (!title.isEmpty()) update(); else if (!sharing) stopSelf();
+        } else if ("line".equals(a)) {
             String l = nz(i.getStringExtra("line"));
             if (!l.equals(line)) { line = l; if (!title.isEmpty()) update(); }
         } else if (ACTION_UPDATE.equals(a)) {
@@ -123,7 +132,7 @@ public class PlaybackService extends Service {
         Notification n = nb.build();
         WidgetProvider.push(this, title, artist, art, playing);
 
-        if (playing) {
+        if (playing || sharing) {
             try {
                 if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
                 else startForeground(NID, n);

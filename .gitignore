@@ -3,3 +3,8 @@ android/build/
 *.jks
 web/parts/
 web/index_v1_applemusic.html
+
+# app de PC
+desktop/node_modules/
+desktop/dist/
+desktop/app/index.html

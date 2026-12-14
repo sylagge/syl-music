@@ -486,8 +486,14 @@ input[type=range]::-moz-range-thumb{width:var(--tw,0px);height:var(--tw,0px);bor
  <p class="shrp">Escanea el código con otro teléfono o abre el enlace en tu computadora: sonará lo mismo, al mismo tiempo. Tienen que estar en el <b>mismo Wi-Fi</b> (o conectados al punto de acceso de este teléfono).</p>
  <div class="qrbox"><canvas id="shrQr" width="260" height="260" aria-label="Código QR"></canvas></div>
  <div class="shrurl"><code id="shrUrl">—</code><button class="gbtn" id="shrCopy">Copiar</button></div>
+ <div class="scard pinc"><div class="sct"><span>Código para la app de PC</span></div><div class="pin" id="shrPin">——————</div><p class="shrp" style="margin:6px 0 0">En la app Música de tu computadora toca “Conectar con el teléfono”: encuentra este teléfono sola y te pide este código.</p></div>
  <div class="scard"><div class="sct"><span>Escuchando contigo</span><em id="shrN">Nadie todavía</em></div></div>
  <div class="scard"><div class="sct"><span>Retraso de este teléfono</span><em id="shrAdjV">0 ms</em></div><input type="range" id="shrAdj" min="0" max="500" step="10" aria-label="Retraso de este teléfono"><p class="shrp" style="margin:8px 0 0">Si este teléfono suena por Bluetooth y va atrasado respecto a los demás, súbelo hasta que suenen juntos.</p></div>
+ <details class="shrhelp"><summary>¿No abre en la computadora?</summary><ol>
+  <li>Toca <b id="shrTest">Probar en este teléfono</b>. Si ahí abre, el teléfono funciona y el problema es la red.</li>
+  <li>Revisa que la computadora esté en el mismo Wi-Fi y no en una red de “invitados”.</li>
+  <li>Algunos routers no dejan que los aparatos se hablen entre sí. En ese caso prende el <b>punto de acceso</b> de este teléfono, conecta la computadora a él y vuelve a abrir esta pantalla.</li>
+  <li id="shrIps"></li></ol></details>
  <button class="wbtn shrstop" id="shrStop">Dejar de compartir</button>
 </div></div>
 <div class="vo" id="vo" aria-live="polite"><div class="vorb"><i></i><i></i><i></i><svg class="i"><use href="#i-mic"/></svg></div><b id="voT">Te escucho…</b><span id="voS">Di “pon Suzuki” o “pon algo de Fuerza Regida”</span></div>
@@ -719,6 +725,20 @@ body.glass .selbar{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(
 .seek:active{--th:9px;--tw:22px}
 .mini .art{transition:transform .3s cubic-bezier(.2,.9,.3,1.5)}.mini.bump .art{transform:scale(.86)}
 @media (prefers-reduced-motion:reduce){.rip,.hb{display:none}}
+
+.pin{font:800 40px/1.1 "InterApp",-apple-system,system-ui,sans-serif;letter-spacing:.18em;text-align:center;font-variant-numeric:tabular-nums;padding:6px 0 2px}
+.shrhelp{margin:4px 2px 10px;font-size:13.5px;color:rgba(255,255,255,.7)}.shrhelp summary{cursor:pointer;font-weight:700;color:#fff;padding:8px 0}.shrhelp ol{margin:4px 0 0;padding-left:20px;line-height:1.45}.shrhelp li{margin-bottom:6px}#shrTest{color:#0a84ff;cursor:pointer}
+
+html.pc .smic,html.pc [data-a="voice"],html.pc #qShare{display:none!important}
+html.pc body{min-height:100vh}
+.phc{display:flex;align-items:center;gap:14px}.phc .ti{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(140deg,#30d158,#0a84ff);color:#fff;flex:none}.phc .ti svg.i{width:26px;height:26px}
+.pinin{width:100%;height:58px;border-radius:18px;border:0;background:var(--s2);color:var(--ink);font:800 30px/1 "InterApp",system-ui,sans-serif;letter-spacing:.3em;text-align:center;margin:10px 0}
+.prow{display:flex;align-items:center;gap:12px;padding:9px 6px;border-radius:12px;cursor:pointer}.prow:active{background:rgba(255,255,255,.06)}
+.prow .ck{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35);flex:none;box-sizing:border-box}.prow.on .ck{border:0;background:#0a84ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z'/%3E%3C/svg%3E") center/16px no-repeat}
+.prow .m{flex:1;min-width:0}.prow b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prow span{font-size:12.5px;color:var(--sub)}
+.prow .have{font-size:11px;font-weight:700;color:#30d158;border:1px solid rgba(48,209,88,.5);border-radius:8px;padding:2px 6px;flex:none}
+.dlbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0 4px}.dlbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#30d158,#0a84ff);transition:width .3s}
+.fdr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.fdr code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 </style>
 <script id="worklet" type="text/plain">
 class SubGen{constructor(sr){this.sr=sr;this.ph=0;this.inc=0;this.tInc=0;this.cnt=0;this.env=0;this.px=0;this.half=false;this.gate=0;this.ok=0;this.atk=1-Math.exp(-1/(.004*sr));this.rel=1-Math.exp(-1/(.09*sr));this.gl=1-Math.exp(-1/(.012*sr));this.gt=1-Math.exp(-1/(.03*sr))}
@@ -749,6 +769,7 @@ const $=s=>document.querySelector(s);
 const $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NATIVE=!!window.AndroidBridge;
+const PC=!!window.MusicaPC;if(PC)document.documentElement.classList.add('pc');
 const icon=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const fmtT=s=>{if(!isFinite(s)||s<0)s=0;s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)};
@@ -1266,13 +1287,13 @@ addEventListener('scroll',()=>requestAnimationFrame(vlRender),{passive:true});ad
 const albCard=a=>`<div class="alb" data-al="${esc(a.key)}">${artHtml(a.art)}<b>${esc(a.name)}</b><span>${esc(a.artist)}</span></div>`;
 const head=(t,btn='')=>`<div class="hd"><h1>${t}</h1>${btn}</div>`;
 const back=(label)=>`<div class="backbar"><button class="rbtn" data-a="back" aria-label="Volver">${icon('back')}</button><span style="color:var(--sub)">${esc(label)}</span></div>`;
-const micBtn=()=>`<button class="rbtn" data-a="voice" aria-label="Pedir música con la voz">${icon('mic')}</button>`;
+const micBtn=()=>PC?'':`<button class="rbtn" data-a="voice" aria-label="Pedir música con la voz">${icon('mic')}</button>`;
 const addBtn=()=>`<button class="rbtn" data-a="${NATIVE?'scan':'files'}" aria-label="${NATIVE?'Buscar música':'Agregar música'}">${icon(NATIVE?'phone':'plus')}</button>`;
 const playBtns=id=>`<div class="acts" data-pl="${id}" style="margin-bottom:16px"><button class="wbtn" data-a="play">${icon('play')}Reproducir</button><button class="gbtn" data-a="shuf">${icon('shuffle')}Aleatorio</button></div>`;
 function importCard(){
  return `<div class="bigc imp"><div class="ic">${NATIVE?`<span style="background:#ff375f">${icon('phone')}</span>`:`<span style="background:#ff375f">${icon('file')}</span><span style="background:#0a84ff">${icon('folder')}</span>`}<span style="background:#30d158">${icon('note')}</span><span style="background:#ff9f0a">${icon('disc')}</span></div>
- <h3>¡Importa tu música aquí!</h3><p>${NATIVE?'Busca las canciones guardadas en tu teléfono. Nada sale de tu dispositivo.':'Elige archivos o una carpeta, o arrástralos a la ventana. Nada se sube a internet.'}</p>
- <div class="acts">${NATIVE?`<button class="wbtn" data-a="scan">${icon('phone')}Buscar en el teléfono</button>`:`<button class="wbtn" data-a="files">${icon('plus')}Elegir archivos</button><button class="gbtn" data-a="dir">${icon('folder')}Carpeta</button>`}</div></div>`;
+ <h3>¡Importa tu música aquí!</h3><p>${PC?'Elige las carpetas donde guardas tu música o pasa canciones desde tu teléfono.':NATIVE?'Busca las canciones guardadas en tu teléfono. Nada sale de tu dispositivo.':'Elige archivos o una carpeta, o arrástralos a la ventana. Nada se sube a internet.'}</p>
+ <div class="acts">${PC?`<button class="wbtn" data-a="pcadd">${icon('folder')}Elegir carpetas</button><button class="gbtn" data-sub="phone">${icon('phone')}Desde el teléfono</button>`:NATIVE?`<button class="wbtn" data-a="scan">${icon('phone')}Buscar en el teléfono</button>`:`<button class="wbtn" data-a="files">${icon('plus')}Elegir archivos</button><button class="gbtn" data-a="dir">${icon('folder')}Carpeta</button>`}</div></div>`;
 }
 const hueOf=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 function homeV(){
@@ -1330,9 +1351,12 @@ function settingsV(){
  if(view.sub==='play')return back('Ajustes')+head('Reproducción')+playV();
  if(view.sub==='behav')return back('Ajustes')+head('Comportamiento')+behavV();
  if(view.sub==='hide')return back('Ajustes')+head('Audios ocultos')+hideV();
+ if(view.sub==='phone')return back('Ajustes')+head('Tu teléfono')+phoneV();
+ if(view.sub==='pcdirs')return back('Ajustes')+head('Carpetas de música')+pcDirsV();
  if(view.sub==='about')return back('Ajustes')+head('Acerca de')+`<div class="bigc"><span style="color:var(--sub);font-size:13px">Versión</span><div class="about">${esc(appVer())}</div><p style="color:var(--sub);margin:10px 0 16px">Reproductor local con ecualizador de 10 bandas y realce de graves por síntesis de subarmónicos. Sin cuentas ni anuncios: tu música se queda en tu dispositivo.</p>${NATIVE?`<button class="wbtn" data-a="upd">Buscar actualizaciones</button>`:''}</div>`;
  const row=(k,ic,t,s)=>`<button class="setrow" data-sub="${k}"><span class="ti">${icon(ic)}</span><b>${t}${s?`<small>${s}</small>`:''}</b>${icon('chev')}</button>`;
  return head('Ajustes')+`<div class="reco"><span>Recomendado</span><button class="setrow" data-sub="lab"><span class="ti">${icon('bars')}</span><b>Configura el ecualizador<small>Ajustes › Audio Lab</small></b>${icon('chev')}</button></div>`
+  +(PC?row('phone','phone','Conectar con el teléfono',PHN.conn?'Conectado a '+PHN.conn.name:'Pasa canciones de tu celular a esta computadora')+row('pcdirs','folder','Carpetas de música',pcDirs().folders.length+' '+(pcDirs().folders.length===1?'carpeta':'carpetas')):'')
   +row('lab','bars','Audio Lab','Ecualizador, Epicenter y limitador')
   +row('style','palette','Tema y estilo',(S.ui.theme==='glass'?'Liquid Glass':'Negro')+' · '+(S.ui.style==='tt'?'Tocadiscos':'Portada'))
   +row('play','play','Reproducción','Transición, volumen parejo y temporizador')
@@ -1362,7 +1386,7 @@ function hideV(){
 }
 function behavV(){
  return `<div class="bigc"><div class="ch"><div><h3 style="margin:0;font-size:18px">Desenfoque</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Efecto de vidrio en barras y reproductor. Desactívalo si notas lentitud.</p></div><button class="sw" data-ui="blur" role="switch" aria-checked="${S.ui.blur}" aria-label="Desenfoque"></button></div></div>
- ${NATIVE?`<div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Letra en la pantalla de bloqueo</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">La notificación muestra la línea que va sonando en lugar del artista. También se ve en el reloj o el auto si muestran la canción.</p></div><button class="sw" data-ui2="lockLy" role="switch" aria-checked="${S.ui.lockLy}" aria-label="Letra en la pantalla de bloqueo"></button></div></div>`:''}
+ ${NATIVE&&!PC?`<div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Letra en la pantalla de bloqueo</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">La notificación muestra la línea que va sonando en lugar del artista. También se ve en el reloj o el auto si muestran la canción.</p></div><button class="sw" data-ui2="lockLy" role="switch" aria-checked="${S.ui.lockLy}" aria-label="Letra en la pantalla de bloqueo"></button></div></div>`:''}
  <div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Buscar letras en internet</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Si la canción no trae la letra, la busca en LRCLIB, una base de letras comunitaria. Se envían título, artista y duración.</p></div><button class="sw" data-ui2="lrcOnline" role="switch" aria-checked="${S.ui.lrcOnline}" aria-label="Buscar letras en internet"></button></div></div>
  <div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Vibración al tocar</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Un toque leve al reproducir, cambiar de pestaña o saltar en la letra.</p></div><button class="sw" data-ui2="haptic" role="switch" aria-checked="${S.ui.haptic}" aria-label="Vibración al tocar"></button></div></div>
  <div class="bigc"><h3 style="margin:0 0 4px;font-size:18px">Fotogramas por segundo</h3><p style="margin:0 0 10px;color:var(--sub);font-size:13px">Para las letras y el analizador. 30 ahorra batería; Máximo usa toda la tasa de tu pantalla (90/120 Hz).</p><div class="opt">${[[30,'30 FPS'],[60,'60 FPS'],[0,'Máximo']].map(([k,l])=>`<button data-fps="${k}" class="${+S.ui.fps===k?'on':''}">${l}</button>`).join('')}</div></div>
@@ -1380,7 +1404,7 @@ function labV(){
   <canvas id="curve" aria-hidden="true"></canvas>
   <div class="bands">${BANDS.map((f,i)=>`<div class="bd"><b id="bv${i}"></b><input type="range" min="-12" max="12" step=".5" value="${S.gains[i]}" data-b="${i}" aria-label="${f<1000?f+' Hz':f/1000+' kHz'}"><span>${f<1000?f:f/1000+'k'}</span></div>`).join('')}</div>
   <div class="hs"><label>Preamp</label><input type="range" id="pre" min="-12" max="6" step=".5" aria-label="Preamplificador"><b id="prev"></b></div><p id="hrNote" style="margin:8px 0 0;font-size:13px;color:var(--sub)"></p></div>
- ${NATIVE?`<div class="bigc"><div class="ch" style="margin:0"><div><h3 style="font-size:18px">Ecualizador por dispositivo</h3><p id="devNote"></p></div><button class="sw" data-ui2="devEq" role="switch" aria-checked="${!!S.ui.devEq}" aria-label="Ecualizador por dispositivo"></button></div></div>`:''}
+ ${NATIVE&&!PC?`<div class="bigc"><div class="ch" style="margin:0"><div><h3 style="font-size:18px">Ecualizador por dispositivo</h3><p id="devNote"></p></div><button class="sw" data-ui2="devEq" role="switch" aria-checked="${!!S.ui.devEq}" aria-label="Ecualizador por dispositivo"></button></div></div>`:''}
  <div class="bigc"><div class="ch" style="margin:0"><div><h3 style="font-size:18px">Limitador</h3><p>Evita la distorsión cuando subes graves</p></div><button class="sw" id="swLim" role="switch" aria-label="Activar limitador"></button></div></div>
  <div style="text-align:center"><button class="gbtn" id="eqReset">Restablecer sonido</button></div></div>`;
 }
@@ -1409,7 +1433,7 @@ function enterFx(push){
 function render(soft){
  const v=view;
  if(soft){ // refresh current-track markers without losing focus/scroll
-  if(v.tab==='settings')return;
+  if(v.tab==='settings'){if(v.sub==='phone'&&!v.detail){const y=scrollY,f=document.activeElement&&document.activeElement.id;$('#view').innerHTML=back('Ajustes')+head('Tu teléfono')+phoneV();phBind();scrollTo(0,y);if(f==='phQ'){const n=$('#phQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)}}return}
   const y=scrollY;if(v.tab==='search'&&!v.detail&&$('#sres')){ctxList.clear();lid=0;$('#sres').innerHTML=searchRes();return}
   if(v.tab==='library'&&!v.detail&&$('#lres')){ctxList.clear();lid=0;$('#lres').innerHTML=libRes();return}
   ctxList.clear();lid=0;const h=v.detail?detailV():{home:homeV,library:libraryV,search:searchV}[v.tab]();if(h!=null){$('#view').innerHTML=h;scrollTo(0,y)}return;
@@ -1419,6 +1443,7 @@ function render(soft){
  if(h==null)h={home:homeV,library:libraryV,search:searchV,settings:settingsV}[v.tab]();
  $('#view').innerHTML=h;enterFx(!!(v.detail||v.sub));
  const sq=$('#sq');if(sq){let lt;sq.oninput=()=>{v.q=sq.value;ctxList.clear();lid=0;$('#sres').innerHTML=searchRes();clearTimeout(lt);lt=setTimeout(lyricResults,250)};if(v.q)lyricResults()}
+ phBind();
  const lq=$('#lq');if(lq){lq.oninput=()=>{v.lq=lq.value;ctxList.clear();lid=0;$('#lres')&&($('#lres').innerHTML=libRes())}}
  if($('#eqv'))bindEq();
 }
@@ -1432,6 +1457,19 @@ document.addEventListener('click',e=>{
   if(k==='toalb'){go('library');view.seg='albums';render()}
   if(k==='upd'){checkUpdate(true)}
   if(k==='newpl'){PL.create()}
+  if(k==='pcadd'){try{AndroidBridge.pcAddFolder()}catch(err){}}
+  if(k==='pcrm'){try{AndroidBridge.pcRemoveFolder(a.dataset.p)}catch(err){}}
+  if(k==='pcopen'){try{AndroidBridge.pcOpen(a.dataset.p)}catch(err){}}
+  if(k==='phscan'){phoneScan()}
+  if(k==='phpick'){PHN.pick={ip:a.dataset.ip,port:+a.dataset.port,name:a.dataset.name};PHN.err='';render();setTimeout(()=>$('#phPin')&&$('#phPin').focus(),60)}
+  if(k==='phgo'){phoneGo()}
+  if(k==='phmanual'){const v=($('#phIp')?.value||'').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');const [ip,port]=v.split(':');if(!/^\d+\.\d+\.\d+\.\d+$/.test(ip)){toast('Escribe la dirección que aparece en el teléfono, por ejemplo 192.168.1.34:8765');return}PHN.pick={ip,port:+port||8765,name:'Teléfono'};render()}
+  if(k==='phnew'){PHN.lib.filter(x=>!x.have).forEach(x=>PHN.sel.add(x.id));render(true)}
+  if(k==='phnone'){PHN.sel.clear();render(true)}
+  if(k==='phdl'){phoneDownload()}
+  if(k==='phcancel'){try{AndroidBridge.pcCancel()}catch(err){}}
+  if(k==='phout'){PHN.conn=null;PHN.lib=[];PHN.sel.clear();PHN.pick=null;render()}
+  if(k==='phonly'){PHN.only=!PHN.only;render(true)}
   if(k==='voice'){e.preventDefault();voiceStart()}
   if(k==='m3uin'){m3uPick()}
   if(k==='m3uout'){const d=view.detail;if(d?.type==='pl'){const p=PL.get(d.key);if(p)m3uExport(p.name,PL.tracks(p))}else if(d?.type==='smart'){const s=SMART.find(x=>x.k===d.key);if(s)m3uExport(s.name,s.list())}}
@@ -1469,6 +1507,7 @@ document.addEventListener('click',e=>{
  const al=e.target.closest('#view [data-al]');if(al){view.detail={type:'album',key:al.dataset.al};render();scrollTo(0,0);return}
  const ar=e.target.closest('#view [data-ar]');if(ar){view.detail={type:'artist',key:ar.dataset.ar};render();scrollTo(0,0);return}
  const rp=e.target.closest('#view [data-rp]');if(rp){view.recap=rp.dataset.rp;render();return}
+ const pr=e.target.closest('#view [data-ph]');if(pr){const id=+pr.dataset.ph;PHN.sel.has(id)?PHN.sel.delete(id):PHN.sel.add(id);pr.classList.toggle('on',PHN.sel.has(id));const c=$('#phCnt');if(c)c.textContent=PHN.sel.size;return}
  const sb=e.target.closest('#view [data-sub]');if(sb){view.sub=sb.dataset.sub;render();scrollTo(0,0);return}
  const st=e.target.closest('#view [data-sty]');if(st){S.ui.style=st.dataset.sty;save();applyUi();render();toast('Estilo: '+(S.ui.style==='tt'?'Tocadiscos':'Portada'));return}
  const ui=e.target.closest('#view [data-ui]');if(ui){S.ui.blur=!S.ui.blur;save();applyUi();ui.setAttribute('aria-checked',S.ui.blur);return}
@@ -1805,7 +1844,7 @@ function azHtml(l){const L=[...new Set(l.map(t=>az1(t.title)))];return `<div cla
  document.addEventListener('pointerup',()=>{if(!on)return;on=false;setTimeout(()=>$('#azb')?.classList.remove('on'),350)})}
 
 /* ---------- output device ("Reproduciendo en") + EQ per device ---------- */
-let OUT={type:'speaker',name:'Este teléfono'};
+let OUT={type:'speaker',name:PC?'Esta computadora':'Este teléfono'};
 const devKey=o=>o.type+':'+o.name;
 const EQK=['eqOn','gains','preset','pre','epiOn','sweep','width','inten','lim'];
 const snap=()=>JSON.parse(JSON.stringify(Object.fromEntries(EQK.map(k=>[k,S[k]]))));
@@ -1816,7 +1855,7 @@ function devUi(){const ic=OUT.type==='bt'||OUT.type==='wired'?'hp':OUT.type==='u
  const lab=$('#devNote');if(lab)lab.textContent=S.ui.devEq?'Perfil activo: '+OUT.name:'Un solo ajuste para todos los dispositivos.'}
 window.nativeOutput=o=>{if(!o||!o.name)return;if(o.name!==OUT.name)logEv('info','Salida: '+o.name+' ('+o.type+')');const prev=OUT;OUT=o;devUi();hpConnected(prev,o);
  if(S.ui.devEq&&devKey(prev)!==devKey(o)){const p=store.get('lm-deveq',{}),s=p[devKey(o)];if(s){devLoading=true;Object.assign(S,JSON.parse(JSON.stringify(s)));applyAll();store.set('lm-eq-v1',S);devLoading=false;if($('#eqv'))syncEqUI();syncQuick&&syncQuick();toast('Ecualizador: perfil de '+o.name)}else{window.onEqSave()}}
- if((prev.name!==o.name&&prev.name!=='Este teléfono'||o.type!=='speaker'&&prev.name!==o.name)&&Date.now()-HP.byNoisy>3000)toast('Reproduciendo en '+o.name)};
+ if((prev.name!==o.name&&prev.name!==(PC?'Esta computadora':'Este teléfono')||o.type!=='speaker'&&prev.name!==o.name)&&Date.now()-HP.byNoisy>3000)toast('Reproduciendo en '+o.name)};
 document.addEventListener('click',e=>{if(e.target.closest('.xDev')){hap(6);try{AndroidBridge.showOutputSwitcher()}catch(err){}}});
 
 /* ---------- audio quality ---------- */
@@ -2326,7 +2365,7 @@ function shareSend(){if(!SH.on||!NATIVE)return;const t=cur();let pos=0,lat=0;try
 function shareOpen(){if(!NATIVE||!AndroidBridge.shareStart){toast('Escuchar juntos funciona en la app del teléfono');return}
  const url=AndroidBridge.shareStart();if(!url){toast('No se pudo iniciar. ¿Estás conectado a un Wi-Fi?');return}
  if(/\/\/0\.0\.0\.0/.test(url))toast('Conéctate a un Wi-Fi o prende el punto de acceso');
- SH.on=true;SH.url=url;shareSend();clearInterval(SH.tm);SH.tm=setInterval(shareTick,1000);$('#shrUrl').textContent=url.replace(/^http:\/\//,'');drawQr(url);
+ SH.on=true;SH.url=url;shareSend();try{$('#shrPin').textContent=AndroidBridge.sharePin().replace(/(\d{3})(\d{3})/,'$1 $2');const ips=JSON.parse(AndroidBridge.shareIps()||'[]');$('#shrIps').textContent=ips.length>1?'Este teléfono tiene varias direcciones: '+ips.map(x=>x.split(' ')[1]).join(' · ')+'. Si la del QR no funciona, prueba con otra cambiando el número en el enlace.':'Dirección de este teléfono: '+(ips[0]||'—').split(' ').pop()}catch(e){}clearInterval(SH.tm);SH.tm=setInterval(shareTick,1000);$('#shrUrl').textContent=url.replace(/^http:\/\//,'');drawQr(url);
  $('#shrAdj').value=+S.ui.shareAdj||0;$('#shrAdjV').textContent=(+S.ui.shareAdj||0)+' ms';$('#shr').classList.add('on');$('#qShare').classList.add('on');logEv('info','Escuchar juntos: '+url.replace(/k=.*/,'k=…'))}
 function shareTick(){shareSend();let n=0;try{n=AndroidBridge.shareListeners()}catch(e){}$('#shrN').textContent=n?(n===1?'1 dispositivo':n+' dispositivos'):'Nadie todavía';if(n!==SH.n){if(n>(SH.n||0)&&SH.n!=null)toast('Se conectó un dispositivo');SH.n=n}}
 function shareStop(){SH.on=false;clearInterval(SH.tm);try{AndroidBridge.shareStop()}catch(e){}$('#shr').classList.remove('on');$('#qShare').classList.remove('on');toast('Dejaste de compartir')}
@@ -2336,9 +2375,51 @@ $('#qShare').onclick=()=>{openSnd(false);if(SH.on)$('#shr').classList.add('on');
 $('#shrClose').onclick=()=>$('#shr').classList.remove('on');
 $('#shr').addEventListener('click',e=>{if(e.target.id==='shr')$('#shr').classList.remove('on')});
 $('#shrStop').onclick=shareStop;
+$('#shrTest').onclick=()=>{if(SH.url)location.href=SH.url};
 $('#shrCopy').onclick=()=>{navigator.clipboard.writeText(SH.url).then(()=>toast('Enlace copiado'),()=>{try{AndroidBridge.shareText(SH.url)}catch(e){}})};
 $('#shrAdj').oninput=e=>{S.ui.shareAdj=+e.target.value;$('#shrAdjV').textContent=S.ui.shareAdj+' ms';save();shareSend()};
 AUS.forEach(a=>['play','pause','seeked','ratechange'].forEach(ev=>a.addEventListener(ev,()=>{if(a===au)shareSend()})));
+
+/* ---------- PC: music folders and the phone link ---------- */
+function pcDirs(){try{return JSON.parse(AndroidBridge.pcFolders())}catch(e){return {folders:[],dl:''}}}
+window.pcFoldersChanged=()=>{if(view.sub==='pcdirs'||view.tab==='settings')render()};
+function pcDirsV(){const d=pcDirs();return `<p style="color:var(--sub);margin:-4px 0 14px;font-size:14px">La app muestra la música de estas carpetas (y de sus subcarpetas). Las canciones que pases desde el teléfono se guardan en <b style="color:var(--ink)">${esc(d.dl)}</b>.</p>
+ <div class="bigc" style="padding:6px 16px">${d.folders.length?d.folders.map(f=>`<div class="fdr">${icon('folder')}<code title="${esc(f)}">${esc(f)}</code><button class="gbtn" data-a="pcopen" data-p="${esc(f)}" style="height:32px;font-size:13px">Abrir</button><button class="gbtn" data-a="pcrm" data-p="${esc(f)}" style="height:32px;font-size:13px">Quitar</button></div>`).join(''):'<p class="muted">No hay carpetas.</p>'}</div>
+ <div class="acts"><button class="wbtn" data-a="pcadd">${icon('plus')}Agregar carpeta</button><button class="gbtn" data-a="scan">Volver a buscar</button></div>`}
+const PHN={phones:null,scanning:false,pick:null,conn:null,lib:[],sel:new Set(),err:'',only:true,dl:null,q:''};
+function phoneScan(){PHN.scanning=true;PHN.phones=null;PHN.err='';render();try{AndroidBridge.pcScanPhones()}catch(e){}}
+window.pcPhones=r=>{PHN.scanning=false;PHN.phones=r.phones||[];PHN.nets=r.nets||[];if(PHN.phones.length===1&&!PHN.pick)PHN.pick=PHN.phones[0];if(view.sub==='phone')render()};
+function phoneGo(){const pin=($('#phPin')?.value||'').replace(/\D/g,'');if(pin.length!==6){toast('El código tiene 6 números');return}PHN.err='';PHN.busy=true;render();try{AndroidBridge.pcConnect(PHN.pick.ip,PHN.pick.port,pin)}catch(e){}}
+const phKey=(t,a)=>plainN(t)+'|'+plainN(a);
+window.pcPhoneLib=r=>{PHN.busy=false;if(!r.ok){PHN.err=r.err;if(view.sub==='phone')render();return}
+ const mine=new Set(tracks.map(t=>phKey(t.title,t.artist))),mineF=new Set(tracks.map(t=>(t.fname||'').toLowerCase()).filter(Boolean));
+ const ok=x=>!AUTOHIDE.test(x.folder||'')&&(x.duration||0)>=30000;
+ PHN.conn={...PHN.pick};PHN.lib=(r.list||[]).filter(ok).map(x=>({id:x.id,title:x.title||x.file,artist:x.artist&&x.artist!=='<unknown>'?x.artist:'',album:x.album||'',file:x.file||'',folder:x.folder||'',dur:(x.duration||0)/1000,have:mine.has(phKey(x.title,x.artist&&x.artist!=='<unknown>'?x.artist:''))||mineF.has((x.file||'').toLowerCase())}));
+ PHN.sel=new Set(PHN.lib.filter(x=>!x.have).map(x=>x.id));PHN.only=PHN.lib.some(x=>!x.have);logEv('info',`Teléfono conectado: ${PHN.conn.name} (${PHN.lib.length} canciones)`);if(view.sub==='phone')render()};
+function phBind(){const phq=$('#phQ');if(phq)phq.oninput=()=>{PHN.q=phq.value;render(true)};const pp=$('#phPin');if(pp)pp.onkeydown=e=>{if(e.key==='Enter')phoneGo()}}
+function phoneDownload(){const L=PHN.lib.filter(x=>PHN.sel.has(x.id));if(!L.length){toast('Elige canciones para pasar');return}PHN.dl={i:0,n:L.length,title:'',pct:0};render();try{AndroidBridge.pcDownload(JSON.stringify(L))}catch(e){}}
+window.pcDl=p=>{PHN.dl=p;const b=$('#phDl');if(b){b.querySelector('i').style.width=((p.i-1+p.pct/100)/p.n*100)+'%';$('#phDlT').textContent=`Pasando ${p.i} de ${p.n} · ${p.title}`}};
+window.pcDlDone=r=>{PHN.dl=null;toast(r.cancelled?'Se detuvo la copia':r.fail?`${r.ok} canciones pasadas · ${r.fail} fallaron`:(r.ok===1?'1 canción pasada':r.ok+' canciones pasadas'));logEv('info',`Copiadas ${r.ok} canciones del teléfono${r.fail?' ('+r.fail+' fallaron)':''}`);
+ PHN.lib.forEach(x=>{if(PHN.sel.has(x.id)&&!r.cancelled)x.have=true});PHN.sel=new Set(PHN.lib.filter(x=>!x.have&&PHN.sel.has(x.id)).map(x=>x.id));if(view.sub==='phone')render()};
+function phoneV(){
+ if(PHN.dl){const p=PHN.dl;return `<div class="bigc"><div class="phc"><span class="ti">${icon('phone')}</span><div><h3 style="margin:0;font-size:18px">Pasando canciones…</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Deja el teléfono con la pantalla “Escuchar juntos” abierta.</p></div></div>
+  <div id="phDl"><div class="dlbar"><i style="width:${p.n?((Math.max(0,p.i-1)+p.pct/100)/p.n*100):0}%"></i></div><p id="phDlT" style="margin:0;color:var(--sub);font-size:13px">${p.i?`Pasando ${p.i} de ${p.n} · ${esc(p.title)}`:'Empezando…'}</p></div>
+  <button class="gbtn" data-a="phcancel" style="margin-top:12px">Detener</button></div>`}
+ if(PHN.conn){const L=PHN.lib,q=plainN(PHN.q),nw=L.filter(x=>!x.have).length;let vis=L.filter(x=>(!PHN.only||!x.have)&&(!q||plainN(x.title+' '+x.artist+' '+x.album).includes(q)));const more=vis.length>500?vis.length-500:0;vis=vis.slice(0,500);
+  return `<div class="bigc"><div class="phc"><span class="ti">${icon('phone')}</span><div style="flex:1"><h3 style="margin:0;font-size:18px">${esc(PHN.conn.name)}</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">${L.length} canciones · ${nw?`<b style="color:#30d158">${nw} que no tienes</b>`:'ya tienes todas'}</p></div><button class="gbtn" data-a="phout" style="height:34px;font-size:13px">Desconectar</button></div></div>
+  <label class="srch">${icon('search')}<input id="phQ" type="search" placeholder="Buscar en el teléfono" value="${esc(PHN.q)}" autocomplete="off"></label>
+  <div class="acts" style="margin-bottom:10px;flex-wrap:wrap"><button class="wbtn" data-a="phdl">${icon('down')}Pasar a la PC (<span id="phCnt">${PHN.sel.size}</span>)</button><button class="gbtn" data-a="phnew">Elegir todas las nuevas</button><button class="gbtn" data-a="phnone">Ninguna</button><button class="gbtn" data-a="phonly">${PHN.only?'Ver todas':'Solo las que no tengo'}</button></div>
+  <div id="phList">${vis.map(x=>`<div class="prow${PHN.sel.has(x.id)?' on':''}" data-ph="${x.id}"><i class="ck"></i><div class="m"><b>${esc(x.title)}</b><span>${esc([x.artist,x.album].filter(Boolean).join(' · '))}${x.dur?' · '+fmtT(x.dur):''}</span></div>${x.have?'<em class="have">Ya la tienes</em>':''}</div>`).join('')||'<p class="muted">No hay canciones para mostrar.</p>'}${more?`<p class="muted">Y ${more} más: usa el buscador.</p>`:''}</div>`}
+ const steps=`<ol style="margin:6px 0 0;padding-left:20px;color:var(--sub);font-size:14px;line-height:1.55"><li>En el teléfono abre <b style="color:var(--ink)">Música</b>, entra al reproductor y toca <b style="color:var(--ink)">Sonido → Escuchar juntos</b>.</li><li>Deja esa pantalla abierta: ahí está el código de 6 números.</li><li>La computadora y el teléfono tienen que estar en el mismo Wi-Fi.</li></ol>`;
+ if(PHN.pick)return `<div class="bigc"><div class="phc"><span class="ti">${icon('phone')}</span><div><h3 style="margin:0;font-size:18px">${esc(PHN.pick.name)}</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">${esc(PHN.pick.ip)}</p></div></div>
+  <p style="margin:14px 0 0;font-size:15px">Escribe el código de 6 números que aparece en el teléfono, en “Escuchar juntos”:</p>
+  <input id="phPin" class="pinin" inputmode="numeric" maxlength="7" placeholder="000000" autocomplete="off">${PHN.err?`<p style="color:#ff453a;margin:0 0 8px;font-size:14px">${esc(PHN.err)}</p>`:''}
+  <div class="acts"><button class="wbtn" data-a="phgo"${PHN.busy?' disabled':''}>${PHN.busy?'Conectando…':'Conectar'}</button><button class="gbtn" data-a="phscan">Buscar otro</button></div></div>`;
+ return `<div class="bigc"><div class="phc"><span class="ti">${icon('phone')}</span><div><h3 style="margin:0;font-size:18px">Pasa canciones de tu celular</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Se copian por Wi-Fi, sin cables ni datos.</p></div></div>${steps}
+  <div class="acts" style="margin-top:14px"><button class="wbtn" data-a="phscan"${PHN.scanning?' disabled':''}>${PHN.scanning?'Buscando en tu Wi-Fi…':'Buscar mi teléfono'}</button></div>
+  ${PHN.phones&&!PHN.phones.length?`<p style="color:#ff9f0a;font-size:14px;margin:12px 0 4px">No encontré ningún teléfono.</p><p style="color:var(--sub);font-size:13px;margin:0 0 8px">Revisa que “Escuchar juntos” esté abierto y que ambos estén en el mismo Wi-Fi${PHN.nets&&PHN.nets.length?` (esta computadora es ${esc(PHN.nets.join(', '))})`:''}. Si tu router no deja que los aparatos se hablen entre sí, prende el punto de acceso del teléfono y conecta la computadora a él.</p>`:''}
+  ${(PHN.phones||[]).map(p=>`<button class="setrow" data-a="phpick" data-ip="${esc(p.ip)}" data-port="${p.port}" data-name="${esc(p.name)}"><span class="ti">${icon('phone')}</span><b>${esc(p.name)}<small>${esc(p.ip)}</small></b></button>`).join('')}
+  <details style="margin-top:12px;color:var(--sub);font-size:13px"><summary style="cursor:pointer">Escribir la dirección a mano</summary><div class="acts" style="margin-top:8px"><input id="phIp" class="pinin" style="font-size:16px;letter-spacing:0;height:44px;margin:0;flex:1" placeholder="192.168.1.34:8765"><button class="gbtn" data-a="phmanual">Usar</button></div></details></div>`}
 
 /* ---------- multi-select ---------- */
 const SEL={on:false,ids:new Set(),lid:null};
@@ -2358,7 +2439,7 @@ $('#selBar').addEventListener('click',e=>{const b=e.target.closest('[data-sa]');
  if(k==='fav'){const all=L.every(t=>favs.has(t.id));L.forEach(t=>all?favs.delete(t.id):favs.add(t.id));saveFav();heartUi();toast(all?cnt+' quitadas de favoritas':cnt+' agregadas a favoritas');selEnd();render(true)}
  if(k==='pl'){const add=p=>{const a=PL.all(),x=a.find(q=>q.id===p.id);if(!x)return;let k2=0;for(const t of L)if(!x.ids.includes(t.id)){x.ids.push(t.id);k2++}PL.put(a);toast(k2?`${k2===1?'1 canción agregada':k2+' canciones agregadas'} a “${x.name}”`:'Ya estaban en “'+x.name+'”');hap(8);selEnd();render(true)};
   sheet('Agregar '+cnt,'',[{ic:'plus',label:'Nueva lista…',fn:async()=>{const n=await ask('Nueva lista','','Crear');if(!n)return;const p={id:'p'+Date.now().toString(36),name:n,ids:[],at:Date.now()};PL.put([p,...PL.all()]);add(p)}},...PL.all().map(p=>({ic:'lib',label:p.name,fn:()=>add(p)}))])}
- if(k==='del'&&NATIVE){const ids=L.map(t=>t.nid).filter(Boolean);if(!ids.length)return;sheet('¿Borrar '+cnt+' del teléfono?','Se eliminan los archivos. No se puede deshacer.',[{ic:'trash',label:'Borrar '+cnt,danger:1,fn:()=>{try{AndroidBridge.deleteSongs(ids.join(','))}catch(err){toast('No se pudo borrar')}}}])}
+ if(k==='del'&&NATIVE){const ids=L.map(t=>t.nid).filter(Boolean);if(!ids.length)return;(PC?(f=>f()):(f=>sheet('¿Borrar '+cnt+' del teléfono?','Se eliminan los archivos. No se puede deshacer.',[{ic:'trash',label:'Borrar '+cnt,danger:1,fn:f}])))(()=>{try{AndroidBridge.deleteSongs(ids.join(','))}catch(err){toast('No se pudo borrar')}})}
 });
 window.nativeDeleted=(ok,ids)=>{if(!ok){toast('No se borraron las canciones');return}const set=new Set(String(ids).split(',').map(s=>'n'+s.trim()));const n=set.size;
  tracks=tracks.filter(t=>!set.has(t.id));queue=queue.filter((t,i)=>i===qi||!set.has(t.id));qi=Math.min(qi,Math.max(0,queue.length-1));
@@ -2437,10 +2518,10 @@ function playV(){
  const on=(+S.ui.xfade||0);const sl=sleep.eot?-1:sleep.end?1:0;
  return `<div class="bigc"><div class="ch" style="margin:0 0 10px"><div><h3 style="margin:0;font-size:18px">Auto-DJ</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Mezcla al compás e iguala el ritmo entre canciones. Al activarlo ordena lo que sigue por ritmo y tonalidad.</p></div><button class="sw" data-a="djsw" role="switch" aria-checked="${!!DJ}" aria-label="Auto-DJ"></button></div>
   <div class="opt">${[[6,'Mezcla corta · 6 s'],[10,'Normal · 10 s'],[16,'Larga · 16 s']].map(([k,l])=>`<button data-djl="${k}" class="${(+S.ui.djLen||10)===k?'on':''}">${l}</button>`).join('')}</div></div>
- ${NATIVE?`<div class="bigc"><h3 style="margin:0 0 4px;font-size:18px">Audífonos</h3>
+ ${NATIVE&&!PC?`<div class="bigc"><h3 style="margin:0 0 4px;font-size:18px">Audífonos</h3>
   <div class="ch" style="margin:10px 0 0"><div><b style="font-size:16px">Pausar al desconectar</b><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Si se desconectan, la música se detiene al instante y no sale por el altavoz.</p></div><button class="sw" data-ui2="hpPause" role="switch" aria-checked="${S.ui.hpPause!==false}" aria-label="Pausar al desconectar"></button></div>
   <div class="ch" style="margin:14px 0 0"><div><b style="font-size:16px">Seguir al conectar</b><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Al conectar audífonos Bluetooth o de cable, sigue donde te quedaste (con la app abierta o en segundo plano).</p></div><button class="sw" data-ui2="hpResume" role="switch" aria-checked="${S.ui.hpResume!==false}" aria-label="Seguir al conectar"></button></div></div>`:''}
- <div class="bigc"><h3 style="margin:0 0 4px;font-size:18px">Volumen al abrir la app</h3><p style="margin:0 0 10px;color:var(--sub);font-size:13px">Si el volumen está alto, lo baja a este nivel al abrir la app para cuidar tus oídos. Nunca lo sube.</p><div class="opt">${[[0,'Apagado'],[20,'20%'],[30,'30%'],[45,'45%']].map(([k,l])=>`<button data-sv="${k}" class="${(+S.ui.startVol||0)===k?'on':''}">${l}</button>`).join('')}</div></div>
+ ${PC?'':`<div class="bigc"><h3 style="margin:0 0 4px;font-size:18px">Volumen al abrir la app</h3><p style="margin:0 0 10px;color:var(--sub);font-size:13px">Si el volumen está alto, lo baja a este nivel al abrir la app para cuidar tus oídos. Nunca lo sube.</p><div class="opt">${[[0,'Apagado'],[20,'20%'],[30,'30%'],[45,'45%']].map(([k,l])=>`<button data-sv="${k}" class="${(+S.ui.startVol||0)===k?'on':''}">${l}</button>`).join('')}</div></div>`}
  <div class="bigc"><h3 style="margin:0 0 4px;font-size:18px">Transición entre canciones</h3><p style="margin:0 0 10px;color:var(--sub);font-size:13px">La siguiente canción empieza mientras la actual se desvanece.</p><div class="opt">${[[0,'Apagada'],[3,'3 s'],[6,'6 s'],[10,'10 s']].map(([k,l])=>`<button data-xf="${k}" class="${on===k?'on':''}">${l}</button>`).join('')}</div></div>
  <div class="bigc"><div class="ch" style="margin:0"><div><h3 style="margin:0;font-size:18px">Volumen parejo</h3><p style="margin:2px 0 0;color:var(--sub);font-size:13px">Iguala suavemente el volumen entre canciones grabadas más fuerte o más bajo (hasta ±6 dB).</p></div><button class="sw" data-ui2="agc" role="switch" aria-checked="${!!S.ui.agc}" aria-label="Volumen parejo"></button></div></div>
  <div class="bigc"><h3 style="margin:0 0 4px;font-size:18px">Temporizador para dormir</h3><p style="margin:0 0 10px;color:var(--sub);font-size:13px">${sleep.eot?'Se detiene al terminar la canción actual.':sleep.end?'La música se detiene en '+Math.ceil((sleep.end-Date.now())/60000)+' min, bajando el volumen al final.':'La música baja suave y se detiene sola.'}</p><div class="opt">${[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 h'],[-1,'Al terminar la canción'],[0,'Apagar']].map(([k,l])=>`<button data-sl="${k}" class="${(k===-1&&sleep.eot)||(k===0&&!sl)?'on':''}">${l}</button>`).join('')}</div></div>`;

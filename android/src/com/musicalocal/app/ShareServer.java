@@ -32,7 +32,30 @@ class ShareServer {
     volatile int listeners;
     final java.util.Map<String, Long> seen = new java.util.concurrent.ConcurrentHashMap<>();
 
+    final String pin = String.format(java.util.Locale.US, "%06d", new java.security.SecureRandom().nextInt(1000000));
+    final java.util.Map<String, long[]> bad = new java.util.concurrent.ConcurrentHashMap<>();
+    android.net.wifi.WifiManager.WifiLock wifiLock;
+    android.os.PowerManager.WakeLock wake;
+
     ShareServer(MainActivity a, String key) { this.a = a; this.key = key; }
+
+    /** Keep the CPU and Wi-Fi awake while sharing, so the phone keeps answering with the screen off. */
+    void locks(boolean on) {
+        try {
+            if (on) {
+                android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) a.getApplicationContext().getSystemService(android.content.Context.WIFI_SERVICE);
+                wifiLock = wm.createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "musicalocal:share");
+                wifiLock.setReferenceCounted(false);
+                wifiLock.acquire();
+                wake = ((android.os.PowerManager) a.getSystemService(android.content.Context.POWER_SERVICE)).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "musicalocal:share");
+                wake.setReferenceCounted(false);
+                wake.acquire(4 * 60 * 60 * 1000L);
+            } else {
+                if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
+                if (wake != null && wake.isHeld()) wake.release();
+            }
+        } catch (Exception ignored) { }
+    }
 
     String start() throws Exception {
         for (int p : new int[]{8765, 8766, 8767, 0}) {
@@ -40,6 +63,9 @@ class ShareServer {
         }
         port = ss.getLocalPort();
         running = true;
+        locks(true);
+        PlaybackService.sharing = true;
+        PlaybackService.refresh(a);
         Thread t = new Thread(() -> {
             while (running) {
                 try { final Socket s = ss.accept(); pool.execute(() -> handle(s)); } catch (Exception e) { if (!running) break; }
@@ -52,6 +78,9 @@ class ShareServer {
 
     void stop() {
         running = false;
+        locks(false);
+        PlaybackService.sharing = false;
+        PlaybackService.refresh(a);
         try { ss.close(); } catch (Exception ignored) { }
         pool.shutdownNow();
     }
@@ -96,7 +125,19 @@ class ShareServer {
             String route = path.contains("?") ? path.substring(0, path.indexOf('?')) : path;
             String k = param(q, "k"), id = param(q, "c");
             OutputStream o = s.getOutputStream();
-            if (!key.equals(k)) { send(o, 403, "text/plain", "Enlace no válido".getBytes(StandardCharsets.UTF_8)); s.close(); return; }
+            String who = s.getInetAddress().getHostAddress();
+            if (route.equals("/ping")) {
+                send(o, 200, "application/json; charset=utf-8", ("{\"app\":\"Musica\",\"name\":" + org.json.JSONObject.quote(android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL) + ",\"port\":" + port + "}").getBytes(StandardCharsets.UTF_8));
+                s.close(); return;
+            }
+            long[] b = bad.get(who);
+            if (b != null && b[0] >= 8 && System.currentTimeMillis() < b[1]) { send(o, 429, "text/plain", "Demasiados intentos".getBytes(StandardCharsets.UTF_8)); s.close(); return; }
+            if (!key.equals(k) && !pin.equals(k)) {
+                if (b == null) b = new long[2];
+                b[0]++; b[1] = System.currentTimeMillis() + 60000; bad.put(who, b);
+                send(o, 403, "text/plain", "Enlace no válido".getBytes(StandardCharsets.UTF_8)); s.close(); return;
+            }
+            bad.remove(who);
             if (!id.isEmpty()) { seen.put(id, System.currentTimeMillis()); }
             if (route.equals("/")) {
                 InputStream as = a.getAssets().open("listen.html");
@@ -113,7 +154,11 @@ class ShareServer {
                 byte[] d = a.artFor(Long.parseLong(route.substring(5)));
                 if (d == null) send(o, 404, "text/plain", new byte[0]); else send(o, 200, "image/jpeg", d);
             } else if (route.startsWith("/audio/")) {
-                audio(o, Long.parseLong(route.substring(7)), rs, re);
+                audio(o, Long.parseLong(route.substring(7)), rs, re, null);
+            } else if (route.equals("/library")) {
+                send(o, 200, "application/json; charset=utf-8", a.lastLibrary.getBytes(StandardCharsets.UTF_8));
+            } else if (route.startsWith("/file/")) {
+                audio(o, Long.parseLong(route.substring(6)), rs, re, "attachment");
             } else send(o, 404, "text/plain", new byte[0]);
             o.flush();
             s.close();
@@ -122,7 +167,7 @@ class ShareServer {
         }
     }
 
-    void audio(OutputStream o, long mediaId, long rs, long re) throws Exception {
+    void audio(OutputStream o, long mediaId, long rs, long re, String disp) throws Exception {
         android.net.Uri u = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, mediaId);
         String mime = a.getContentResolver().getType(u);
         try (ParcelFileDescriptor pfd = a.getContentResolver().openFileDescriptor(u, "r")) {
@@ -132,6 +177,7 @@ class ShareServer {
             fi.getChannel().position(start);
             String hd = (rs < 0 ? "HTTP/1.1 200 OK\r\n" : "HTTP/1.1 206 Partial Content\r\nContent-Range: bytes " + start + "-" + end + "/" + size + "\r\n")
                     + "Content-Type: " + (mime == null ? "audio/mpeg" : mime) + "\r\nAccept-Ranges: bytes\r\nContent-Length: " + (end - start + 1)
+                    + (disp == null ? "" : "\r\nContent-Disposition: attachment")
                     + "\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n";
             o.write(hd.getBytes(StandardCharsets.ISO_8859_1));
             byte[] buf = new byte[65536];
@@ -159,7 +205,7 @@ class ShareServer {
     }
 
     static void send(OutputStream o, int code, String type, byte[] body) throws Exception {
-        String st = code == 200 ? "OK" : code == 403 ? "Forbidden" : "Not Found";
+        String st = code == 200 ? "OK" : code == 403 ? "Forbidden" : code == 429 ? "Too Many Requests" : "Not Found";
         o.write(("HTTP/1.1 " + code + " " + st + "\r\nContent-Type: " + type + "\r\nContent-Length: " + body.length
                 + "\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
         o.write(body);

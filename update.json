@@ -1,6 +1,6 @@
 {
-  "version": "1.13.0",
-  "notes": "Nuevo: pide música con la voz (micrófono en Inicio y en el buscador), Escuchar juntos (otro teléfono o la computadora suenan sincronizados con un QR), nueva fuente estilo iPhone y más animaciones en toda la app.",
-  "apk": "releases/Musica-1.13.0.apk",
-  "size": 338357
+  "version": "1.14.0",
+  "notes": "Escuchar juntos ya no se corta con la pantalla apagada, muestra un código de 6 números para conectar la nueva app de PC, y trae ayuda si la computadora no abre el enlace.",
+  "apk": "releases/Musica-1.14.0.apk",
+  "size": 342453
 }

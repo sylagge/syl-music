@@ -152,6 +152,18 @@ public class Bridge {
     }
     @JavascriptInterface public void shareStop() { if (a.share != null) { a.share.stop(); a.share = null; } }
     @JavascriptInterface public void shareState(String json) { if (a.share != null) a.share.state = json; }
+    @JavascriptInterface public String sharePin() { return a.share == null ? "" : a.share.pin; }
+    @JavascriptInterface public String shareIps() {
+        org.json.JSONArray arr = new org.json.JSONArray();
+        try {
+            for (java.net.NetworkInterface ni : java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces())) {
+                if (!ni.isUp() || ni.isLoopback()) continue;
+                for (java.net.InetAddress ad : java.util.Collections.list(ni.getInetAddresses()))
+                    if (ad instanceof java.net.Inet4Address && ad.isSiteLocalAddress()) arr.put(ni.getName() + " " + ad.getHostAddress());
+            }
+        } catch (Exception ignored) { }
+        return arr.toString();
+    }
     @JavascriptInterface public int shareListeners() { return a.share == null ? 0 : a.share.listeners; }
     @JavascriptInterface public long now() { return System.currentTimeMillis(); }
 

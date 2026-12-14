@@ -299,6 +299,7 @@ public class MainActivity extends Activity {
                 return;
             } finally { if (c != null) c.close(); }
             final String json = arr.toString();
+            lastLibrary = json;
             ui.post(() -> web.evaluateJavascript("window.nativeLibrary(" + json + ")", null));
             if (arr.length() == 0) js("nativeError('No encontré canciones en el teléfono')");
         }).start();
@@ -308,6 +309,7 @@ public class MainActivity extends Activity {
 
     NoisyRx noisy;
     ShareServer share;
+    volatile String lastLibrary = "[]";
 
     static void command(String c) {
         MainActivity a = instance;
