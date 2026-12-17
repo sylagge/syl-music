@@ -18,7 +18,8 @@ public class BtRx extends BroadcastReceiver {
         if (!BluetoothDevice.ACTION_ACL_CONNECTED.equals(i.getAction())) return;
         if (MainActivity.instance != null) return; // the open app resumes by itself
         SharedPreferences p = c.getSharedPreferences("bt", Context.MODE_PRIVATE);
-        if (!p.getBoolean("closed", false)) return;
+        boolean auto = p.getBoolean("auto", false);
+        if (!p.getBoolean("closed", false) && !auto) return;
         String song = p.getString("song", "");
         if (song.isEmpty()) return;
         String name = "";
@@ -32,6 +33,14 @@ public class BtRx extends BroadcastReceiver {
         } catch (SecurityException ignored) { }
         if (name.equals("null")) name = "";
         if (!name.isEmpty() && p.getStringSet("off", new java.util.HashSet<>()).contains(name)) return;
+        if (auto) {
+            // play right away: Android allows a music service to start from a Bluetooth connection
+            try {
+                Intent sv = new Intent(c, PlaybackService.class).setAction("native");
+                if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(sv); else c.startService(sv);
+                return;
+            } catch (Exception ignored) { } // not allowed on this phone: fall back to the tap-to-play notice
+        }
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel("bt", "Seguir al conectar", NotificationManager.IMPORTANCE_HIGH));
         Intent open = new Intent(c, MainActivity.class).setAction("com.musicalocal.app.RESUME").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);

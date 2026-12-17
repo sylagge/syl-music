@@ -112,15 +112,28 @@ public class Bridge {
     }
     /** Decodes part of a song off the UI thread; answers through window.nativePcm(id, json). */
     @JavascriptInterface public void pcm(final String id, final String mediaId, final double start, final double dur, final int rate) {
+        Decoder.stop = false;
         new Thread(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_LOWEST);
             String r;
             try { r = Decoder.decode(a, android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, Long.parseLong(mediaId)), start, dur, rate); }
             catch (Exception e) { r = "{\"error\":\"id\"}"; }
             a.js("window.nativePcm&&nativePcm(" + org.json.JSONObject.quote(id) + "," + r + ")");
         }).start();
     }
+    /** What to play if the headphones connect while the app is closed: the upcoming queue and the second you are at. */
+    @JavascriptInterface public void snap(String json) {
+        a.getSharedPreferences("bt", android.content.Context.MODE_PRIVATE).edit().putString("snap", json == null ? "{}" : json).apply();
+    }
+    @JavascriptInterface public String takeover() { return NativePlayer.takeover(); }
+    @JavascriptInterface public void btAuto(boolean on) {
+        a.getSharedPreferences("bt", android.content.Context.MODE_PRIVATE).edit().putBoolean("auto", on).apply();
+    }
+    @JavascriptInterface public void anStop() { Decoder.stop = true; }
     @JavascriptInterface public void profile(final String id, final String mediaId) {
+        Decoder.stop = false;
         new Thread(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_LOWEST);
             String r;
             try { r = Decoder.profile(a, android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, Long.parseLong(mediaId))); }
             catch (Exception e) { r = "{\"error\":\"id\"}"; }

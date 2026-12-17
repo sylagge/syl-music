@@ -324,6 +324,7 @@ public class MainActivity extends Activity {
     volatile String lastLibrary = "[]";
 
     static void command(String c) {
+        if (NativePlayer.active) { NativePlayer.command(c); return; }
         MainActivity a = instance;
         if (a != null) a.js("window.nativeCommand&&nativeCommand('" + c + "')");
     }

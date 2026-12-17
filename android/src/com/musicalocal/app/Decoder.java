@@ -15,6 +15,9 @@ import java.nio.ByteOrder;
 
 /** Decodes a stretch of a song to mono 16-bit PCM with Android's own codecs (FLAC, MP3, AAC…) for tempo/key analysis. */
 class Decoder {
+    /** Set when music starts: any running analysis stops at once so it never competes with playback. */
+    static volatile boolean stop = false;
+
     static String decode(Context c, Uri uri, double startSec, double durSec, int outRate) {
         MediaExtractor ex = new MediaExtractor();
         MediaCodec dec = null;
@@ -45,7 +48,7 @@ class Decoder {
             boolean inEos = false, outEos = false;
             MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
             long t0 = System.currentTimeMillis();
-            while (!outEos && n < out.length && System.currentTimeMillis() - t0 < 20000) {
+            while (!outEos && !stop && n < out.length && System.currentTimeMillis() - t0 < 20000) {
                 if (!inEos) {
                     int ii = dec.dequeueInputBuffer(5000);
                     if (ii >= 0) {
@@ -83,6 +86,7 @@ class Decoder {
                     dec.releaseOutputBuffer(oi, false);
                 }
             }
+            if (stop) throw new Exception("stop");
             byte[] b = new byte[n * 2];
             for (int i = 0; i < n; i++) { b[2 * i] = (byte) out[i]; b[2 * i + 1] = (byte) (out[i] >> 8); }
             o.put("start", firstPts < 0 ? start : firstPts / 1e6);
@@ -126,7 +130,7 @@ class Decoder {
             boolean inEos = false, outEos = false;
             MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
             long t0 = System.currentTimeMillis();
-            while (!outEos && n < cap && System.currentTimeMillis() - t0 < 25000) {
+            while (!outEos && !stop && n < cap && System.currentTimeMillis() - t0 < 25000) {
                 if (!inEos) {
                     int ii = dec.dequeueInputBuffer(5000);
                     if (ii >= 0) {
@@ -168,6 +172,7 @@ class Decoder {
                     dec.releaseOutputBuffer(oi, false);
                 }
             }
+            if (stop) throw new Exception("stop");
             o.put("total", total);
             o.put("hop", hopN / (double) inRate);
             o.put("e", Base64.encodeToString(java.util.Arrays.copyOf(e, n), Base64.NO_WRAP));

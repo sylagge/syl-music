@@ -61,7 +61,7 @@ public class PlaybackService extends Service {
             // lyric line on the lock screen: only while the screen is on, and at most every 2.5 s
             boolean on = ((PowerManager) getSystemService(POWER_SERVICE)).isInteractive();
             long now = android.os.SystemClock.elapsedRealtime();
-            if (!l.equals(line)) { line = l; if (!title.isEmpty() && on && now - lastLine > 2500) { lastLine = now; update(); } }
+            if (!l.equals(line)) { line = l; Widgets.line = l; if (on) Widgets.tick(this); if (!title.isEmpty() && on && now - lastLine > 2500) { lastLine = now; update(); } }
         } else if (ACTION_UPDATE.equals(a)) {
             String nt = nz(i.getStringExtra("title"));
             if (!nt.equals(title)) line = "";
@@ -77,13 +77,30 @@ public class PlaybackService extends Service {
                 albumId = aid;
                 art = null;
                 MainActivity m = MainActivity.instance;
-                if (m != null && !aid.isEmpty()) { try { art = small(m.albumBitmap(Long.parseLong(aid))); } catch (Exception ignored) { } }
+                if (!aid.isEmpty()) { try { art = small(m != null ? m.albumBitmap(Long.parseLong(aid)) : NativePlayer.art(this, Long.parseLong(aid))); } catch (Exception ignored) { } }
             }
             update();
+        } else if ("native".equals(a)) {
+            // Bluetooth connected while the app is closed: be a foreground service right away, then play
+            needFg = true;
+            if (title.isEmpty()) { title = "Música"; artist = "Conectando…"; }
+            update();
+            NativePlayer.begin(this, true);
+        } else if ("wtoggle".equals(a) || "wnext".equals(a) || "wprev".equals(a)) {
+            // widget buttons: control the app, or start playing from the widget with the app closed
+            needFg = true;
+            if (title.isEmpty()) { title = "Música"; artist = ""; }
+            update();
+            String cmd = a.substring(1);
+            if (MainActivity.instance == null && !NativePlayer.active) {
+                if ("toggle".equals(cmd)) NativePlayer.begin(this, false);
+                else { needFg = false; update(); }
+            } else MainActivity.command(cmd);
         } else if ("toggle".equals(a) || "next".equals(a) || "prev".equals(a)) {
             MainActivity.command(a);
         } else if ("close".equals(a)) {
             MainActivity.command("pause");
+            if (NativePlayer.active) NativePlayer.stop();
             stopForeground(true);
             stopSelf();
         } else if (a == null && !playing) {
@@ -94,6 +111,15 @@ public class PlaybackService extends Service {
     }
 
     long lastLine;
+    boolean needFg;
+    final android.os.Handler wh = new android.os.Handler(android.os.Looper.getMainLooper());
+    final Runnable wtick = new Runnable() {
+        @Override public void run() {
+            if (!playing) return;
+            if (((PowerManager) getSystemService(POWER_SERVICE)).isInteractive()) Widgets.tick(PlaybackService.this);
+            wh.postDelayed(this, 4000);
+        }
+    };
     // the lock screen and media controls re-process the artwork on every update: keep it small
     static Bitmap small(Bitmap b) {
         if (b == null) return null;
@@ -101,6 +127,10 @@ public class PlaybackService extends Service {
         if (m <= 512) return b;
         float k = 512f / m;
         return Bitmap.createScaledBitmap(b, Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), true);
+    }
+
+    static void stopIfIdle(android.content.Context c) {
+        try { c.startService(new Intent(c, PlaybackService.class).setAction("close")); } catch (Exception ignored) { }
     }
 
     static String nz(String s) { return s == null ? "" : s; }
@@ -145,9 +175,13 @@ public class PlaybackService extends Service {
                 .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
         Notification n = nb.build();
         WidgetProvider.push(this, title, artist, art, playing);
+        Widgets.push(this, title, artist, art, playing, line, dur, pos);
+        wh.removeCallbacks(wtick);
+        if (playing) wh.postDelayed(wtick, 4000);
 
         if (isPlaying != playing || !title.equals(curTitle)) { isPlaying = playing; curTitle = title; PlayTile.ping(this); }
-        if (playing || sharing) {
+        if (playing || sharing || needFg) {
+            if (playing) needFg = false;
             try {
                 if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
                 else startForeground(NID, n);

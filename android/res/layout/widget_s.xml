@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_round" android:clipToOutline="true">
+    <ImageView android:id="@+id/w_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+    <ViewFlipper android:id="@+id/w_flip" android:layout_width="match_parent" android:layout_height="match_parent" android:inAnimation="@android:anim/fade_in" android:outAnimation="@android:anim/fade_out">
+                <ImageView android:id="@+id/w_art0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+                <ImageView android:id="@+id/w_art1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+            </ViewFlipper>
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_shade" android:scaleType="fitXY" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:gravity="center_vertical" android:orientation="horizontal" android:padding="12dp">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end" android:textColor="#FFFFFFFF" android:textSize="14sp" android:textStyle="bold" android:text="Música" />
+            <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end" android:textColor="#C8FFFFFF" android:textSize="12sp" android:text="" />
+        </LinearLayout>
+        <ImageView android:id="@+id/w_play" android:layout_width="42dp" android:layout_height="42dp" android:background="@drawable/w_playbg" android:padding="11dp" android:src="@drawable/ic_play" android:contentDescription="Reproducir o pausar" />
+    </LinearLayout>
+</FrameLayout>
