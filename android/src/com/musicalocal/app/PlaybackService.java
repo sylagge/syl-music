@@ -83,13 +83,13 @@ public class PlaybackService extends Service {
         } else if ("native".equals(a)) {
             // Bluetooth connected while the app is closed: be a foreground service right away, then play
             needFg = true;
-            if (title.isEmpty()) { title = "Música"; artist = "Conectando…"; }
+            if (title.isEmpty()) { title = "Musyl"; artist = "Conectando…"; }
             update();
             NativePlayer.begin(this, true);
         } else if ("wtoggle".equals(a) || "wnext".equals(a) || "wprev".equals(a)) {
             // widget buttons: control the app, or start playing from the widget with the app closed
             needFg = true;
-            if (title.isEmpty()) { title = "Música"; artist = ""; }
+            if (title.isEmpty()) { title = "Musyl"; artist = ""; }
             update();
             String cmd = a.substring(1);
             if (MainActivity.instance == null && !NativePlayer.active) {

@@ -1,6 +1,6 @@
 {
-  "version": "1.24.1",
-  "notes": "Arreglo de la transición de portadas: ya no aparece el círculo gris con el ▶ (el video del canvas solo se muestra cuando de verdad tiene imagen), no hay cuadros vacíos (espera a que la portada nueva cargue) y es más fluida.",
-  "apk": "releases/Musica-1.24.1.apk",
-  "size": 413196
+  "version": "1.25.0",
+  "notes": "Ahora se llama Musyl, con ícono nuevo. Animación de apertura (ya no aparecen paneles sueltos al abrir). Cambio de canción nuevo: la portada se funde suave sin cuadros vacíos (las tarjetas quedan solo para las mezclas del Auto-DJ).",
+  "apk": "releases/Musica-1.25.0.apk",
+  "size": 712204
 }

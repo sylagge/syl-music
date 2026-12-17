@@ -17,7 +17,7 @@ import android.widget.RemoteViews;
 
 /** The three home-screen widgets (small, medium, large with lyrics): blurred cover background, cover crossfade, progress. */
 final class Widgets {
-    static String title = "Música", artist = "Toca para abrir", line = "", key = "";
+    static String title = "Musyl", artist = "Toca para abrir", line = "", key = "";
     static Bitmap art, bg;
     static boolean playing;
     static long dur, pos, posAt;
@@ -34,7 +34,7 @@ final class Widgets {
             bg = cover == null ? null : blur(cover);
             if (changed) flip ^= 1;
         }
-        title = t == null || t.isEmpty() ? "Música" : t;
+        title = t == null || t.isEmpty() ? "Musyl" : t;
         artist = a == null ? "" : a;
         playing = pl;
         line = ln == null ? "" : ln;

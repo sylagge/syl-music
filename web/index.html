@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Música local</title>
+<title>Musyl</title>
 <meta name="claude:search" content="Reproductor de música para archivos locales en negro puro, con títulos grandes, barra de navegación flotante en forma de píldora y mini reproductor flotante. La pantalla de reproducción muestra la portada a sangre o un tocadiscos con brazo y disco que gira. Incluye Audio Lab con ecualizador de 10 bandas, presets y realce de graves tipo Epicenter con perillas de barrido, ancho e intensidad.">
 <meta name="theme-color" content="#000000">
 <style>
@@ -15,6 +15,16 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,"SF Pro Text","InterApp",Inter,system-ui,Roboto,"Segoe UI",sans-serif;font-optical-sizing:auto;letter-spacing:-.006em;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 svg.i{width:24px;height:24px;fill:currentColor;flex:none}
+/* opening animation: the glass icon grows in, the note draws itself, the name rises; nothing else shows until the app is ready */
+#splash{position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+body:not(.ready)>*:not(#splash){visibility:hidden!important}
+#splash .spi{width:108px;height:108px;opacity:0;transform:scale(.6);animation:spIn .9s cubic-bezier(.2,.9,.25,1.12) .05s forwards;filter:drop-shadow(0 18px 40px rgba(124,92,255,.38))}
+#splash .spn{font:800 32px/1 Inter,system-ui,sans-serif;letter-spacing:.3px;color:#fff;opacity:0;transform:translateY(12px);animation:spT .7s cubic-bezier(.2,.8,.2,1) .45s forwards}
+#splash .spd{stroke-dasharray:420;stroke-dashoffset:420;animation:spD .75s cubic-bezier(.5,0,.2,1) .3s forwards}
+#splash .sph{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:spH .45s cubic-bezier(.3,1.6,.5,1) .75s forwards}
+#splash .sph2{animation-delay:.85s}
+@keyframes spIn{to{opacity:1;transform:none}}@keyframes spT{to{opacity:1;transform:none}}@keyframes spD{to{stroke-dashoffset:0}}@keyframes spH{to{transform:scale(1)}}
+
 .epim{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin:2px 0 14px}.epim i{display:block;height:100%;background:linear-gradient(90deg,#ff9f0a,#ff375f);transform-origin:left;transform:scaleX(0);border-radius:3px}
 html{touch-action:manipulation;overscroll-behavior-y:none}*{-webkit-tap-highlight-color:transparent}#view{will-change:auto}
 img{display:block}
@@ -53,6 +63,16 @@ body.paused .eqb i{animation-play-state:paused}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg class="spi" viewBox="0 0 512 512"><defs>
+ <filter id="spb" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="40"/></filter>
+ <linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#fff" stop-opacity=".74"/></linearGradient>
+ <clipPath id="spc"><rect width="512" height="512" rx="115"/></clipPath></defs>
+ <g clip-path="url(#spc)"><rect width="512" height="512" fill="#120a24"/>
+  <g filter="url(#spb)"><circle cx="140" cy="150" r="150" fill="#ff375f"/><circle cx="380" cy="160" r="140" fill="#5e5ce6"/><circle cx="300" cy="400" r="170" fill="#ff9f0a"/><circle cx="110" cy="420" r="120" fill="#30d158"/></g>
+  <rect x="60" y="60" width="392" height="392" rx="90" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
+  <path class="spd" d="M214 346 L214 150 L360 116 L360 312" fill="none" stroke="url(#spg)" stroke-width="30" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse class="sph" cx="172" cy="350" rx="54" ry="44" fill="url(#spg)"/><ellipse class="sph sph2" cx="318" cy="316" rx="54" ry="44" fill="url(#spg)"/></g></svg>
+ <div class="spn">Musyl</div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6.5 4.3v15.4c0 1 1.1 1.6 1.9 1.1l12-7.7c.8-.5.8-1.7 0-2.2l-12-7.7c-.8-.5-1.9.1-1.9 1.1z"/></symbol>
  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="3.5" width="5" height="17" rx="1.4"/><rect x="14" y="3.5" width="5" height="17" rx="1.4"/></symbol>
@@ -1209,13 +1229,18 @@ function duoCard(art){const h=$('.flag .hero');if(!h)return null;const w=documen
 const duoL=()=>`translate(-${DUO_X}%,-${DUO.dy||0}px) scale(${DUO_S})`,duoR=()=>`translate(${DUO_X}%,-${DUO.dy||0}px) scale(${DUO_S})`,duoAt=x=>`translate(${x}%,-${DUO.dy||0}px) scale(${DUO_S})`;
 function duoHide(on){const h=$('#hArt');if(h)h.style.visibility=on?'hidden':''}
 function duoReset(){DUO.seq++;for(const k of ['a','b'])if(DUO[k])DUO[k].c.remove();$$('.hero .art.duo').forEach(x=>x.remove());duoHide(false);DUO.on=false;DUO.a=DUO.b=DUO.t=null}
-function duoOpen(nt){if(S.ui.anim==='off'||S.ui.style==='tt'||!nt||DUO.on||!cur())return;const A=duoCard(cur().art),B=duoCard(nt.art);if(!A||!B)return;duoHide(true);
- const D=520*duoMs(),r='44px';
+function duoOpen(nt){if(S.ui.anim==='off'||S.ui.style==='tt'||!nt||DUO.on||!cur())return;const A=duoCard(cur().art),B=duoCard(nt.art);if(!A||!B)return;
+ DUO.on=true;DUO.a=A;DUO.b=B;DUO.t=nt;A.c.style.opacity=0;B.c.style.opacity=0;const seq=++DUO.seq;
+ Promise.all([decoded(A.c,300),decoded(B.c,800)]).then(()=>requestAnimationFrame(()=>{if(seq!==DUO.seq||!DUO.on)return;A.c.style.opacity='';B.c.style.opacity='';duoHide(true);duoOpenRun(A,B)}))}
+function duoOpenRun(A,B){const D=520*duoMs(),r='44px';
  A.c.animate([{transform:A.full,borderRadius:'0px'},{transform:duoL(),borderRadius:r}],{duration:D,easing:DUO_E,fill:'forwards'});
- B.c.animate([{transform:duoAt(125),borderRadius:r},{transform:duoR(),borderRadius:r}],{duration:D,easing:DUO_E,fill:'forwards'});
- DUO.on=true;DUO.a=A;DUO.b=B;DUO.t=nt}
+ B.c.animate([{transform:duoAt(125),borderRadius:r},{transform:duoR(),borderRadius:r}],{duration:D,easing:DUO_E,fill:'forwards'})}
 const decoded=(el,ms=450)=>{const im=el&&el.querySelector('img');if(!im)return Promise.resolve();return Promise.race([(im.complete&&im.naturalWidth?Promise.resolve():new Promise(z=>{im.addEventListener('load',z,{once:true});im.addEventListener('error',z,{once:true})})).then(()=>im.decode?im.decode().catch(()=>{}):0),new Promise(z=>setTimeout(z,ms))])};
 const duoDone=c=>{const h=$('#hArt');decoded(h,600).then(()=>requestAnimationFrame(()=>{duoHide(false);requestAnimationFrame(()=>c.remove())}))};
+function coverXfade(g,nu,dir){const s=dir<0?-1:1,D=S.ui.anim==='fast'?280:440,E='cubic-bezier(.25,.8,.25,1)';
+ decoded(nu,600).then(()=>requestAnimationFrame(()=>{if(!g.isConnected)return;
+  g.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-s*5}%) scale(.985)`}],{duration:D,easing:E,fill:'forwards'}).onfinish=()=>g.remove();
+  nu.animate([{transform:`translateX(${s*5}%) scale(1.05)`},{transform:'none'}],{duration:D,easing:E})}))}
 function duoSwap(oldArt,t,wasDuo,dir){const r='44px';
  if(wasDuo){const A=DUO.a,B=DUO.b,D=620*duoMs();DUO.on=false;DUO.a=DUO.b=DUO.t=null;duoHide(true);
   A.c.animate([{transform:duoL(),borderRadius:r,opacity:1},{transform:duoAt(-150),borderRadius:r,opacity:.6}],{duration:D,easing:DUO_E,fill:'forwards'}).onfinish=()=>A.c.remove();
@@ -1294,11 +1319,12 @@ function updateNow(){
  $$('.xF').forEach(e=>{e.textContent=t.fmt||'';e.style.display=t.fmt?'':'none'});
  const chg=CSL.last!==undefined&&CSL.last!==t.id&&S.ui.anim!=='off',dir=CSL.dir||1;CSL.dir=1;CSL.last=t.id;
  if(chg&&!DUO.on&&$$('.hero .art.duo').length){DUO.seq++;$$('.hero .art.duo').forEach(x=>x.remove());duoHide(false)}
- const duo=chg&&S.ui.style!=='tt'&&!!$('.flag .hero'),wasDuo=duo&&DUO.on&&DUO.t===t,oldArt=CSL.prevArt;if(DUO.on&&chg&&!wasDuo)duoReset();CSL.prevArt=t.art;
- if(chg||CSL.art!==t.art){CSL.art=t.art;for(const [id,cls] of [['mArt','art'],['hArt','art'],['tArt','lbl art'],['lArt','art']])$('#'+id).outerHTML=artHtml(t.art,cls).replace(`class="${cls}"`,`class="${cls}" id="${id}"`)}
+ const duo=chg&&S.ui.style!=='tt'&&!!$('.flag .hero'),wasDuo=duo&&DUO.on&&DUO.t===t;if(DUO.on&&chg&&!wasDuo)duoReset();CSL.prevArt=t.art;
+ // skipping by hand: the old cover stays on top (already painted) until the new one is decoded, then fades away
+ let ghost=null;if(duo&&!wasDuo){$$('.hero .art.ghost').forEach(g=>g.remove());const o=$('#hArt');if(o&&o.querySelector('img')){ghost=o;o.removeAttribute('id');o.classList.add('ghost')}}
+ if(chg||CSL.art!==t.art){CSL.art=t.art;for(const [id,cls] of [['mArt','art'],['hArt','art'],['tArt','lbl art'],['lArt','art']]){const html=artHtml(t.art,cls).replace(`class="${cls}"`,`class="${cls}" id="${id}"`);if(id==='hArt'&&ghost)ghost.insertAdjacentHTML('beforebegin',html);else $('#'+id).outerHTML=html}}
  if(chg){const E='cubic-bezier(.22,.85,.22,1)',D=S.ui.anim==='fast'?380:560;
-  // the old cover slides out to one side while the new one comes in from the other
-  if(duo)duoSwap(oldArt,t,wasDuo,dir);
+  if(wasDuo)duoSwap(null,t,true,dir);else if(ghost)coverXfade(ghost,$('#hArt'),dir);
   $('#mArt').animate([{transform:`translateX(${dir*40}px)`,opacity:0},{transform:'translateX(0)',opacity:1}],{duration:D*.8,easing:E})}
  $('#ringT').textContent=(' '+t.title+' · '+(t.artist||'')+' ·').repeat(4).toUpperCase();
  heartUi();tint(t.art);renderQueue();playState();lyrOnTrack();qualityUi();devUi();liveCover();momentsUi();djUi();
@@ -1873,7 +1899,17 @@ async function embeddedLyrics(t){
 function nativeTakeover(){if(!NATIVE||!AndroidBridge.takeover)return false;let r={};try{r=JSON.parse(AndroidBridge.takeover()||'{}')}catch(e){}if(!r||!r.nid)return false;
  const by=new Map(tracks.map(t=>[t.nid,t])),c=by.get(r.nid);if(!c)return false;const q=(r.ids||[]).map(id=>by.get(id)).filter(Boolean);
  queue=q.length?q:[c];qi=Math.max(0,queue.indexOf(c));load(!!r.playing,r.pos||0);logEv('info','Seguí desde donde sonaba con la app cerrada');return true}
-window.afterLibrary=()=>{if(!nativeTakeover())restoreState();setTimeout(autoCovers,4000);setTimeout(anLoop,7000)};
+/* end of the opening animation: shown at least long enough to play, gone as soon as the app is ready */
+const SPL={t0:performance.now(),done:false};
+function splashDone(){if(SPL.done)return;SPL.done=true;const sp=$('#splash');const go=()=>{document.body.classList.add('ready');if(!sp)return;
+  if(S.ui.anim==='off'){sp.remove();return}
+  sp.querySelector('.spi').animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.9)',opacity:0}],{duration:520,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
+  sp.querySelector('.spn').animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px)'}],{duration:300,fill:'forwards'});
+  sp.animate([{opacity:1},{opacity:0}],{duration:420,delay:200,easing:'ease-out',fill:'forwards'}).onfinish=()=>sp.remove();
+  for(const el of [$('#view'),$('#tabs'),$('#mini')])el&&el.animate([{opacity:0,transform:'scale(.965) translateY(10px)'},{opacity:1,transform:'none'}],{duration:620,delay:160,easing:'cubic-bezier(.2,.85,.2,1)',fill:'backwards'})};
+ setTimeout(go,Math.max(0,1250-(performance.now()-SPL.t0)))}
+setTimeout(splashDone,NATIVE?4000:1300);
+window.afterLibrary=()=>{setTimeout(splashDone,120);if(!nativeTakeover())restoreState();setTimeout(autoCovers,4000);setTimeout(anLoop,7000)};
 window.repairNames=async()=>{
  const bad=tracks.filter(t=>/\uFFFD/.test(t.title+t.artist+t.album));let n=0;
  for(const t of bad){try{const tb=await tagBytes(t);if(!tb)continue;let tg={};
@@ -2655,7 +2691,7 @@ async function recapCard(){const per=view.recap||'month',R=recapData(per),W=1080
  R.songs.slice(0,5).forEach((s,i)=>{x.save();rr(x,90,y,130,130,22);x.clip();if(imgs[i]){const im=imgs[i],k=Math.max(130/im.width,130/im.height);x.drawImage(im,90+(130-im.width*k)/2,y+(130-im.height*k)/2,im.width*k,im.height*k)}else{x.fillStyle='#333';x.fillRect(90,y,130,130)}x.restore();
   x.fillStyle='#fff';x.font=F(800,48);x.fillText(`${i+1}`,250,y+60);x.font=F(700,46);x.fillText(s.title.slice(0,26),310,y+58,W-400);x.font=F(500,36);x.globalAlpha=.75;x.fillText(s.artist.slice(0,32),310,y+108,W-400);x.globalAlpha=1;y+=170});
  x.font=F(800,58);x.fillText('Mis artistas',90,y+90);y+=160;x.font=F(700,46);R.artists.slice(0,3).forEach((a,i)=>{x.fillText(`${i+1}. ${a.name.slice(0,30)}`,90,y,W-180);y+=70});
- x.font=F(500,34);x.globalAlpha=.6;x.fillText('Hecho con Música',90,H-90);x.globalAlpha=1;
+ x.font=F(500,34);x.globalAlpha=.6;x.fillText('Hecho con Musyl',90,H-90);x.globalAlpha=1;
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
  if(NATIVE){try{AndroidBridge.fileBegin('mi-resumen-musical.png','image/png');const buf=new Uint8Array(await blob.arrayBuffer());for(let i=0;i<buf.length;i+=393216){let s='';const p=buf.subarray(i,i+393216);for(let j=0;j<p.length;j+=8192)s+=String.fromCharCode.apply(null,p.subarray(j,j+8192));AndroidBridge.fileChunk(btoa(s))}window.__shareAfter=true;AndroidBridge.fileEnd()}catch(e){toast('No se pudo guardar la tarjeta')}}
  else{const u=URL.createObjectURL(blob);sheet('Tu tarjeta','En la app se guarda en tu galería',[]);$('#actL').innerHTML=`<img src="${u}" alt="Tarjeta del resumen" style="width:100%;border-radius:16px">`}}
@@ -2663,7 +2699,7 @@ async function recapCard(){const per=view.recap||'month',R=recapData(per),W=1080
 /* ---------- problem reports ---------- */
 function devInfo(){try{return NATIVE?JSON.parse(AndroidBridge.deviceInfo()):{}}catch(e){return {}}}
 function reportText(note){const d=devInfo(),L=window.__LOG||[];let crash='';try{crash=NATIVE?AndroidBridge.crashLog():''}catch(e){}
- const lines=[`Música ${appVer()} · ${NATIVE?'Android':'web'}`,d.maker?`Teléfono: ${d.maker} ${d.model} · Android ${d.android} (SDK ${d.sdk}) · WebView ${d.webview||'?'}`:'Navegador: '+navigator.userAgent.slice(0,120),
+ const lines=[`Musyl ${appVer()} · ${NATIVE?'Android':'web'}`,d.maker?`Teléfono: ${d.maker} ${d.model} · Android ${d.android} (SDK ${d.sdk}) · WebView ${d.webview||'?'}`:'Navegador: '+navigator.userAgent.slice(0,120),
   `Salida de audio: ${OUT.name} (${OUT.type}) · Canciones: ${tracks.length} · Tema: ${S.ui.theme} · Estilo: ${S.ui.style} · FPS: ${S.ui.fps||'máx'} · DJ: ${DJ?'sí':'no'} · Epicenter: ${S.epiOn?S.inten+'%':'apagado'}`,
   '',`Qué pasó: ${note||'(sin descripción)'}`,'',crash?'--- Cierre inesperado anterior ---\n'+crash.slice(0,4000)+'\n':'',`--- Registro (${L.length}) ---`,...L.slice(-80).map(e=>`${e.t} [${e.k}] ${e.m}`)];
  return lines.join('\n')}
@@ -3134,7 +3170,7 @@ window.nativeUpdate=(info,manual)=>{
 };
 window.nativeUpdateProgress=p=>{$('#updB').style.display='block';$('#updB i').style.width=p+'%';$('#updS').textContent='Descargando… '+p+'%';$('#updGo').disabled=true};
 window.nativeUpdateState=s=>{
- if(s==='permiso'){$('#updS').textContent='Activa "Permitir de esta fuente" para Música y vuelve: la descarga empieza sola.'}
+ if(s==='permiso'){$('#updS').textContent='Activa "Permitir de esta fuente" para Musyl y vuelve: la descarga empieza sola.'}
  if(s==='instalar'){$('#updS').textContent='Toca "Actualizar" en la ventana de Android para terminar.';$('#updGo').disabled=false;$('#updGo').textContent='Reintentar'}
 };
 window.nativeUpdateError=m=>{toast(m);$('#updS').textContent=m;$('#updGo').disabled=false;$('#updGo').textContent='Reintentar'};

@@ -44,7 +44,7 @@ class DlnaServer {
         String u = sp.getString("uuid", null);
         if (u == null) { u = java.util.UUID.randomUUID().toString(); sp.edit().putString("uuid", u).apply(); }
         uuid = u;
-        name = "Música (" + android.os.Build.MODEL + ")";
+        name = "Musyl (" + android.os.Build.MODEL + ")";
     }
 
     String start() throws Exception {

@@ -19,7 +19,7 @@ public class PlayTile extends TileService {
         if (t == null) return;
         boolean p = PlaybackService.isPlaying;
         t.setState(p ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
-        t.setLabel(p ? "En pausa" : "Música");
+        t.setLabel(p ? "En pausa" : "Musyl");
         if (android.os.Build.VERSION.SDK_INT >= 29) t.setSubtitle(PlaybackService.curTitle == null || PlaybackService.curTitle.isEmpty() ? "Reproducir" : PlaybackService.curTitle);
         if (p) t.setLabel("Pausar");
         t.updateTile();

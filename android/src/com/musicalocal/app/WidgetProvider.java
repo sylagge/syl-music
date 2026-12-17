@@ -11,7 +11,7 @@ import android.widget.RemoteViews;
 
 /** Home-screen widget: cover, title, artist and previous / play-pause / next. */
 public class WidgetProvider extends AppWidgetProvider {
-    static String lastTitle = "Música", lastArtist = "Toca para abrir";
+    static String lastTitle = "Musyl", lastArtist = "Toca para abrir";
     static Bitmap lastArt;
     static boolean lastPlaying;
 
@@ -43,7 +43,7 @@ public class WidgetProvider extends AppWidgetProvider {
     }
 
     static void push(Context c, String title, String artist, Bitmap art, boolean playing) {
-        lastTitle = title == null || title.isEmpty() ? "Música" : title;
+        lastTitle = title == null || title.isEmpty() ? "Musyl" : title;
         lastArtist = artist == null ? "" : artist;
         lastArt = art == null ? null : Bitmap.createScaledBitmap(art, 200, 200, true);
         lastPlaying = playing;

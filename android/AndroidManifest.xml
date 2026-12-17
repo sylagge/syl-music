@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.musicalocal.app"
-    android:versionCode="36"
-    android:versionName="1.24.1">
+    android:versionCode="37"
+    android:versionName="1.25.0">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -27,7 +27,7 @@
     </queries>
     <application
         android:usesCleartextTraffic="true"
-        android:label="Música"
+        android:label="Musyl"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme"
@@ -49,12 +49,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <intent-filter android:label="Reproducir con Música">
+            <intent-filter android:label="Reproducir con Musyl">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" android:mimeType="audio/*" />
             </intent-filter>
-            <intent-filter android:label="Reproducir con Música">
+            <intent-filter android:label="Reproducir con Musyl">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="audio/*" />
@@ -64,22 +64,22 @@
         <receiver android:name=".BtRx" android:exported="true">
             <intent-filter><action android:name="android.bluetooth.device.action.ACL_CONNECTED" /></intent-filter>
         </receiver>
-        <receiver android:name=".WidgetS" android:exported="true" android:label="Música · pequeño">
+        <receiver android:name=".WidgetS" android:exported="true" android:label="Musyl · pequeño">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_s" />
         </receiver>
-        <receiver android:name=".WidgetM" android:exported="true" android:label="Música · mediano">
+        <receiver android:name=".WidgetM" android:exported="true" android:label="Musyl · mediano">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_m" />
         </receiver>
-        <receiver android:name=".WidgetL" android:exported="true" android:label="Música · grande con letra">
+        <receiver android:name=".WidgetL" android:exported="true" android:label="Musyl · grande con letra">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_l" />
         </receiver>
         <receiver
             android:name=".WidgetProvider"
             android:exported="true"
-            android:label="Música">
+            android:label="Musyl">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -91,7 +91,7 @@
         <service
             android:name=".PlayTile"
             android:exported="true"
-            android:label="Música"
+            android:label="Musyl"
             android:icon="@drawable/ic_stat"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
