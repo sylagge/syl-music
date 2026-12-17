@@ -1,6 +1,6 @@
 {
-  "version": "1.24.0",
-  "notes": "Audio estable (el análisis del DJ ya no corre mientras suena la música); suena sola al conectar audífonos o el carro por Bluetooth aunque la app esté cerrada; sin el saludo de arriba; íconos nuevos en la barra; toques que responden siempre; efectos nuevos; 3 widgets nuevos (pequeño, mediano y grande con letra en vivo); Epicenter 2.0 con sub-bajo, bajo para bocina, golpe, firmeza, presets y ajuste automático según la salida.",
-  "apk": "releases/Musica-1.24.0.apk",
+  "version": "1.24.1",
+  "notes": "Arreglo de la transición de portadas: ya no aparece el círculo gris con el ▶ (el video del canvas solo se muestra cuando de verdad tiene imagen), no hay cuadros vacíos (espera a que la portada nueva cargue) y es más fluida.",
+  "apk": "releases/Musica-1.24.1.apk",
   "size": 413196
 }

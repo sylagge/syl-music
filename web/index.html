@@ -277,8 +277,8 @@ body.glass .nav .pill b{background:linear-gradient(160deg,rgba(255,255,255,.3),r
 body.glass .nav::after,body.glass .mini::after,body.glass .bigc::after,body.glass .sheet::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(140deg,rgba(255,255,255,.7),rgba(255,255,255,.12) 28%,rgba(255,255,255,0) 52%,rgba(255,255,255,.08) 72%,rgba(255,255,255,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 body.glass .bigc,body.glass .sheet{position:relative}
 .hero .art.ghost{pointer-events:none;z-index:1}
-.flag .hero .art.duo{z-index:2;pointer-events:none;will-change:transform;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden;transform-origin:50% 50%}
-.flag .hero{background:radial-gradient(120% 80% at 50% 35%,color-mix(in srgb,var(--c1,#333) 70%,#000),color-mix(in srgb,var(--c0,#111) 55%,#000));transition:--c0 .9s,--c1 .9s}
+.flag .hero .art.duo{z-index:2;pointer-events:none;will-change:transform;box-shadow:0 10px 28px rgba(0,0,0,.4);overflow:hidden;transform-origin:50% 50%;contain:strict;backface-visibility:hidden}
+.flag .hero{background:radial-gradient(120% 80% at 50% 35%,color-mix(in srgb,var(--c1,#333) 70%,#000),color-mix(in srgb,var(--c0,#111) 55%,#000))}
 .nav svg.i{width:26px;height:26px}
 </style>
 <nav class="dock" aria-label="Navegación">
@@ -806,8 +806,8 @@ html.pc body{min-height:100vh}
 @supports not (color:color-mix(in srgb,red,blue)){:root{--acc:#ff375f}}
 
 /* ---------- album canvas ---------- */
-.cvv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity calc(var(--spd)*.8s);pointer-events:none;z-index:1}
-.np.cvon .cvv{opacity:1}.np.cvon #liveC{opacity:0}
+.cvv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden;transition:opacity calc(var(--spd)*.8s);pointer-events:none;z-index:1}
+.np.cvon .cvv{opacity:1;visibility:visible}.np.cvon #liveC{opacity:0}
 .flag .hero::after{z-index:2}
 .shh span{white-space:pre-line}
 .cvbadge{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;background:rgba(255,55,95,.22);color:#ff6b8a;font-size:12px;font-weight:700;margin:-2px 0 12px}
@@ -1189,7 +1189,7 @@ function load(play,at){
  if(play&&!RK.dev){ctx.resume();au.play().catch(()=>{})}
  onTrackStart(t);
 }
-function onTrackStart(t){lockLoad(t);btSync();cvUpdate();if(RK.dev)rokuSend(t);shareSend();{const m=$('#mini');m.classList.remove('bump');void m.offsetWidth;m.classList.add('bump');setTimeout(()=>m.classList.remove('bump'),260)}logEv('play',t.title+(t.artist?' · '+t.artist:'')+(t.fmt?' ['+t.fmt+']':''));recent=[t.id,...recent.filter(x=>x!==t.id)].slice(0,24);store.set('lm-recent',recent);updateNow();render(true);saveState(true);sendNative(true)}
+function onTrackStart(t){lockLoad(t);btSync();cvUpdate();if(RK.dev)rokuSend(t);shareSend();{const m=$('#mini');m.classList.remove('bump');void m.offsetWidth;m.classList.add('bump');setTimeout(()=>m.classList.remove('bump'),260)}logEv('play',t.title+(t.artist?' · '+t.artist:'')+(t.fmt?' ['+t.fmt+']':''));recent=[t.id,...recent.filter(x=>x!==t.id)].slice(0,24);store.set('lm-recent',recent);updateNow();if($('#np').classList.contains('on'))setTimeout(()=>render(true),1500);else render(true);saveState(true);sendNative(true)}
 const hap=ms=>{if(S.ui.haptic!==false&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
 function toggle(){hap(10);if(RK.dev){rokuToggle();return}if(!cur()){if(tracks.length)playList(tracks,0);return}if(!au.src||au.src===location.href){load(true);return}buildGraph();ctx.resume();au.paused?au.play().catch(()=>{}):au.pause()}
 function next(auto){
@@ -1202,27 +1202,33 @@ function next(auto){
 const CSL={};
 /* two-card cover transition (like TikTok's song switch): the cover shrinks into a square card on the left, the next
    one lands beside it, then the old card leaves and the new one grows back to fill the screen */
-const DUO={on:false,a:null,b:null,t:null},DUO_E='cubic-bezier(.32,.72,0,1)',DUO_S=.46,DUO_X=26;
+const DUO={on:false,a:null,b:null,t:null,seq:0},DUO_E='cubic-bezier(.32,.72,0,1)',DUO_S=.46,DUO_X=26;
 const duoMs=()=>S.ui.anim==='fast'?.62:1;
 function duoCard(art){const h=$('.flag .hero');if(!h)return null;const w=document.createElement('div');w.innerHTML=artHtml(art,'art');const c=w.firstElementChild;c.classList.add('duo');
  const W=h.offsetWidth,H=h.offsetHeight;c.style.cssText=`inset:auto;left:0;width:${W}px;height:${W}px;top:${(H-W)/2}px`;h.appendChild(c);DUO.dy=Math.max(0,H/2-Math.max(W*DUO_S/2+64,H*.36));return {c,full:`translate(0,0) scale(${Math.max(1,H/W)})`}}
 const duoL=()=>`translate(-${DUO_X}%,-${DUO.dy||0}px) scale(${DUO_S})`,duoR=()=>`translate(${DUO_X}%,-${DUO.dy||0}px) scale(${DUO_S})`,duoAt=x=>`translate(${x}%,-${DUO.dy||0}px) scale(${DUO_S})`;
 function duoHide(on){const h=$('#hArt');if(h)h.style.visibility=on?'hidden':''}
-function duoReset(){for(const k of ['a','b'])if(DUO[k])DUO[k].c.remove();$$('.hero .art.duo').forEach(x=>x.remove());duoHide(false);DUO.on=false;DUO.a=DUO.b=DUO.t=null}
+function duoReset(){DUO.seq++;for(const k of ['a','b'])if(DUO[k])DUO[k].c.remove();$$('.hero .art.duo').forEach(x=>x.remove());duoHide(false);DUO.on=false;DUO.a=DUO.b=DUO.t=null}
 function duoOpen(nt){if(S.ui.anim==='off'||S.ui.style==='tt'||!nt||DUO.on||!cur())return;const A=duoCard(cur().art),B=duoCard(nt.art);if(!A||!B)return;duoHide(true);
  const D=520*duoMs(),r='44px';
  A.c.animate([{transform:A.full,borderRadius:'0px'},{transform:duoL(),borderRadius:r}],{duration:D,easing:DUO_E,fill:'forwards'});
  B.c.animate([{transform:duoAt(125),borderRadius:r},{transform:duoR(),borderRadius:r}],{duration:D,easing:DUO_E,fill:'forwards'});
  DUO.on=true;DUO.a=A;DUO.b=B;DUO.t=nt}
+const decoded=(el,ms=450)=>{const im=el&&el.querySelector('img');if(!im)return Promise.resolve();return Promise.race([(im.complete&&im.naturalWidth?Promise.resolve():new Promise(z=>{im.addEventListener('load',z,{once:true});im.addEventListener('error',z,{once:true})})).then(()=>im.decode?im.decode().catch(()=>{}):0),new Promise(z=>setTimeout(z,ms))])};
+const duoDone=c=>{const h=$('#hArt');decoded(h,600).then(()=>requestAnimationFrame(()=>{duoHide(false);requestAnimationFrame(()=>c.remove())}))};
 function duoSwap(oldArt,t,wasDuo,dir){const r='44px';
  if(wasDuo){const A=DUO.a,B=DUO.b,D=620*duoMs();DUO.on=false;DUO.a=DUO.b=DUO.t=null;duoHide(true);
   A.c.animate([{transform:duoL(),borderRadius:r,opacity:1},{transform:duoAt(-150),borderRadius:r,opacity:.6}],{duration:D,easing:DUO_E,fill:'forwards'}).onfinish=()=>A.c.remove();
-  B.c.getAnimations().forEach(a=>a.cancel());B.c.animate([{transform:duoR(),borderRadius:r},{transform:B.full,borderRadius:'0px'}],{duration:D,easing:DUO_E,fill:'forwards'}).onfinish=()=>{duoHide(false);B.c.remove()};return}
+  B.c.getAnimations().forEach(a=>a.cancel());B.c.animate([{transform:duoR(),borderRadius:r},{transform:B.full,borderRadius:'0px'}],{duration:D,easing:DUO_E,fill:'forwards'}).onfinish=()=>duoDone(B.c);return}
  // skipping by hand: the whole sequence, quick (previous song: mirrored)
  const A=duoCard(oldArt),B=duoCard(t.art);if(!A||!B)return;duoHide(true);
+ // the old cover stays put (it is already loaded) until the new one is decoded, so nothing ever flashes empty
+ A.c.style.transform=A.full;B.c.style.transform=duoAt(dir<0?-125:125);
+ const seq=++DUO.seq;Promise.all([decoded(A.c,250),decoded(B.c,700)]).then(()=>{if(seq!==DUO.seq){A.c.remove();B.c.remove();return}duoRun(A,B,dir)})}
+function duoRun(A,B,dir){const r='44px';
  const s=dir<0?-1:1,Lx=s>0?duoL():duoR(),Rx=s>0?duoR():duoL(),D=1250*duoMs();
  A.c.animate([{transform:A.full,borderRadius:'0px',offset:0,easing:DUO_E},{transform:Lx,borderRadius:r,offset:.36},{transform:Lx,borderRadius:r,offset:.56,easing:DUO_E},{transform:duoAt(-s*150),borderRadius:r,offset:1}],{duration:D,fill:'forwards'}).onfinish=()=>A.c.remove();
- B.c.animate([{transform:duoAt(s*125),borderRadius:r,offset:0,easing:DUO_E},{transform:Rx,borderRadius:r,offset:.36},{transform:Rx,borderRadius:r,offset:.56,easing:DUO_E},{transform:B.full,borderRadius:'0px',offset:1}],{duration:D,fill:'forwards'}).onfinish=()=>{duoHide(false);B.c.remove()}}
+ B.c.animate([{transform:duoAt(s*125),borderRadius:r,offset:0,easing:DUO_E},{transform:Rx,borderRadius:r,offset:.36},{transform:Rx,borderRadius:r,offset:.56,easing:DUO_E},{transform:B.full,borderRadius:'0px',offset:1}],{duration:D,fill:'forwards'}).onfinish=()=>duoDone(B.c)}
 function prev(){CSL.dir=-1;if(au.currentTime>3){au.currentTime=0;return}qi=qi>0?qi-1:queue.length-1;load(true)}
 const onAu=(ev,fn)=>AUS.forEach(a=>a.addEventListener(ev,e=>{if(e.target===au)fn(e)}));
 onAu('ended',()=>next(true));
@@ -1287,6 +1293,7 @@ function updateNow(){
  $$('.xA').forEach(e=>e.textContent=t.artist||'Artista desconocido');
  $$('.xF').forEach(e=>{e.textContent=t.fmt||'';e.style.display=t.fmt?'':'none'});
  const chg=CSL.last!==undefined&&CSL.last!==t.id&&S.ui.anim!=='off',dir=CSL.dir||1;CSL.dir=1;CSL.last=t.id;
+ if(chg&&!DUO.on&&$$('.hero .art.duo').length){DUO.seq++;$$('.hero .art.duo').forEach(x=>x.remove());duoHide(false)}
  const duo=chg&&S.ui.style!=='tt'&&!!$('.flag .hero'),wasDuo=duo&&DUO.on&&DUO.t===t,oldArt=CSL.prevArt;if(DUO.on&&chg&&!wasDuo)duoReset();CSL.prevArt=t.art;
  if(chg||CSL.art!==t.art){CSL.art=t.art;for(const [id,cls] of [['mArt','art'],['hArt','art'],['tArt','lbl art'],['lArt','art']])$('#'+id).outerHTML=artHtml(t.art,cls).replace(`class="${cls}"`,`class="${cls}" id="${id}"`)}
  if(chg){const E='cubic-bezier(.22,.85,.22,1)',D=S.ui.anim==='fast'?380:560;
@@ -2912,9 +2919,12 @@ const cvId=t=>String(t&&t.albumId||'').replace(/[^A-Za-z0-9_-]/g,'_');
 const cvHas=t=>!!t&&!!t.albumId&&CV.set.has(cvId(t));
 function cvUpdate(){const v=$('#cvV');if(!v)return;const t=cur(),np=$('#np'),open=np.classList.contains('on');
  if(cvHas(t)){const src='/canvas/'+cvId(t)+'?v='+(CV.ver[cvId(t)]||0);if(v.dataset.k!==src){v.dataset.k=src;v.src=src;v.load()}
-  if(open&&!au.paused&&!document.hidden){v.play().then(()=>np.classList.add('cvon')).catch(()=>{})}else{v.pause();if(open)np.classList.add('cvon')}}
+  const ready=()=>v.readyState>=2&&!v.error;
+  if(open&&!au.paused&&!document.hidden){v.play().then(()=>{if(ready())np.classList.add('cvon')}).catch(()=>np.classList.remove('cvon'))}else{v.pause();np.classList.toggle('cvon',open&&ready())}}
  else{np.classList.remove('cvon');if(v.dataset.k){v.pause();v.removeAttribute('src');v.load();v.dataset.k=''}}}
 AUS.forEach(a=>['play','pause'].forEach(ev=>a.addEventListener(ev,()=>{if(a===au)cvUpdate()})));
+{const v=$('#cvV');if(v){v.setAttribute('poster','data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
+ v.addEventListener('loadeddata',()=>cvUpdate());v.addEventListener('error',()=>{$('#np').classList.remove('cvon');logEv('warn','El video del canvas no se pudo reproducir')})}}
 document.addEventListener('visibilitychange',cvUpdate);
 const CV_SITE='https://bendodson.com/projects/apple-music-artwork-finder/';
 function cvStyleMenu(t){const id=cvId(t),curS=autoStyle(t);sheet('Estilo del canvas automático','“'+(t.album||t.title)+'”',[...AUTO_ST.map(([k,n,d])=>({ic:curS===k?'check':'film',label:n+' · '+d,fn:()=>{S.ui.cvst=S.ui.cvst||{};S.ui.cvst[id]=k;save();LV.dust=[];toast('Estilo: '+n)}})),...((S.ui.cvst||{})[id]?[{ic:'x',label:'Volver al estilo por defecto',fn:()=>{delete S.ui.cvst[id];save();LV.dust=[];toast('Estilo por defecto')}}]:[])])}
