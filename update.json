@@ -1,6 +1,6 @@
 {
-  "version": "1.25.0",
-  "notes": "Ahora se llama Musyl, con ícono nuevo. Animación de apertura (ya no aparecen paneles sueltos al abrir). Cambio de canción nuevo: la portada se funde suave sin cuadros vacíos (las tarjetas quedan solo para las mezclas del Auto-DJ).",
-  "apk": "releases/Musica-1.25.0.apk",
-  "size": 712204
+  "version": "1.26.0",
+  "notes": "Audio con mucho más margen contra cortes, contador de cortes y modo estable. Arreglado 'Sonar sola' al conectar audífonos (el interruptor no respondía) y su permiso. 2 temas nuevos: Vinilo de color y Escenario. 4 widgets nuevos con disco que gira y letra que avanza. El Auto-DJ vuelve a encontrar los coros.",
+  "apk": "releases/Musica-1.26.0.apk",
+  "size": 811121
 }

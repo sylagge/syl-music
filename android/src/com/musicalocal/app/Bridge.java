@@ -156,6 +156,20 @@ public class Bridge {
         a.ui.post(() -> a.requestPermissions(new String[]{android.Manifest.permission.BLUETOOTH_CONNECT}, 52));
         return false;
     }
+    @JavascriptInterface public boolean btHas() {
+        return Build.VERSION.SDK_INT < 31 || a.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+    @JavascriptInterface public void appSettings() {
+        a.ui.post(() -> { try { a.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", a.getPackageName(), null))); } catch (Exception ignored) { } });
+    }
+    /** Lyrics around the current line, for the widgets. Goes straight to them: no notification rebuild. */
+    @JavascriptInterface public void lyric3(String prev, String now, String next) {
+        a.ui.post(() -> Widgets.lines(a.getApplicationContext(), prev, now, next));
+    }
+    /** Saved lyrics of the next songs, so the widget can show them while the app is closed. */
+    @JavascriptInterface public void lySnap(String json) {
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(a.getFilesDir(), "lysnap.json"))) { o.write(json.getBytes("UTF-8")); } catch (Exception ignored) { }
+    }
     /** Lowers (never raises) the media volume to pct% of the maximum; used once when the app opens. */
     @JavascriptInterface public String startVolume(int pct) {
         try {

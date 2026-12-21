@@ -61,7 +61,7 @@ public class PlaybackService extends Service {
             // lyric line on the lock screen: only while the screen is on, and at most every 2.5 s
             boolean on = ((PowerManager) getSystemService(POWER_SERVICE)).isInteractive();
             long now = android.os.SystemClock.elapsedRealtime();
-            if (!l.equals(line)) { line = l; Widgets.line = l; if (on) Widgets.tick(this); if (!title.isEmpty() && on && now - lastLine > 2500) { lastLine = now; update(); } }
+            if (!l.equals(line)) { line = l; if (!title.isEmpty() && on && now - lastLine > 2500) { lastLine = now; lineOnly = true; update(); lineOnly = false; } }
         } else if (ACTION_UPDATE.equals(a)) {
             String nt = nz(i.getStringExtra("title"));
             if (!nt.equals(title)) line = "";
@@ -111,6 +111,7 @@ public class PlaybackService extends Service {
     }
 
     long lastLine;
+    boolean lineOnly;
     boolean needFg;
     final android.os.Handler wh = new android.os.Handler(android.os.Looper.getMainLooper());
     final Runnable wtick = new Runnable() {
@@ -174,8 +175,10 @@ public class PlaybackService extends Service {
                 .addAction(new Notification.Action.Builder(R.drawable.ic_next, "Siguiente", act("next", 3)).build())
                 .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
         Notification n = nb.build();
-        WidgetProvider.push(this, title, artist, art, playing);
-        Widgets.push(this, title, artist, art, playing, line, dur, pos);
+        if (!lineOnly) {
+            WidgetProvider.push(this, title, artist, art, playing);
+            Widgets.push(this, title, artist, art, playing, dur, pos);
+        }
         wh.removeCallbacks(wtick);
         if (playing) wh.postDelayed(wtick, 4000);
 

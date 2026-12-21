@@ -54,6 +54,8 @@ final class NativePlayer {
             pos = s.optDouble("pos", 0);
         } catch (Exception e) { PlaybackService.stopIfIdle(ctx); return; }
         active = true;
+        loadLyrics();
+        listenNoisy(true);
         final double startAt = pos;
         final long t0 = System.currentTimeMillis();
         h.post(new Runnable() {
@@ -82,12 +84,18 @@ final class NativePlayer {
         try {
             AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
             AudioAttributes aa = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
-            if (android.os.Build.VERSION.SDK_INT >= 26) {
+            // ask for audio focus once: asking again per song made the old request report a loss and pause the new song
+            if (android.os.Build.VERSION.SDK_INT >= 26 && focus == null) {
                 focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(aa)
-                        .setOnAudioFocusChangeListener(f -> { if (f == AudioManager.AUDIOFOCUS_LOSS || f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) pause(); }).build();
+                        .setOnAudioFocusChangeListener(f -> {
+                            if (f == AudioManager.AUDIOFOCUS_LOSS) { back = false; pause(); }
+                            else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) { back = playing; pause(); }
+                            else if (f == AudioManager.AUDIOFOCUS_GAIN && back) { back = false; resume(); }
+                        }).build();
                 am.requestAudioFocus(focus);
             }
             mp = new MediaPlayer();
+            mp.setWakeMode(ctx, android.os.PowerManager.PARTIAL_WAKE_LOCK);
             mp.setAudioAttributes(aa);
             mp.setDataSource(ctx, uri(ids[i]));
             mp.setOnPreparedListener(m -> {
@@ -97,6 +105,8 @@ final class NativePlayer {
                 playing = true;
                 fadeIn(m);
                 publish();
+                h.removeCallbacks(lyTick);
+                h.post(lyTick);
             });
             mp.setOnCompletionListener(m -> play(idx + 1, 0));
             mp.setOnErrorListener((m, w, x) -> { h.post(() -> play(idx + 1, 0)); return true; });
@@ -117,7 +127,7 @@ final class NativePlayer {
     }
 
     static void pause() { if (mp != null && playing) { try { mp.pause(); } catch (Exception ignored) { } playing = false; publish(); } }
-    static void resume() { if (mp != null && !playing) { try { mp.start(); } catch (Exception ignored) { } playing = true; publish(); } }
+    static void resume() { if (mp != null && !playing) { try { mp.start(); } catch (Exception ignored) { } playing = true; publish(); h.removeCallbacks(lyTick); h.post(lyTick); } }
 
     /** Commands from the notification, lock screen, headphones and car buttons. */
     static void command(String c) {
@@ -143,24 +153,64 @@ final class NativePlayer {
             o.put("ids", a);
         } catch (Exception ignored) { }
         h.removeCallbacksAndMessages(null);
-        release();
+        listenNoisy(false);
         active = false;
+        release();
         playing = false;
         return o.toString();
     }
 
     static void stop() {
         h.removeCallbacksAndMessages(null);
-        release();
+        listenNoisy(false);
         active = false;
+        release();
         playing = false;
         publish();
     }
+
+    static boolean back;
+    static JSONObject lyr;
+    static android.content.BroadcastReceiver noisy;
+    /** Unplugging the headphones pauses instead of moving the music to the speaker. */
+    static void listenNoisy(boolean on) {
+        try {
+            if (on && noisy == null) {
+                noisy = new android.content.BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { pause(); } };
+                ctx.registerReceiver(noisy, new android.content.IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+            } else if (!on && noisy != null) { ctx.unregisterReceiver(noisy); noisy = null; }
+        } catch (Exception ignored) { }
+    }
+    static void loadLyrics() {
+        lyr = null;
+        try (java.io.FileInputStream in = new java.io.FileInputStream(new java.io.File(ctx.getFilesDir(), "lysnap.json"))) {
+            byte[] b = new byte[in.available()];
+            int n = 0, k;
+            while (n < b.length && (k = in.read(b, n, b.length - n)) > 0) n += k;
+            lyr = new JSONObject(new String(b, 0, n, "UTF-8"));
+        } catch (Exception ignored) { }
+    }
+    static final Runnable lyTick = new Runnable() {
+        @Override public void run() {
+            if (!active) return;
+            JSONArray l = lyr == null || idx >= ids.length ? null : lyr.optJSONArray(String.valueOf(ids[idx]));
+            int at = -1;
+            if (l != null && mp != null) {
+                double p = 0;
+                try { p = mp.getCurrentPosition() / 1000.0 + .2; } catch (Exception ignored) { }
+                for (int i = 0; i < l.length() && l.optJSONArray(i).optDouble(0) <= p; i++) at = i;
+            }
+            Widgets.lines(ctx, txt(l, at - 1), txt(l, at), txt(l, at + 1));
+            if (l != null && playing) h.postDelayed(this, 400);
+        }
+    };
+    static String txt(JSONArray l, int i) { return l == null || i < 0 || i >= l.length() ? "" : l.optJSONArray(i).optString(1); }
 
     static void release() {
         if (mp != null) { try { mp.stop(); } catch (Exception ignored) { } try { mp.release(); } catch (Exception ignored) { } mp = null; }
         if (!active && focus != null && android.os.Build.VERSION.SDK_INT >= 26) {
             try { ((AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE)).abandonAudioFocusRequest(focus); } catch (Exception ignored) { }
+            focus = null;
         }
     }
 

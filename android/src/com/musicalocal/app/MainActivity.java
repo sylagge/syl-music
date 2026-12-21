@@ -256,9 +256,16 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code == 52) {
+            boolean ok = Build.VERSION.SDK_INT < 31 || checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;
+            // refused for good: Android will not show its window again, only its settings screen can turn it on
+            boolean ask = !ok && Build.VERSION.SDK_INT >= 31 && shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT);
+            js("window.nativeBtPerm&&nativeBtPerm(" + ok + "," + ask + ")");
+            return;
+        }
         if (code != REQ) return;
         if (hasAudioPermission()) scan();
-        else js("nativeError('Sin permiso para leer tu música. Actívalo en Ajustes > Apps > Música > Permisos.')");
+        else js("nativeError('Sin permiso para leer tu música. Actívalo en Ajustes > Apps > Musyl > Permisos.')");
     }
 
     void scan() {

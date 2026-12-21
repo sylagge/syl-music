@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="w_s">Portada y play</string>
-    <string name="w_m">Portada, progreso y controles</string>
-    <string name="w_l">Con la letra en vivo</string>
+    <string name="w_s">Disco girando</string>
+    <string name="w_m">Tocadiscos con controles</string>
+    <string name="w_v">Disco y letra que avanza</string>
+    <string name="w_l">Disco, letra y controles</string>
 </resources>
