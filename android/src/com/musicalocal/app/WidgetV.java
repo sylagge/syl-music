@@ -5,5 +5,5 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 
 public class WidgetV extends AppWidgetProvider {
-    @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { m.updateAppWidget(ids, Widgets.views(c, 3)); }
+    @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { m.updateAppWidget(ids, Widgets.views(c, 2)); }
 }

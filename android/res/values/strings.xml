@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="w_s">Disco girando</string>
-    <string name="w_m">Tocadiscos con controles</string>
-    <string name="w_v">Disco y letra que avanza</string>
-    <string name="w_l">Disco, letra y controles</string>
+    <string name="w_s">Disco, canción y pausa</string>
+    <string name="w_v">Disco y la letra que va sonando</string>
+    <string name="w_m">Portada con anterior, pausa y siguiente</string>
 </resources>

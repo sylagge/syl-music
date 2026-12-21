@@ -23,8 +23,8 @@ final class Widgets {
     static boolean playing;
     static long dur, pos, posAt;
     static int page;
-    static final Class<?>[] KINDS = {WidgetS.class, WidgetM.class, WidgetL.class, WidgetV.class};
-    static final int[] LAYOUTS = {R.layout.widget_s, R.layout.widget_m, R.layout.widget_l, R.layout.widget_v};
+    static final Class<?>[] KINDS = {WidgetS.class, WidgetM.class, WidgetV.class};
+    static final int[] LAYOUTS = {R.layout.widget_s, R.layout.widget_m, R.layout.widget_v};
 
     static int[] ids(Context c, int kind) {
         try { return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, KINDS[kind])); } catch (Exception e) { return new int[0]; }
@@ -40,7 +40,7 @@ final class Widgets {
         playing = pl; dur = d; pos = p;
         posAt = SystemClock.elapsedRealtime();
         if (song) ly = new String[]{"", "", ""};
-        if (same) { tick(c); return; }
+        if (same) return;
         boolean any = false;
         for (int i = 0; i < KINDS.length; i++) any |= ids(c, i).length > 0;
         if (!any) { disc = null; return; }
@@ -53,20 +53,9 @@ final class Widgets {
 
     static void paint(Bitmap cover) {
         int[] col = colors(cover);
-        disc = record(cover, col, 300, title.hashCode());
+        disc = record(cover, col, 220, title.hashCode());
         bg = background(cover, col);
         sleeve = sleeve(cover, col);
-    }
-
-    /** Moves the progress bar without re-sending pictures. */
-    static void tick(Context c) {
-        for (int i = 1; i <= 2; i++) {
-            int[] w = ids(c, i);
-            if (w.length == 0) continue;
-            RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUTS[i]);
-            progress(v);
-            try { AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(w, v); } catch (Exception ignored) { }
-        }
     }
 
     /** A new lyric line: written on the hidden page, which then rolls in. */
@@ -76,10 +65,9 @@ final class Widgets {
         ly = l;
         if (!((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isInteractive()) { stale = true; return; }
         page ^= 1;
-        for (int i = 2; i < KINDS.length; i++) {
-            int[] w = ids(c, i);
-            if (w.length == 0) continue;
-            RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUTS[i]);
+        int[] w = ids(c, 2);
+        if (w.length > 0) {
+            RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUTS[2]);
             lyrics(v);
             v.setDisplayedChild(R.id.w_ly, page);
             try { AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(w, v); } catch (Exception ignored) { }
@@ -90,42 +78,35 @@ final class Widgets {
 
     static void lyrics(RemoteViews v) {
         boolean none = ly[0].isEmpty() && ly[1].isEmpty() && ly[2].isEmpty();
-        v.setTextViewText(page == 0 ? R.id.w_p0 : R.id.w_p1, ly[0]);
         v.setTextViewText(page == 0 ? R.id.w_c0 : R.id.w_c1, none ? title : ly[1].isEmpty() ? "♪" : ly[1]);
-        v.setTextViewText(page == 0 ? R.id.w_n0 : R.id.w_n1, none ? artist : ly[2]);
-    }
-
-    static void progress(RemoteViews v) {
-        long p = pos + (playing ? SystemClock.elapsedRealtime() - posAt : 0);
-        v.setProgressBar(R.id.w_prog, 1000, dur > 0 ? (int) Math.max(0, Math.min(1000, p * 1000 / dur)) : 0, false);
     }
 
     static RemoteViews views(Context c, int kind) {
         if (disc == null) paint(null);
         RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUTS[kind]);
         v.setImageViewBitmap(R.id.w_bg, bg);
-        v.setImageViewBitmap(R.id.w_d0, disc);
-        v.setImageViewBitmap(R.id.w_d1, disc);
-        v.setImageViewBitmap(R.id.w_still, disc);
-        v.setViewVisibility(R.id.w_spin, playing ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.w_still, playing ? View.GONE : View.VISIBLE);
-        if (kind != 3) {
-            v.setTextViewText(R.id.w_title, title);
-            v.setTextViewText(R.id.w_artist, artist);
-            v.setImageViewResource(R.id.w_play, playing ? R.drawable.ic_pause : R.drawable.ic_play);
-            v.setInt(R.id.w_play, "setColorFilter", 0xFF111114);
-            v.setOnClickPendingIntent(R.id.w_play, svc(c, "wtoggle", 2));
-        } else {
+        if (kind == 1) {
             v.setImageViewBitmap(R.id.w_sleeve, sleeve);
-            v.setOnClickPendingIntent(R.id.w_box, svc(c, "wtoggle", 2)); // tap the record to play or pause
-        }
-        if (kind == 1) v.setImageViewResource(R.id.w_arm, playing ? R.drawable.w_arm_on : R.drawable.w_arm_off);
-        if (kind == 1 || kind == 2) {
-            progress(v);
             v.setOnClickPendingIntent(R.id.w_prev, svc(c, "wprev", 1));
             v.setOnClickPendingIntent(R.id.w_next, svc(c, "wnext", 3));
+        } else {
+            v.setImageViewBitmap(R.id.w_d0, disc);
+            v.setImageViewBitmap(R.id.w_d1, disc);
+            v.setImageViewBitmap(R.id.w_still, disc);
+            v.setViewVisibility(R.id.w_spin, playing ? View.VISIBLE : View.GONE);
+            v.setViewVisibility(R.id.w_still, playing ? View.GONE : View.VISIBLE);
+            v.setOnClickPendingIntent(R.id.w_box, svc(c, "wtoggle", 2)); // tap the record to play or pause
         }
-        if (kind >= 2) { lyrics(v); v.setDisplayedChild(R.id.w_ly, page); }
+        if (kind == 0) {
+            v.setTextViewText(R.id.w_title, title);
+            v.setTextViewText(R.id.w_artist, artist);
+        }
+        if (kind == 2) { lyrics(v); v.setDisplayedChild(R.id.w_ly, page); }
+        v.setImageViewResource(R.id.w_play, playing ? R.drawable.ic_pause : R.drawable.ic_play);
+        if (kind == 1) {
+            v.setInt(R.id.w_play, "setColorFilter", 0xFF111114);
+            v.setOnClickPendingIntent(R.id.w_play, svc(c, "wtoggle", 2));
+        }
         Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 99, open, PendingIntent.FLAG_IMMUTABLE));
         return v;
@@ -172,41 +153,27 @@ final class Widgets {
         return new int[]{a, b};
     }
 
+    /** A black record with fine grooves, two soft reflections and the cover as a large label. */
     static Bitmap record(Bitmap cover, int[] col, int size, int seed) {
         Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        float r = size / 2f, R = r - 2;
-        int base = mix(col[0], Color.WHITE, .38f), drop = mix(col[1], lum(base) > 120 ? Color.BLACK : Color.WHITE, .45f);
-        p.setShader(new RadialGradient(r, r, R, new int[]{mix(base, Color.WHITE, .25f), base, mix(base, Color.BLACK, .22f)}, new float[]{.3f, .75f, 1f}, Shader.TileMode.CLAMP));
+        float r = size / 2f, R = r - 1;
+        p.setColor(0xFF0C0C0E);
+        cv.drawCircle(r, r, R, p);
+        int g = 0x00FFFFFF, hi = 0x5CFFFFFF;
+        p.setShader(new SweepGradient(r, r, new int[]{g, hi, g, g, hi, g, g}, new float[]{0f, .1f, .22f, .5f, .6f, .72f, 1f}));
         cv.drawCircle(r, r, R, p);
         p.setShader(null);
-        // splatter: thin drops thrown outwards from the centre
-        cv.save();
-        Path clip = new Path();
-        clip.addCircle(r, r, R - 1, Path.Direction.CW);
-        cv.clipPath(clip);
-        java.util.Random rnd = new java.util.Random(seed);
-        for (int i = 0; i < 150; i++) {
-            double an = rnd.nextDouble() * Math.PI * 2;
-            float d0 = R * (.36f + rnd.nextFloat() * .6f), len = R * (.02f + rnd.nextFloat() * rnd.nextFloat() * .3f), w = size * (.003f + rnd.nextFloat() * .009f);
-            p.setColor(i % 5 == 0 ? Color.WHITE : drop);
-            p.setAlpha(150 + rnd.nextInt(105));
-            cv.save();
-            cv.rotate((float) Math.toDegrees(an), r, r);
-            cv.drawOval(new RectF(r + d0, r - w, r + d0 + len, r + w), p);
-            cv.restore();
-        }
-        cv.restore();
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(size * .0022f);
-        for (float g = .5f; g < .98f; g += .055f) { p.setColor(Color.BLACK); p.setAlpha(26); cv.drawCircle(r, r, R * g, p); }
-        p.setColor(Color.WHITE); p.setAlpha(70); p.setStrokeWidth(size * .005f);
-        cv.drawCircle(r, r, R - size * .003f, p);
+        p.setStrokeWidth(size * .006f);
+        for (float k = .68f; k < .97f; k += .055f) { p.setColor(0x66000000); cv.drawCircle(r, r, R * k, p); }
+        p.setColor(0x59FFFFFF);
+        p.setStrokeWidth(size * .008f);
+        cv.drawCircle(r, r, R - size * .004f, p);
         p.setStyle(Paint.Style.FILL);
-        // label: the cover
-        float L = R * .43f;
-        p.setAlpha(255);
+        float L = R * .62f;
+        p.setColor(0xFFFFFFFF);
         if (cover != null) {
             Bitmap s = square(cover, Math.round(L * 2));
             BitmapShader sh = new BitmapShader(s, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
@@ -214,47 +181,50 @@ final class Widgets {
             m.setTranslate(r - L, r - L);
             sh.setLocalMatrix(m);
             p.setShader(sh);
-        } else p.setColor(mix(col[0], Color.BLACK, .35f));
+        } else p.setColor(col[0]);
         cv.drawCircle(r, r, L, p);
         p.setShader(null);
-        p.setColor(0xFF0B0B0D);
-        cv.drawCircle(r, r, size * .016f, p);
         return out;
     }
 
     static float lum(int c) { return Color.red(c) * .3f + Color.green(c) * .59f + Color.blue(c) * .11f; }
 
-    /** Colour glow from the cover: deep, so white text always reads. */
+    /** The cover's colours, deep enough for white text. */
     static Bitmap background(Bitmap cover, int[] col) {
-        int W = 200;
-        Bitmap out = Bitmap.createBitmap(W, W, Bitmap.Config.ARGB_8888);
+        int W = 240, H = 100;
+        Bitmap out = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        cv.drawColor(mix(col[0], Color.BLACK, .74f));
-        p.setShader(new RadialGradient(W * .85f, W * .15f, W * .95f, mix(col[0], Color.BLACK, .18f), 0, Shader.TileMode.CLAMP));
-        cv.drawRect(0, 0, W, W, p);
-        int second = mix(col[1], Color.BLACK, lum(col[1]) > 120 ? .55f : .3f);
-        p.setShader(new RadialGradient(W * .05f, W * .95f, W * .8f, second, second & 0xFFFFFF, Shader.TileMode.CLAMP));
-        cv.drawRect(0, 0, W, W, p);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        int a = tone(col[0], .46f), b = tone(col[1], .26f);
+        p.setShader(new LinearGradient(0, 0, W, H, a, b, Shader.TileMode.CLAMP));
+        cv.drawRect(0, 0, W, H, p);
+        p.setShader(new RadialGradient(W * .12f, H * .1f, W * .6f, tone(col[0], .62f), a & 0xFFFFFF, Shader.TileMode.CLAMP));
+        cv.drawRect(0, 0, W, H, p);
         return out;
     }
 
+    static int tone(int c, float v) {
+        float[] h = new float[3];
+        Color.colorToHSV(c, h);
+        h[1] = Math.min(1f, h[1] * 1.05f);
+        h[2] = Math.min(h[2], v);
+        return Color.HSVToColor(h);
+    }
+
     static Bitmap sleeve(Bitmap cover, int[] col) {
-        int s = 240;
+        int s = 200;
         Bitmap out = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         if (cover != null) p.setShader(new BitmapShader(square(cover, s), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
         else p.setColor(mix(col[0], Color.BLACK, .5f));
         RectF f = new RectF(1, 1, s - 1, s - 1);
-        cv.drawRoundRect(f, 26, 26, p);
+        cv.drawRoundRect(f, 54, 54, p);
         p.setShader(null);
-        p.setColor(0x73000000);
-        cv.drawRoundRect(f, 26, 26, p);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(2);
         p.setColor(0x50FFFFFF);
-        cv.drawRoundRect(f, 26, 26, p);
+        cv.drawRoundRect(f, 54, 54, p);
         return out;
     }
 }

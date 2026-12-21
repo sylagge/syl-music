@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.musicalocal.app"
-    android:versionCode="38"
-    android:versionName="1.26.0">
+    android:versionCode="39"
+    android:versionName="1.27.0">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
@@ -68,28 +68,13 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_s" />
         </receiver>
-        <receiver android:name=".WidgetM" android:exported="true" android:label="Musyl · tocadiscos">
+        <receiver android:name=".WidgetM" android:exported="true" android:label="Musyl · controles">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_m" />
         </receiver>
-        <receiver android:name=".WidgetV" android:exported="true" android:label="Musyl · disco y letra">
+        <receiver android:name=".WidgetV" android:exported="true" android:label="Musyl · letra">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_v" />
-        </receiver>
-        <receiver android:name=".WidgetL" android:exported="true" android:label="Musyl · grande con letra">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_l" />
-        </receiver>
-        <receiver
-            android:name=".WidgetProvider"
-            android:exported="true"
-            android:label="Musyl">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info" />
         </receiver>
 
         <service

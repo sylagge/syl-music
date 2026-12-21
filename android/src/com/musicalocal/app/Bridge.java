@@ -17,7 +17,7 @@ public class Bridge {
             try {
                 java.net.URL u = new java.net.URL(url);
                 String h = u.getHost();
-                if (!"https".equals(u.getProtocol()) || !(h.equals("lrclib.net") || h.equals("music.163.com") || h.equals("api.lyrics.ovh") || h.equals("itunes.apple.com") || h.equals("raw.githubusercontent.com"))) throw new Exception("host");
+                if (!"https".equals(u.getProtocol()) || !(h.equals("lrclib.net") || h.equals("music.163.com") || h.equals("api.lyrics.ovh") || h.equals("itunes.apple.com") || h.equals("raw.githubusercontent.com") || h.equals("api-lyrics.simpmusic.org") || h.equals("api.lrcmux.dev"))) throw new Exception("host");
                 java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
                 c.setRequestProperty("User-Agent", "SylMusic/" + a.updater.localVersion() + " (https://github.com/sylagge/syl-music)");
                 if (h.equals("music.163.com")) c.setRequestProperty("Referer", "https://music.163.com/");

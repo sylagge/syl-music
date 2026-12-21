@@ -1,6 +1,6 @@
 {
-  "version": "1.26.0",
-  "notes": "Audio con mucho más margen contra cortes, contador de cortes y modo estable. Arreglado 'Sonar sola' al conectar audífonos (el interruptor no respondía) y su permiso. 2 temas nuevos: Vinilo de color y Escenario. 4 widgets nuevos con disco que gira y letra que avanza. El Auto-DJ vuelve a encontrar los coros.",
-  "apk": "releases/Musica-1.26.0.apk",
-  "size": 811121
+  "version": "1.27.0",
+  "notes": "Más fluida: listas, cambio de canción y reproductor. Widgets nuevos del tamaño de dos apps. Inicio, Biblioteca, álbumes y Ajustes rediseñados con el color de tu música. Letras: ya no usa las del archivo; compara varias fuentes y elige la mejor escrita y sincronizada.",
+  "apk": "releases/Musica-1.27.0.apk",
+  "size": 810918
 }

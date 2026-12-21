@@ -95,7 +95,11 @@ public class MainActivity extends Activity {
             return r;
         }
         if (p.startsWith("/media/")) return media(Long.parseLong(p.substring(7)), h);
-        if (p.startsWith("/art/")) return art(Long.parseLong(p.substring(5)));
+        if (p.startsWith("/art/")) {
+            int s = 0;
+            try { s = Integer.parseInt(u.getQueryParameter("s")); } catch (Exception ignored) { }
+            return art(Long.parseLong(p.substring(5)), s);
+        }
         if (p.startsWith("/canvas/")) { java.io.File f = canvasFile(p.substring(8)); return f.exists() ? media(Uri.fromFile(f), h, "video/mp4") : status(404); }
         if (p.startsWith("/ext/")) { Uri eu = extras.ext.get(p.substring(5)); return eu == null ? status(404) : media(eu, h); }
         return status(404);
@@ -152,8 +156,8 @@ public class MainActivity extends Activity {
         return r;
     }
 
-    WebResourceResponse art(long mediaId) {
-        byte[] data = artFor(mediaId);
+    WebResourceResponse art(long mediaId, int size) {
+        byte[] data = size > 0 ? thumbFor(mediaId, Math.max(16, Math.min(600, size))) : artFor(mediaId);
         if (data == null) return status(404);
         WebResourceResponse r = new WebResourceResponse("image/jpeg", null, new ByteArrayInputStream(data));
         Map<String, String> hd = new HashMap<>();
@@ -163,6 +167,28 @@ public class MainActivity extends Activity {
     }
 
     final Map<Long, Long> albumOf = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** A small copy for lists: decoding a 600 px cover for a 56 dp row is what made scrolling stutter. */
+    byte[] thumbFor(long mediaId, int size) {
+        byte[] full = artFor(mediaId);
+        if (full == null) return null;
+        Long al = albumOf.get(mediaId);
+        String k = "t" + size + (al != null && al > 0 ? "a" + al : "m" + mediaId) + "." + full.length;
+        byte[] c = artCache.get(k);
+        if (c != null) return c;
+        Bitmap b = decodeScaled(full, size);
+        if (b == null) return full;
+        int s = Math.min(b.getWidth(), b.getHeight());
+        if (s > size) {
+            float f = size / (float) s;
+            b = Bitmap.createScaledBitmap(b, Math.max(1, Math.round(b.getWidth() * f)), Math.max(1, Math.round(b.getHeight() * f)), true);
+        }
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.JPEG, 86, bo);
+        c = bo.toByteArray();
+        artCache.put(k, c);
+        return c;
+    }
 
     // Cover for a song: system thumbnail, then the picture embedded in the file, then the album's art.
     byte[] artFor(long mediaId) {

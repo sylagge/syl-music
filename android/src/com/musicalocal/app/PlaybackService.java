@@ -113,14 +113,6 @@ public class PlaybackService extends Service {
     long lastLine;
     boolean lineOnly;
     boolean needFg;
-    final android.os.Handler wh = new android.os.Handler(android.os.Looper.getMainLooper());
-    final Runnable wtick = new Runnable() {
-        @Override public void run() {
-            if (!playing) return;
-            if (((PowerManager) getSystemService(POWER_SERVICE)).isInteractive()) Widgets.tick(PlaybackService.this);
-            wh.postDelayed(this, 4000);
-        }
-    };
     // the lock screen and media controls re-process the artwork on every update: keep it small
     static Bitmap small(Bitmap b) {
         if (b == null) return null;
@@ -176,11 +168,8 @@ public class PlaybackService extends Service {
                 .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
         Notification n = nb.build();
         if (!lineOnly) {
-            WidgetProvider.push(this, title, artist, art, playing);
             Widgets.push(this, title, artist, art, playing, dur, pos);
         }
-        wh.removeCallbacks(wtick);
-        if (playing) wh.postDelayed(wtick, 4000);
 
         if (isPlaying != playing || !title.equals(curTitle)) { isPlaying = playing; curTitle = title; PlayTile.ping(this); }
         if (playing || sharing || needFg) {
