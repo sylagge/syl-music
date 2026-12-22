@@ -1,6 +1,6 @@
 {
-  "version": "1.27.0",
-  "notes": "Más fluida: listas, cambio de canción y reproductor. Widgets nuevos del tamaño de dos apps. Inicio, Biblioteca, álbumes y Ajustes rediseñados con el color de tu música. Letras: ya no usa las del archivo; compara varias fuentes y elige la mejor escrita y sincronizada.",
-  "apk": "releases/Musica-1.27.0.apk",
-  "size": 810918
+  "version": "2.0.0",
+  "notes": "Tu música en una galaxia que puedes explorar y dibujar para crear listas. Dibuja la energía y arma un viaje. Karaoke con tus canciones. Aura: reproductor líquido que sigue el bajo.",
+  "apk": "releases/Musica-2.0.0.apk",
+  "size": 827302
 }
