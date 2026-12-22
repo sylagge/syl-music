@@ -1,6 +1,14 @@
 {
-  "version": "3.1.0",
-  "notes": "- Ícono y animación de apertura en negro\n- Se quitó la barra del título y la app llega hasta arriba de la pantalla\n- Liquid Glass nuevo\n- Un solo buscador para música, letras y ajustes; ordena y filtra tu biblioteca\n- Fotos y datos de artistas, historial y ficha de cada canción\n- Seis widgets nuevos, modo carro, velocidad y repetir A-B\n- Arreglado: el DJ a veces no arrancaba si faltaba analizar tu música",
+  "version": "3.1.1",
+  "notes": "- El panel de Sonido ya no parpadea\n- Escenario: la portada ya no sale grande mientras llega la letra, y la de la siguiente canción se prepara antes\n- Ya no se queda la pantalla vacía al cambiar de pestaña\n- Deslizar hacia abajo vuelve a cerrar el panel de Sonido\n- El abecedario ya no tapa botones",
   "apk": "releases/Musica-3.1.0.apk",
-  "size": 652649
+  "size": 652649,
+  "web": {
+    "version": "3.1.1",
+    "url": "releases/web-3.1.1.html",
+    "size": 883767,
+    "min": 44,
+    "sha256": "5b5314dabf46c47a0c19223ed6362a5955ded1d94353a1ff8391b00f8be83c8a",
+    "sig": "nTYH/nt6uvBUZ9Sp+jUp5LBaKxGuaVh9kP1xH/Qw7Fg9bkHgHVeSXUocUq0+ZSA2wq/zWJrCFSkKx6tpriU9PGfagQcS4R7+icIgWn97fMTFuV2osTo2jxaVWxbPyrpB2nWPDkxQrUE5gsdIKUnd8P5u5iwLX7zM0GUciza5iaWhfCVZFULrmpkrh4WAleyjKZY2Qr8vWBa2HHLtdE26YOwEjYLlVVYNpM1LbujUPJ5qBaDdF8VI/B0K4hd3TDDAGq7VXhCuyIcJVXo6dLRofv5hgTkXiRHobFzNaxvFPe86ROPWHBvb8jn0j+o1iQb1qL/CmkBYQ5QPyUQuAgLSTg=="
+  }
 }
