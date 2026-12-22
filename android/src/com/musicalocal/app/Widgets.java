@@ -19,12 +19,12 @@ import android.widget.RemoteViews;
 final class Widgets {
     static String title = "Musyl", artist = "Toca para abrir", key = "";
     static String[] ly = {"", "", ""};
-    static Bitmap disc, bg, sleeve;
+    static Bitmap disc, bg, sleeve, big;
     static boolean playing;
     static long dur, pos, posAt;
     static int page;
-    static final Class<?>[] KINDS = {WidgetS.class, WidgetM.class, WidgetV.class, WidgetX.class, WidgetY.class};
-    static final int[] LAYOUTS = {R.layout.widget_s, R.layout.widget_m, R.layout.widget_v, R.layout.widget_x, R.layout.widget_y};
+    static final Class<?>[] KINDS = {WidgetS.class, WidgetM.class, WidgetV.class, WidgetX.class, WidgetY.class, WidgetO.class, WidgetC.class};
+    static final int[] LAYOUTS = {R.layout.widget_s, R.layout.widget_m, R.layout.widget_v, R.layout.widget_x, R.layout.widget_y, R.layout.widget_o, R.layout.widget_c};
 
     static int[] ids(Context c, int kind) {
         try { return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, KINDS[kind])); } catch (Exception e) { return new int[0]; }
@@ -56,6 +56,7 @@ final class Widgets {
         disc = record(cover, col, 220, title.hashCode());
         bg = background(cover, col);
         sleeve = sleeve(cover, col);
+        big = cover == null ? sleeve : square(cover, 360);
     }
 
     /** A new lyric line: written on the hidden page, which then rolls in. */
@@ -67,7 +68,7 @@ final class Widgets {
         page ^= 1;
         for (int i = 2; i < KINDS.length; i++) {
             int[] w = ids(c, i);
-            if (w.length == 0) continue;
+            if (i == 5 || w.length == 0) continue;
             RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUTS[i]);
             lyrics(v, i);
             v.setDisplayedChild(R.id.w_ly, page);
@@ -86,8 +87,9 @@ final class Widgets {
     static RemoteViews views(Context c, int kind) {
         if (disc == null) paint(null);
         RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUTS[kind]);
-        v.setImageViewBitmap(R.id.w_bg, bg);
-        if (kind >= 3) {
+        if (kind < 5) v.setImageViewBitmap(R.id.w_bg, bg);
+        if (kind == 6) v.setImageViewBitmap(R.id.w_sleeve, big);
+        else if (kind == 3 || kind == 4) {
             v.setImageViewBitmap(R.id.w_sleeve, sleeve);
             if (kind == 4) v.setOnClickPendingIntent(R.id.w_next, svc(c, "wnext", 3));
             else v.setOnClickPendingIntent(R.id.w_box, svc(c, "wtoggle", 2));
@@ -107,9 +109,9 @@ final class Widgets {
             v.setTextViewText(R.id.w_title, title);
             v.setTextViewText(R.id.w_artist, artist);
         }
-        if (kind >= 2) { lyrics(v, kind); v.setDisplayedChild(R.id.w_ly, page); }
+        if (kind >= 2 && kind != 5) { lyrics(v, kind); v.setDisplayedChild(R.id.w_ly, page); }
         v.setImageViewResource(R.id.w_play, playing ? R.drawable.ic_pause : R.drawable.ic_play);
-        if (kind == 1 || kind == 4) {
+        if (kind == 1 || kind == 4 || kind == 6) {
             v.setInt(R.id.w_play, "setColorFilter", 0xFF111114);
             v.setOnClickPendingIntent(R.id.w_play, svc(c, "wtoggle", 2));
         }

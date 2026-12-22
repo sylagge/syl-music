@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent">
+<FrameLayout android:id="@+id/w_box" android:layout_width="66dp" android:layout_height="66dp" android:layout_gravity="center" android:contentDescription="Reproducir o pausar">
+ <ViewFlipper android:id="@+id/w_spin" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="6000" android:inAnimation="@anim/w_spin">
+  <ImageView android:id="@+id/w_d0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+  <ImageView android:id="@+id/w_d1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" /></ViewFlipper>
+ <ImageView android:id="@+id/w_still" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:visibility="gone" />
+ <ImageView android:id="@+id/w_play" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:padding="7dp" android:src="@drawable/ic_play" android:background="@drawable/w_hub" />
+</FrameLayout>
+</FrameLayout>

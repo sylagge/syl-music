@@ -1,6 +1,6 @@
 {
-  "version": "2.0.1",
-  "notes": "Menos avisos de Play Protect: Musyl ya no instala paquetes, la descarga se abre en tu navegador. Widgets nuevos de 4x1 con portada y letra.",
-  "apk": "releases/Musica-2.0.1.apk",
-  "size": 831668
+  "version": "2.1.0",
+  "notes": "Epicenter nuevo: una perilla, más grave y mucho menos saturado. DJ de antro con cabina y efectos. Mezcla automática entre canciones. Portadas vivas en los álbumes. Modo tele. Abecedario animado, gestos en el reproductor y widgets nuevos.",
+  "apk": "releases/Musica-2.1.0.apk",
+  "size": 856643
 }

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.musicalocal.app"
-    android:versionCode="41"
-    android:versionName="2.0.1">
+    android:versionCode="42"
+    android:versionName="2.1.0">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
 
@@ -70,6 +70,14 @@
         <receiver android:name=".WidgetY" android:exported="true" android:label="Musyl · letra y controles (largo)">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_y" />
+        </receiver>
+        <receiver android:name=".WidgetO" android:exported="true" android:label="Musyl · disco chico">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_o" />
+        </receiver>
+        <receiver android:name=".WidgetC" android:exported="true" android:label="Musyl · portada">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_c" />
         </receiver>
         <receiver android:name=".WidgetS" android:exported="true" android:label="Musyl · disco">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>

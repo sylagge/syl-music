@@ -11,11 +11,12 @@ rm -rf "$OUT" && mkdir -p "$OUT"/{flat,gen,classes,assets,dex}
 
 cp ../web/index.html "$OUT/assets/index.html"
 cp ../web/listen.html "$OUT/assets/listen.html"
+cp ../web/tv.html "$OUT/assets/tv.html"
 
 "$BT/aapt2" compile --dir res -o "$OUT/flat"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest AndroidManifest.xml \
   --java "$OUT/gen" -A "$OUT/assets" --min-sdk-version 24 --target-sdk-version 35 \
-  --version-code 41 --version-name 2.0.1 "$OUT"/flat/*.flat
+  --version-code 42 --version-name 2.1.0 "$OUT"/flat/*.flat
 
 javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -bootclasspath "$JAR" -cp "$JAR:$BT/core-lambda-stubs.jar" \
   -d "$OUT/classes" $(find src "$OUT/gen" -name '*.java')

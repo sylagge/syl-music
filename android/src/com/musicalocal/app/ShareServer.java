@@ -131,6 +131,10 @@ class ShareServer {
                 send(o, 200, "application/json; charset=utf-8", ("{\"app\":\"Musica\",\"name\":" + org.json.JSONObject.quote(android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL) + ",\"port\":" + port + "}").getBytes(StandardCharsets.UTF_8));
                 s.close(); return;
             }
+            if (route.equals("/tv")) { // only the empty page; what is playing still needs the code
+                send(o, 200, "text/html; charset=utf-8", readAll(a.getAssets().open("tv.html")));
+                s.close(); return;
+            }
             long[] b = bad.get(who);
             if (b != null && b[0] >= 8 && System.currentTimeMillis() < b[1]) { send(o, 429, "text/plain", "Demasiados intentos".getBytes(StandardCharsets.UTF_8)); s.close(); return; }
             if (!key.equals(k) && !pin.equals(k)) {
