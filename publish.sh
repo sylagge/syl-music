@@ -1,19 +1,39 @@
 #!/usr/bin/env bash
-# Publica una versión nueva: ./publish.sh 1.3 "- Cambio uno\n- Cambio dos"
+# Publica una versión nueva.
+#   ./publish.sh 3.1.0 "- Cambio uno\n- Cambio dos"          APK completo (cuando cambia algo de android/)
+#   ./publish.sh --web 3.0.1 "- Cambio uno"                   solo pantallas: la app se actualiza sin instalar nada
 # Requiere la MISMA clave de firma (android/release.keystore) que las versiones anteriores.
 set -euo pipefail
 cd "$(dirname "$0")"
+WEB=0; [ "${1:-}" = "--web" ] && { WEB=1; shift; }
 V="$1"; NOTES="${2:-Mejoras y correcciones.}"
-[ -f android/release.keystore ] || { echo "Falta android/release.keystore (la clave de firma). Sin ella la actualización no se instala encima."; exit 1; }
-CODE=$(( $(grep -o 'versionCode="[0-9]*"' android/AndroidManifest.xml | grep -o '[0-9]*') + 1 ))
-sed -i "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$CODE\"/; s/android:versionName=\"[^\"]*\"/android:versionName=\"$V\"/" android/AndroidManifest.xml
-sed -i "s/--version-code [0-9]* --version-name [^ ]*/--version-code $CODE --version-name $V/" android/build.sh
-bash android/build.sh
+[ -f android/release.keystore ] || { echo "Falta android/release.keystore (la clave de firma)."; exit 1; }
 mkdir -p releases
-cp android/build/Musica.apk "releases/Musica-$V.apk"
-python3 - "$V" "$NOTES" "$(stat -c %s "releases/Musica-$V.apk")" <<'PY'
+if [ $WEB = 0 ]; then
+ CODE=$(( $(grep -o 'versionCode="[0-9]*"' android/AndroidManifest.xml | grep -o '[0-9]*') + 1 ))
+ sed -i "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$CODE\"/; s/android:versionName=\"[^\"]*\"/android:versionName=\"$V\"/" android/AndroidManifest.xml
+ sed -i "s/--version-code [0-9]* --version-name [^ ]*/--version-code $CODE --version-name $V/" android/build.sh
+ bash android/build.sh
+ cp android/build/Musica.apk "releases/Musica-$V.apk"
+ python3 - "$V" "$NOTES" "$(stat -c %s "releases/Musica-$V.apk")" <<'PY'
 import json,sys
 v,notes,size=sys.argv[1],sys.argv[2].replace('\\n','\n'),int(sys.argv[3])
 json.dump({"version":v,"notes":notes,"apk":f"releases/Musica-{v}.apk","size":size},open("update.json","w"),ensure_ascii=False,indent=2)
 PY
-echo "Listo: releases/Musica-$V.apk y update.json. Haz commit y push a main para publicar."
+else
+ # las pantallas nuevas necesitan como mínimo la parte Android que hay ahora mismo en el repositorio
+ MIN=$(grep -o 'versionCode="[0-9]*"' android/AndroidManifest.xml | grep -o '[0-9]*')
+ F="releases/web-$V.html"; cp web/index.html "$F"
+ SHA=$(sha256sum "$F" | cut -d' ' -f1)
+ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+ keytool -importkeystore -srckeystore android/release.keystore -srcstorepass "${KSPASS:-musicalocal}" -destkeystore "$T/k.p12" -deststoretype PKCS12 -deststorepass "${KSPASS:-musicalocal}" >/dev/null 2>&1
+ SIG=$(printf 'musyl-web\n%s\n%s\n%s' "$V" "$MIN" "$SHA" | openssl dgst -sha256 -sign <(openssl pkcs12 -in "$T/k.p12" -nodes -nocerts -passin "pass:${KSPASS:-musicalocal}" 2>/dev/null) | base64 -w0)
+ python3 - "$V" "$NOTES" "$F" "$MIN" "$SHA" "$SIG" <<'PY'
+import json,sys,os
+v,notes,f,mn,sha,sig=sys.argv[1:]
+j=json.load(open("update.json"));j["version"]=v;j["notes"]=notes.replace('\\n','\n')
+j["web"]={"version":v,"url":f,"size":os.path.getsize(f),"min":int(mn),"sha256":sha,"sig":sig}
+json.dump(j,open("update.json","w"),ensure_ascii=False,indent=2)
+PY
+fi
+echo "Listo: versión $V en releases/ y update.json. Haz commit y push a main para publicar."

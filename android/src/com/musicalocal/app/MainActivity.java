@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     static MainActivity instance;
     WebView web;
     Updater updater;
+    Ota ota;
     Extras extras;
     final Handler ui = new Handler(Looper.getMainLooper());
     final ArtCache artCache = new ArtCache();
@@ -53,8 +54,8 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         instance = this;
         Thread.setDefaultUncaughtExceptionHandler(new CrashHandler(this, Thread.getDefaultUncaughtExceptionHandler()));
+        ota = new Ota(this);
         updater = new Updater(this);
-        updater.clean();
         extras = new Extras(this);
         noisy = new NoisyRx();
         registerReceiver(noisy, new android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY));
@@ -67,7 +68,10 @@ public class MainActivity extends Activity {
         w.setNavigationBarColor(0xFF000000);
 
         web = new WebView(this);
-        web.setBackgroundColor(0xFF000000);
+        web.setBackgroundColor(0xFF0B0714);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -89,7 +93,7 @@ public class MainActivity extends Activity {
     WebResourceResponse serve(Uri u, Map<String, String> h) throws IOException {
         String p = u.getPath() == null ? "/" : u.getPath();
         if (p.equals("/") || p.equals("/index.html")) {
-            WebResourceResponse r = new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
+            WebResourceResponse r = new WebResourceResponse("text/html", "utf-8", ota.open());
             Map<String, String> hd = new HashMap<>();
             hd.put("Cache-Control", "no-cache");
             r.setResponseHeaders(hd);
@@ -386,6 +390,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (updater != null) updater.resume();
     }
 
     @Override

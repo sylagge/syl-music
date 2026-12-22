@@ -1,6 +1,6 @@
 {
-  "version": "2.1.0",
-  "notes": "Epicenter nuevo: una perilla, más grave y mucho menos saturado. DJ de antro con cabina y efectos. Mezcla automática entre canciones. Portadas vivas en los álbumes. Modo tele. Abecedario animado, gestos en el reproductor y widgets nuevos.",
-  "apk": "releases/Musica-2.1.0.apk",
-  "size": 856643
+  "version": "3.0.0",
+  "notes": "- Diseño nuevo: Inicio, reproductor, ícono y animación de apertura\n- DJ IA: elige, mezcla y aprende solo. Letrero MEZCLANDO en el reproductor\n- Las colaboraciones aparecen con cada artista\n- Las próximas actualizaciones se hacen desde la app\n- Abecedario más fluido y barra de tiempo como antes\n- Lista que cambia durante el día, tarjetas con la letra y seguir una lista donde la dejaste",
+  "apk": "releases/Musica-3.0.0.apk",
+  "size": 630801
 }

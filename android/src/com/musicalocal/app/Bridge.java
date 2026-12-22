@@ -74,7 +74,30 @@ public class Bridge {
         a.artCache.evictAll();
         a.js("window.nativeCover&&nativeCover(" + org.json.JSONObject.quote(albumId) + ",true)");
     }
-    @JavascriptInterface public void ready() { a.ui.post(() -> a.extras.ready()); }
+    @JavascriptInterface public void ready() { a.ota.ready(); a.ui.post(() -> a.extras.ready()); }
+    // ---------- the DJ's voice (the phone's own speech engine) ----------
+    android.speech.tts.TextToSpeech tts;
+    boolean ttsOk;
+    @JavascriptInterface public void speak(final String text) {
+        a.ui.post(() -> {
+            if (tts != null) { if (ttsOk) say(text); return; }
+            tts = new android.speech.tts.TextToSpeech(a.getApplicationContext(), st -> {
+                ttsOk = st == android.speech.tts.TextToSpeech.SUCCESS;
+                if (!ttsOk) { a.js("window.nativeSpoke&&nativeSpoke(false)"); return; }
+                int r = tts.setLanguage(new java.util.Locale("es", "MX"));
+                if (r < 0) tts.setLanguage(new java.util.Locale("es"));
+                tts.setSpeechRate(1.06f);
+                tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                    @Override public void onStart(String id) { a.js("window.nativeSpoke&&nativeSpoke(1)"); }
+                    @Override public void onDone(String id) { a.js("window.nativeSpoke&&nativeSpoke(0)"); }
+                    @Override public void onError(String id) { a.js("window.nativeSpoke&&nativeSpoke(0)"); }
+                });
+                say(text);
+            });
+        });
+    }
+    void say(String t) { tts.speak(t, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "dj"); }
+
     @JavascriptInterface public String output() { return a.extras.output(); }
     @JavascriptInterface public void showOutputSwitcher() { a.ui.post(() -> a.extras.showSwitcher()); }
     @JavascriptInterface public String trackInfo(String id) {
