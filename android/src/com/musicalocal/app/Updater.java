@@ -1,15 +1,9 @@
 package com.musicalocal.app;
 
-import android.app.DownloadManager;
-import android.content.Context;
 import android.content.Intent;
-import android.database.Cursor;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Environment;
-import android.provider.Settings;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -18,16 +12,13 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-/** Reads update.json from the GitHub repo, downloads a newer APK and opens the system installer. */
+/** Reads update.json from the GitHub repo, and hands a newer APK to the browser. */
 class Updater {
     static final String REPO = "sylagge/syl-music";
     static final String RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
     static final String API = RAW + "update.json";
-    static final String APK = "application/vnd.android.package-archive";
 
     final MainActivity a;
-    String pendingUrl, pendingVersion;
-    volatile boolean busy;
 
     Updater(MainActivity a) { this.a = a; }
 
@@ -89,73 +80,24 @@ class Updater {
         }).start();
     }
 
+    /**
+     * The browser downloads the APK and Android installs it. Musyl never installs packages itself: apps from outside the
+     * Play Store that can do so are treated as suspicious by Play Protect.
+     */
     void download(String url, String version) {
-        if (busy) return;
-        if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
-            pendingUrl = url;
-            pendingVersion = version;
-            a.js("window.nativeUpdateState&&nativeUpdateState('permiso')");
-            try {
-                a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName())));
-            } catch (Exception e) { a.startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS)); }
-            return;
-        }
-        busy = true;
-        final DownloadManager dm = (DownloadManager) a.getSystemService(Context.DOWNLOAD_SERVICE);
-        File dir = a.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-        if (dir != null) {
-            File[] old = dir.listFiles();
-            if (old != null) for (File f : old) if (f.getName().endsWith(".apk")) f.delete();
-        }
-        DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url))
-                .setTitle("Actualización de Música " + version)
-                .setMimeType(APK)
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-                .setDestinationInExternalFilesDir(a, Environment.DIRECTORY_DOWNLOADS, "musica-" + version + ".apk");
-        final long id;
-        try { id = dm.enqueue(r); }
-        catch (Exception e) { busy = false; a.js("window.nativeUpdateError&&nativeUpdateError('No se pudo iniciar la descarga.')"); return; }
-        a.js("window.nativeUpdateProgress&&nativeUpdateProgress(0)");
-        new Thread(() -> {
-            try {
-                while (true) {
-                    Thread.sleep(400);
-                    Cursor c = dm.query(new DownloadManager.Query().setFilterById(id));
-                    if (c == null || !c.moveToFirst()) { if (c != null) c.close(); throw new Exception("cancelada"); }
-                    int st = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
-                    long got = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
-                    long tot = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
-                    c.close();
-                    if (tot > 0) a.js("window.nativeUpdateProgress&&nativeUpdateProgress(" + (int) (got * 100 / tot) + ")");
-                    if (st == DownloadManager.STATUS_SUCCESSFUL) break;
-                    if (st == DownloadManager.STATUS_FAILED) throw new Exception("fallo");
-                }
-                final Uri apk = dm.getUriForDownloadedFile(id);
-                a.ui.post(() -> install(apk));
-            } catch (Exception e) {
-                a.js("window.nativeUpdateError&&nativeUpdateError('La descarga falló. Inténtalo de nuevo.')");
-            } finally { busy = false; }
-        }).start();
-    }
-
-    void install(Uri apk) {
+        if (url == null || !url.startsWith(RAW)) { a.js("window.nativeUpdateError&&nativeUpdateError('Enlace de descarga no válido.')"); return; }
         try {
-            Intent i = new Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(apk, APK)
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            a.startActivity(i);
-            a.js("window.nativeUpdateState&&nativeUpdateState('instalar')");
-        } catch (Exception e) {
-            a.js("window.nativeUpdateError&&nativeUpdateError('No se pudo abrir el instalador.')");
-        }
+            a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE));
+            a.js("window.nativeUpdateState&&nativeUpdateState('navegador')");
+        } catch (Exception e) { a.js("window.nativeUpdateError&&nativeUpdateError('No encontré un navegador para descargar.')"); }
     }
 
-    /** Called when the user comes back from the "install unknown apps" settings screen. */
-    void resume() {
-        if (pendingUrl == null) return;
-        if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) return;
-        String u = pendingUrl, v = pendingVersion;
-        pendingUrl = null;
-        download(u, v);
+    /** Removes APKs left behind by older versions, which downloaded updates inside the app. */
+    void clean() {
+        new Thread(() -> {
+            File dir = a.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            File[] old = dir == null ? null : dir.listFiles();
+            if (old != null) for (File f : old) if (f.getName().endsWith(".apk")) f.delete();
+        }).start();
     }
 }

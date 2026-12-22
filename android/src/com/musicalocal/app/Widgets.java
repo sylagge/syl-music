@@ -23,8 +23,8 @@ final class Widgets {
     static boolean playing;
     static long dur, pos, posAt;
     static int page;
-    static final Class<?>[] KINDS = {WidgetS.class, WidgetM.class, WidgetV.class};
-    static final int[] LAYOUTS = {R.layout.widget_s, R.layout.widget_m, R.layout.widget_v};
+    static final Class<?>[] KINDS = {WidgetS.class, WidgetM.class, WidgetV.class, WidgetX.class, WidgetY.class};
+    static final int[] LAYOUTS = {R.layout.widget_s, R.layout.widget_m, R.layout.widget_v, R.layout.widget_x, R.layout.widget_y};
 
     static int[] ids(Context c, int kind) {
         try { return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, KINDS[kind])); } catch (Exception e) { return new int[0]; }
@@ -65,10 +65,11 @@ final class Widgets {
         ly = l;
         if (!((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isInteractive()) { stale = true; return; }
         page ^= 1;
-        int[] w = ids(c, 2);
-        if (w.length > 0) {
-            RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUTS[2]);
-            lyrics(v);
+        for (int i = 2; i < KINDS.length; i++) {
+            int[] w = ids(c, i);
+            if (w.length == 0) continue;
+            RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUTS[i]);
+            lyrics(v, i);
             v.setDisplayedChild(R.id.w_ly, page);
             try { AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(w, v); } catch (Exception ignored) { }
         }
@@ -76,16 +77,21 @@ final class Widgets {
     }
     static boolean stale;
 
-    static void lyrics(RemoteViews v) {
+    static void lyrics(RemoteViews v, int kind) {
         boolean none = ly[0].isEmpty() && ly[1].isEmpty() && ly[2].isEmpty();
         v.setTextViewText(page == 0 ? R.id.w_c0 : R.id.w_c1, none ? title : ly[1].isEmpty() ? "♪" : ly[1]);
+        if (kind >= 3) v.setTextViewText(page == 0 ? R.id.w_n0 : R.id.w_n1, none ? artist : ly[2].isEmpty() ? title : ly[2]);
     }
 
     static RemoteViews views(Context c, int kind) {
         if (disc == null) paint(null);
         RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUTS[kind]);
         v.setImageViewBitmap(R.id.w_bg, bg);
-        if (kind == 1) {
+        if (kind >= 3) {
+            v.setImageViewBitmap(R.id.w_sleeve, sleeve);
+            if (kind == 4) v.setOnClickPendingIntent(R.id.w_next, svc(c, "wnext", 3));
+            else v.setOnClickPendingIntent(R.id.w_box, svc(c, "wtoggle", 2));
+        } else if (kind == 1) {
             v.setImageViewBitmap(R.id.w_sleeve, sleeve);
             v.setOnClickPendingIntent(R.id.w_prev, svc(c, "wprev", 1));
             v.setOnClickPendingIntent(R.id.w_next, svc(c, "wnext", 3));
@@ -101,9 +107,9 @@ final class Widgets {
             v.setTextViewText(R.id.w_title, title);
             v.setTextViewText(R.id.w_artist, artist);
         }
-        if (kind == 2) { lyrics(v); v.setDisplayedChild(R.id.w_ly, page); }
+        if (kind >= 2) { lyrics(v, kind); v.setDisplayedChild(R.id.w_ly, page); }
         v.setImageViewResource(R.id.w_play, playing ? R.drawable.ic_pause : R.drawable.ic_play);
-        if (kind == 1) {
+        if (kind == 1 || kind == 4) {
             v.setInt(R.id.w_play, "setColorFilter", 0xFF111114);
             v.setOnClickPendingIntent(R.id.w_play, svc(c, "wtoggle", 2));
         }

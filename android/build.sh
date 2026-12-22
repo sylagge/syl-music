@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Builds Musica.apk with the official Android build-tools (no Gradle).
-# Needs: $SDK/build-tools/<ver>/{aapt2,d8,zipalign,apksigner} and $SDK/platforms/android-34/android.jar
+# Needs: $SDK/build-tools/<ver>/{aapt2,d8,zipalign,apksigner} and $SDK/platforms/android-35/android.jar
 set -euo pipefail
 cd "$(dirname "$0")"
 SDK=${SDK:-$HOME/android-sdk}
 BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
-JAR="$SDK/platforms/android-34/android.jar"
+JAR="$SDK/platforms/android-35/android.jar"
 OUT=build
 rm -rf "$OUT" && mkdir -p "$OUT"/{flat,gen,classes,assets,dex}
 
@@ -14,8 +14,8 @@ cp ../web/listen.html "$OUT/assets/listen.html"
 
 "$BT/aapt2" compile --dir res -o "$OUT/flat"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest AndroidManifest.xml \
-  --java "$OUT/gen" -A "$OUT/assets" --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 40 --version-name 2.0.0 "$OUT"/flat/*.flat
+  --java "$OUT/gen" -A "$OUT/assets" --min-sdk-version 24 --target-sdk-version 35 \
+  --version-code 41 --version-name 2.0.1 "$OUT"/flat/*.flat
 
 javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -bootclasspath "$JAR" -cp "$JAR:$BT/core-lambda-stubs.jar" \
   -d "$OUT/classes" $(find src "$OUT/gen" -name '*.java')

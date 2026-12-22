@@ -3731,10 +3731,11 @@ window.nativeUpdate=(info,manual)=>{
 window.nativeUpdateProgress=p=>{$('#updB').style.display='block';$('#updB i').style.width=p+'%';$('#updS').textContent='Descargando… '+p+'%';$('#updGo').disabled=true};
 window.nativeUpdateState=s=>{
  if(s==='permiso'){$('#updS').textContent='Activa "Permitir de esta fuente" para Musyl y vuelve: la descarga empieza sola.'}
+ if(s==='navegador'){$('#updS').textContent='Se está descargando en tu navegador. Al terminar, ábrelo y toca “Actualizar”.';$('#updGo').disabled=false;$('#updGo').textContent='Descargar otra vez'}
  if(s==='instalar'){$('#updS').textContent='Toca "Actualizar" en la ventana de Android para terminar.';$('#updGo').disabled=false;$('#updGo').textContent='Reintentar'}
 };
 window.nativeUpdateError=m=>{toast(m);$('#updS').textContent=m;$('#updGo').disabled=false;$('#updGo').textContent='Reintentar'};
-$('#updGo').onclick=()=>{if(!updInfo)return;$('#updGo').disabled=true;$('#updS').textContent='Preparando descarga…';try{AndroidBridge.downloadUpdate(updInfo.url,updInfo.version)}catch(e){}};
+$('#updGo').onclick=()=>{if(!updInfo)return;$('#updGo').disabled=true;$('#updS').textContent='Abriendo la descarga…';try{AndroidBridge.downloadUpdate(updInfo.url,updInfo.version)}catch(e){}};
 $('#updLater').onclick=()=>{if(updInfo)store.set('lm-skip',updInfo.version);$('#upd').classList.remove('on')};
 $('#upd').onclick=e=>{if(e.target.id==='upd')$('#updLater').click()};
 

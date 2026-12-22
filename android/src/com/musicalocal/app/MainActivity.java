@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
         instance = this;
         Thread.setDefaultUncaughtExceptionHandler(new CrashHandler(this, Thread.getDefaultUncaughtExceptionHandler()));
         updater = new Updater(this);
+        updater.clean();
         extras = new Extras(this);
         noisy = new NoisyRx();
         registerReceiver(noisy, new android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY));
@@ -385,7 +386,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (updater != null) updater.resume();
     }
 
     @Override

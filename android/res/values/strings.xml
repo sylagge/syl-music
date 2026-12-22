@@ -3,4 +3,6 @@
     <string name="w_s">Disco, canción y pausa</string>
     <string name="w_v">Disco y la letra que va sonando</string>
     <string name="w_m">Portada con anterior, pausa y siguiente</string>
+    <string name="w_x">Portada y letra que avanza, 4x1</string>
+    <string name="w_y">Portada, letra y controles, 4x1</string>
 </resources>
