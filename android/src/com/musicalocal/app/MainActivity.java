@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     static MainActivity instance;
     WebView web;
+    volatile String insets = "";
     Updater updater;
     Ota ota;
     Extras extras;
@@ -68,7 +69,7 @@ public class MainActivity extends Activity {
         w.setNavigationBarColor(0xFF000000);
 
         web = new WebView(this);
-        web.setBackgroundColor(0xFF0B0714);
+        web.setBackgroundColor(0xFF000000);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
         web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
@@ -84,7 +85,27 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(this), "AndroidBridge");
         web.setWebViewClient(new Client(this));
-        setContentView(web);
+        if (Build.VERSION.SDK_INT >= 30) {
+            // the page draws behind the status and navigation bars; it gets their height, and the keyboard pushes it up
+            w.setStatusBarColor(0);
+            w.setNavigationBarColor(0);
+            w.setNavigationBarContrastEnforced(false);
+            w.setStatusBarContrastEnforced(false);
+            w.setDecorFitsSystemWindows(false);
+            final android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+            box.setBackgroundColor(0xFF000000);
+            box.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            box.setOnApplyWindowInsetsListener((v, in) -> {
+                android.graphics.Insets bars = in.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                int ime = in.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+                v.setPadding(bars.left, 0, bars.right, ime);
+                float d = getResources().getDisplayMetrics().density;
+                String n = Math.round(bars.top / d) + "," + (ime > 0 ? 0 : Math.round(bars.bottom / d));
+                if (!n.equals(insets)) { insets = n; js("window.nativeInsets&&nativeInsets(" + n + ")"); }
+                return android.view.WindowInsets.CONSUMED;
+            });
+            setContentView(box);
+        } else setContentView(web);
         web.loadUrl("https://" + HOST + "/index.html");
         extras.handle(getIntent());
     }

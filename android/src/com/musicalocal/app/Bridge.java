@@ -17,7 +17,7 @@ public class Bridge {
             try {
                 java.net.URL u = new java.net.URL(url);
                 String h = u.getHost();
-                if (!"https".equals(u.getProtocol()) || !(h.equals("lrclib.net") || h.equals("music.163.com") || h.equals("api.lyrics.ovh") || h.equals("itunes.apple.com") || h.equals("raw.githubusercontent.com") || h.equals("api-lyrics.simpmusic.org") || h.equals("api.lrcmux.dev"))) throw new Exception("host");
+                if (!"https".equals(u.getProtocol()) || !(h.equals("lrclib.net") || h.equals("music.163.com") || h.equals("api.lyrics.ovh") || h.equals("itunes.apple.com") || h.equals("raw.githubusercontent.com") || h.equals("api-lyrics.simpmusic.org") || h.equals("api.lrcmux.dev") || h.equals("api.deezer.com") || h.equals("es.wikipedia.org"))) throw new Exception("host");
                 java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
                 c.setRequestProperty("User-Agent", "SylMusic/" + a.updater.localVersion() + " (https://github.com/sylagge/syl-music)");
                 if (h.equals("music.163.com")) c.setRequestProperty("Referer", "https://music.163.com/");
@@ -349,6 +349,15 @@ public class Bridge {
         return false;
     }
 
+    @JavascriptInterface public String insets() { return a.insets; }
+    @JavascriptInterface public void keepOn(boolean on) {
+        a.ui.post(() -> { if (on) a.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else a.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
+    }
+    /** What the "recent" and "today" widgets show. */
+    @JavascriptInterface public void widgetData(String json) {
+        a.getSharedPreferences("wid", android.content.Context.MODE_PRIVATE).edit().putString("d", json).apply();
+        Widgets.data(a);
+    }
     @JavascriptInterface public String appVersion() { return a.updater.localVersion(); }
     @JavascriptInterface public void checkUpdate(boolean manual) { a.updater.check(manual); }
     @JavascriptInterface public void downloadUpdate(String url, String version) { a.ui.post(() -> a.updater.download(url, version)); }

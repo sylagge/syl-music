@@ -120,6 +120,12 @@ class Extras {
             run("window.nativeResume&&nativeResume()");
             return;
         }
+        if ("com.musicalocal.app.GO".equals(i.getAction()) && i.getData() != null) {
+            List<String> g = i.getData().getPathSegments();
+            if (g.size() > 1) run("window.nativeGo&&nativeGo(" + JSONObject.quote(g.get(0)) + "," + JSONObject.quote(g.get(1)) + ")");
+            i.setAction(null);
+            return;
+        }
         if ("android.media.action.MEDIA_PLAY_FROM_SEARCH".equals(i.getAction())) {
             String q = i.getStringExtra(android.app.SearchManager.QUERY);
             run("window.nativeAssistant&&nativeAssistant(" + JSONObject.quote(q == null ? "" : q) + ")");

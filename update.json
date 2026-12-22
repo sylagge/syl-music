@@ -1,6 +1,6 @@
 {
-  "version": "3.0.0",
-  "notes": "- Diseño nuevo: Inicio, reproductor, ícono y animación de apertura\n- DJ IA: elige, mezcla y aprende solo. Letrero MEZCLANDO en el reproductor\n- Las colaboraciones aparecen con cada artista\n- Las próximas actualizaciones se hacen desde la app\n- Abecedario más fluido y barra de tiempo como antes\n- Lista que cambia durante el día, tarjetas con la letra y seguir una lista donde la dejaste",
-  "apk": "releases/Musica-3.0.0.apk",
-  "size": 630801
+  "version": "3.1.0",
+  "notes": "- Ícono y animación de apertura en negro\n- Se quitó la barra del título y la app llega hasta arriba de la pantalla\n- Liquid Glass nuevo\n- Un solo buscador para música, letras y ajustes; ordena y filtra tu biblioteca\n- Fotos y datos de artistas, historial y ficha de cada canción\n- Seis widgets nuevos, modo carro, velocidad y repetir A-B\n- Arreglado: el DJ a veces no arrancaba si faltaba analizar tu música",
+  "apk": "releases/Musica-3.1.0.apk",
+  "size": 652649
 }

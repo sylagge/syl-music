@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent">
+<FrameLayout android:id="@+id/w_card" android:layout_width="match_parent" android:layout_height="68dp" android:layout_gravity="center_vertical" android:background="@drawable/w_black" android:clipToOutline="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="8dp">
+<ImageView android:layout_width="44dp" android:layout_height="44dp" android:padding="10dp" android:src="@drawable/w_ibars" android:background="@drawable/w_orb" /><LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="vertical" android:layout_marginStart="11dp" android:layout_marginEnd="6dp"><TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textColor="#FFFFFFFF" android:textSize="16.5sp" android:textStyle="bold"  android:text="DJ IA" /><TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textColor="#B8FFFFFF" android:textSize="12sp" android:layout_marginTop="2dp" android:text="Toca y mezcla" /></LinearLayout>
+</LinearLayout>
+</FrameLayout>
+</FrameLayout>

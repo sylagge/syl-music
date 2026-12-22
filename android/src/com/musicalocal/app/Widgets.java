@@ -23,8 +23,10 @@ final class Widgets {
     static boolean playing;
     static long dur, pos, posAt;
     static int page;
-    static final Class<?>[] KINDS = {WidgetS.class, WidgetM.class, WidgetV.class, WidgetX.class, WidgetY.class, WidgetO.class, WidgetC.class};
-    static final int[] LAYOUTS = {R.layout.widget_s, R.layout.widget_m, R.layout.widget_v, R.layout.widget_x, R.layout.widget_y, R.layout.widget_o, R.layout.widget_c};
+    static final Class<?>[] KINDS = {WidgetS.class, WidgetM.class, WidgetV.class, WidgetX.class, WidgetY.class, WidgetO.class, WidgetC.class,
+        WidgetG.class, WidgetK.class, WidgetR.class, WidgetA.class, WidgetT.class, WidgetD.class};
+    static final int[] LAYOUTS = {R.layout.widget_s, R.layout.widget_m, R.layout.widget_v, R.layout.widget_x, R.layout.widget_y, R.layout.widget_o, R.layout.widget_c,
+        R.layout.widget_g, R.layout.widget_k, R.layout.widget_r, R.layout.widget_a, R.layout.widget_t, R.layout.widget_d};
 
     static int[] ids(Context c, int kind) {
         try { return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, KINDS[kind])); } catch (Exception e) { return new int[0]; }
@@ -45,7 +47,7 @@ final class Widgets {
         for (int i = 0; i < KINDS.length; i++) any |= ids(c, i).length > 0;
         if (!any) { disc = null; return; }
         paint(cover);
-        for (int i = 0; i < KINDS.length; i++) {
+        for (int i = 0; i < 9; i++) { // the others don't depend on the song
             int[] w = ids(c, i);
             if (w.length > 0) try { AppWidgetManager.getInstance(c).updateAppWidget(w, views(c, i)); } catch (Exception ignored) { }
         }
@@ -66,7 +68,7 @@ final class Widgets {
         ly = l;
         if (!((PowerManager) c.getSystemService(Context.POWER_SERVICE)).isInteractive()) { stale = true; return; }
         page ^= 1;
-        for (int i = 2; i < KINDS.length; i++) {
+        for (int i = 2; i < 7; i++) {
             int[] w = ids(c, i);
             if (i == 5 || w.length == 0) continue;
             RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUTS[i]);
@@ -85,6 +87,7 @@ final class Widgets {
     }
 
     static RemoteViews views(Context c, int kind) {
+        if (kind > 6) return more(c, kind);
         if (disc == null) paint(null);
         RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUTS[kind]);
         if (kind < 5) v.setImageViewBitmap(R.id.w_bg, bg);
@@ -118,6 +121,77 @@ final class Widgets {
         Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 99, open, PendingIntent.FLAG_IMMUTABLE));
         return v;
+    }
+
+    // ---------- 3.1: glass bar, clock, recent songs, shortcuts, today and the DJ ----------
+    static final int[] R_IDS = {R.id.w_r0, R.id.w_r1, R.id.w_r2, R.id.w_r3};
+
+    static RemoteViews more(Context c, int kind) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), LAYOUTS[kind]);
+        if (kind == 7 || kind == 8) {
+            if (sleeve == null) paint(null);
+            v.setImageViewBitmap(R.id.w_sleeve, sleeve);
+            v.setTextViewText(R.id.w_title, title);
+            v.setTextViewText(R.id.w_artist, artist);
+            v.setImageViewResource(R.id.w_play, playing ? R.drawable.ic_pause : R.drawable.ic_play);
+            v.setOnClickPendingIntent(R.id.w_play, svc(c, "wtoggle", 2));
+            if (kind == 7) v.setOnClickPendingIntent(R.id.w_next, svc(c, "wnext", 3));
+            else v.setImageViewBitmap(R.id.w_bg, bg);
+            v.setOnClickPendingIntent(R.id.w_root, open(c));
+            return v;
+        }
+        org.json.JSONObject j;
+        try { j = new org.json.JSONObject(c.getSharedPreferences("wid", Context.MODE_PRIVATE).getString("d", "{}")); } catch (Exception e) { j = new org.json.JSONObject(); }
+        if (kind == 9) {
+            org.json.JSONArray r = j.optJSONArray("r");
+            for (int i = 0; i < 4; i++) {
+                long id = r == null || i >= r.length() ? 0 : r.optLong(i);
+                Bitmap b = null;
+                if (id > 0) try { b = NativePlayer.art(c, id); } catch (Exception ignored) { }
+                v.setImageViewBitmap(R_IDS[i], tile(b, id));
+                v.setOnClickPendingIntent(R_IDS[i], id > 0 ? go(c, "play", String.valueOf(id), 310 + i) : open(c));
+            }
+        } else if (kind == 10) {
+            v.setOnClickPendingIntent(R.id.w_a0, go(c, "dj", "0", 301));
+            v.setOnClickPendingIntent(R.id.w_a1, go(c, "mix", "0", 302));
+            v.setOnClickPendingIntent(R.id.w_a2, go(c, "fav", "0", 303));
+            v.setOnClickPendingIntent(R.id.w_a3, go(c, "find", "0", 304));
+        } else if (kind == 11) {
+            int m = j.optInt("min"), n = j.optInt("n");
+            v.setTextViewText(R.id.w_title, m >= 60 ? m / 60 + " h " + m % 60 + " min" : m + " min");
+            v.setTextViewText(R.id.w_artist, n == 0 ? "de música hoy" : "hoy · " + n + (n == 1 ? " canción" : " canciones"));
+            v.setOnClickPendingIntent(R.id.w_root, go(c, "stats", "0", 305));
+        } else v.setOnClickPendingIntent(R.id.w_root, go(c, "dj", "0", 301));
+        return v;
+    }
+
+    /** New listening data: only the two widgets that show it are redrawn. */
+    static void data(Context c) {
+        for (int i : new int[]{9, 11}) {
+            int[] w = ids(c, i);
+            if (w.length > 0) try { AppWidgetManager.getInstance(c).updateAppWidget(w, views(c, i)); } catch (Exception ignored) { }
+        }
+    }
+
+    static Bitmap tile(Bitmap b, long seed) {
+        int s = 150;
+        Bitmap out = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        if (b != null) p.setShader(new BitmapShader(square(b, s), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        else p.setColor(0x33FFFFFF);
+        new Canvas(out).drawRoundRect(new RectF(0, 0, s, s), 44, 44, p);
+        return out;
+    }
+
+    static PendingIntent open(Context c) {
+        Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, 99, open, PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static PendingIntent go(Context c, String what, String id, int code) {
+        Intent i = new Intent("com.musicalocal.app.GO", android.net.Uri.parse("musyl://go/" + what + "/" + id), c, MainActivity.class)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     static PendingIntent svc(Context c, String action, int code) {

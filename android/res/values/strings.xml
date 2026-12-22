@@ -7,4 +7,10 @@
     <string name="w_y">Portada, letra y controles, 4x1</string>
     <string name="w_o">Disco que gira, tamaño de una app</string>
     <string name="w_c">Portada con letra y pausa, 2x2</string>
+    <string name="w_g">Deja ver tu fondo de pantalla. Portada, canción y controles.</string>
+    <string name="w_k">La hora junto a lo que suena.</string>
+    <string name="w_r">Tus últimas cuatro portadas: toca una y suena.</string>
+    <string name="w_a">DJ IA, aleatorio, favoritas y buscar.</string>
+    <string name="w_t">Cuánta música llevas hoy.</string>
+    <string name="w_d">Un toque y empieza a mezclar.</string>
 </resources>
