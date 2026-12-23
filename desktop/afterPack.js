@@ -1,4 +1,4 @@
-// Sets the icon and version info of Música.exe without Wine (electron-builder's own step needs it on Linux).
+// Sets the icon and version info of Musyl.exe without Wine (electron-builder's own step needs it on Linux).
 const fs = require('fs'), path = require('path');
 exports.default = async function (ctx) {
   if (ctx.electronPlatformName !== 'win32') return;
@@ -12,7 +12,7 @@ exports.default = async function (ctx) {
   const vi = ResEdit.Resource.VersionInfo.fromEntries(res.entries)[0];
   const v = ctx.packager.appInfo.version.split('.').map(Number);
   vi.setFileVersion(v[0], v[1], v[2], 0, 1033); vi.setProductVersion(v[0], v[1], v[2], 0, 1033);
-  vi.setStringValues({ lang: 1033, codepage: 1200 }, { FileDescription: 'Música', ProductName: 'Música', CompanyName: 'sylagge', OriginalFilename: 'Música.exe', InternalName: 'Música', LegalCopyright: '' });
+  vi.setStringValues({ lang: 1033, codepage: 1200 }, { FileDescription: 'Musyl', ProductName: 'Musyl', CompanyName: 'sylagge', OriginalFilename: 'Musyl.exe', InternalName: 'Musyl', LegalCopyright: '' });
   vi.outputToResourceEntries(res.entries);
   res.outputResource(exeData);
   fs.writeFileSync(exe, Buffer.from(exeData.generate()));

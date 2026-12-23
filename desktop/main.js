@@ -1,7 +1,7 @@
-// Música para PC — the same app as on the phone, in a desktop window.
+// Musyl for the computer — the same app as on the phone, in a desktop window.
 // The page (app/index.html) talks to this process through the same "AndroidBridge"
 // methods the Android app provides (see preload.js), so nearly all features work unchanged.
-const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, session } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, session, nativeImage } = require('electron');
 const http = require('http'), crypto = require('crypto');
 const path = require('path'), fs = require('fs'), os = require('os');
 const { Readable } = require('stream');
@@ -11,8 +11,13 @@ const discord = require('./discord');
 
 const AUD = /\.(mp3|flac|m4a|aac|ogg|oga|opus|wav|aif|aiff|wma)$/i;
 const MIME = { mp3: 'audio/mpeg', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', wav: 'audio/wav', aif: 'audio/aiff', aiff: 'audio/aiff', wma: 'audio/x-ms-wma' };
-const LYRIC_HOSTS = ['lrclib.net', 'music.163.com', 'api.lyrics.ovh', 'itunes.apple.com', 'raw.githubusercontent.com'];
+const LYRIC_HOSTS = ['lrclib.net', 'music.163.com', 'api.lyrics.ovh', 'itunes.apple.com', 'raw.githubusercontent.com', 'api-lyrics.simpmusic.org', 'api.lrcmux.dev', 'api.deezer.com', 'es.wikipedia.org'];
 const VERSION = require('./package.json').version;
+const RAW = (!app.isPackaged && process.env.MUSYL_RAW) || 'https://raw.githubusercontent.com/sylagge/syl-music/main/';
+const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+// the app used to be called "Música": keep using the same folder so playlists, favorites and settings stay
+app.setName('Musyl');
+app.setPath('userData', process.env.MUSYL_DATA || path.join(app.getPath('appData'), 'Música'));
 
 let win = null, listenWin = null, cfg = null, cache = {}, byId = new Map(), scanning = false, rescanAgain = false;
 const UD = () => app.getPath('userData');
@@ -146,7 +151,7 @@ function startServer() {
         if (!ck || ck[1] !== TOKEN) { res.writeHead(403); return res.end(); }
         const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
         let m;
-        if (p === '/' || p === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(fs.readFileSync(path.join(__dirname, 'app', 'index.html'))); }
+        if (p === '/' || p === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(ota.page()); }
         if ((m = /^\/media\/(\d+)/.exec(p))) { const e = byId.get(+m[1]); if (!e) { res.writeHead(404); return res.end(); } return sendFile(res, req, e.p, e.mime); }
         if ((m = /^\/art\/(\d+)/.exec(p))) { const r = await artFor(+m[1]); if (!r) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': r.mime, 'Cache-Control': 'max-age=3600' }); return res.end(r.data); }
         res.writeHead(404); res.end();
@@ -159,11 +164,82 @@ function startServer() {
   });
 }
 
+// ---------- updates: the screens alone (light) or the whole program. Both must carry the signature of the project's key ----------
+const KEY = fs.readFileSync(path.join(__dirname, 'key.pem'), 'utf8');
+const signed = (text, sig) => { try { return crypto.createVerify('RSA-SHA256').update(text).verify(KEY, sig, 'base64'); } catch (e) { return false; } };
+const ota = {
+  dir: () => path.join(UD(), 'ota'), file: () => path.join(UD(), 'ota', 'index.html'), st: () => (cfg && cfg.ota) || {},
+  version() { const o = this.st(); return o.v && newer(o.v, VERSION) && fs.existsSync(this.file()) ? o.v : null; },
+  // counts starts that never reach ready(): after two, the version inside the program comes back
+  page() {
+    if (this.version()) {
+      const o = cfg.ota; o.tries = (o.tries || 0) + 1;
+      if (o.tries <= 2) { saveCfg(); try { return fs.readFileSync(this.file()); } catch (e) {} }
+      cfg.ota = { bad: o.v }; saveCfg();
+    }
+    return fs.readFileSync(path.join(__dirname, 'app', 'index.html'));
+  },
+  ready() { if (cfg.ota && cfg.ota.tries) { cfg.ota.tries = 0; saveCfg(); } },
+};
+let offer = null, updBusy = false;
+async function grab(url, size, max, prefix) {
+  const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+  const parts = []; let n = 0, last = -1;
+  for await (const b of Readable.fromWeb(r.body)) { parts.push(b); n += b.length; if (n > max) throw new Error('tamaño'); const p = size ? Math.min(100, Math.floor(n * 100 / size)) : 0; if (p !== last) { last = p; js('window.nativeUpdateProgress&&nativeUpdateProgress(' + p + ')'); } }
+  const d = Buffer.concat(parts); return { d, sha: crypto.createHash('sha256').update(d).digest('hex') };
+}
+async function applyUpdate() {
+  if (!offer || updBusy) return; updBusy = true;
+  try {
+    const o = offer;
+    if (!o.url.startsWith(RAW) && !o.url.startsWith('https://github.com/sylagge/syl-music/')) throw new Error('origen');
+    if (o.kind === 'web') {
+      const { d, sha } = await grab(o.url, o.size, 8e6);
+      if (sha !== o.sha256) throw new Error('archivo incompleto');
+      if (!signed(`musyl-web\n${o.version}\n${o.min}\n${sha}`, o.sig)) throw new Error('firma');
+      fs.mkdirSync(ota.dir(), { recursive: true }); const t = path.join(ota.dir(), 'new.html');
+      fs.writeFileSync(t, d); fs.renameSync(t, ota.file()); cfg.ota = { v: o.version, tries: 0 }; saveCfg(); offer = null;
+      js("window.nativeUpdateState&&nativeUpdateState('web')"); setTimeout(() => win && win.webContents.reload(), 900);
+    } else {
+      const { d, sha } = await grab(o.url, o.size, 2e8);
+      if (sha !== o.sha256) throw new Error('archivo incompleto');
+      if (!signed(`musyl-pc\n${o.version}\n${sha}`, o.sig)) throw new Error('firma');
+      const old = process.env.PORTABLE_EXECUTABLE_FILE, dir = process.env.PORTABLE_EXECUTABLE_DIR || app.getPath('downloads');
+      let f = path.join(dir, `Musyl-PC-${o.version}.exe`); try { fs.writeFileSync(f, d); } catch (e) { f = path.join(app.getPath('downloads'), `Musyl-PC-${o.version}.exe`); fs.writeFileSync(f, d); }
+      if (old && old !== f) { cfg.oldExe = old; saveCfg(); }
+      js("window.nativeUpdateState&&nativeUpdateState('web')");
+      if (process.platform !== 'win32') { shell.showItemInFolder(f); return; }
+      setTimeout(() => { const env = { ...process.env }; for (const k of Object.keys(env)) if (/^PORTABLE_EXECUTABLE/.test(k)) delete env[k]; app.releaseSingleInstanceLock(); require('child_process').spawn(f, [], { detached: true, stdio: 'ignore', env }).unref(); app.quit(); }, 900);
+    }
+  } catch (e) { js(`window.nativeUpdateError&&nativeUpdateError(${JSON.stringify('No se pudo actualizar (' + e.message + '). Inténtalo de nuevo.')})`); } finally { updBusy = false; }
+}
+// after a full update, the previous .exe goes to the recycle bin
+function cleanOld() { const p = cfg.oldExe; if (!p) return; setTimeout(() => { if (p === process.env.PORTABLE_EXECUTABLE_FILE || !/(Musyl|Musica)-PC-[\d.]+\.exe$/i.test(p)) { delete cfg.oldExe; saveCfg(); return; } if (!fs.existsSync(p)) { delete cfg.oldExe; saveCfg(); return; } shell.trashItem(p).then(() => { delete cfg.oldExe; saveCfg(); }).catch(() => {}); }, 9000); }
+
+// ---------- taskbar buttons and the small always-on-top player ----------
+const GL = {}; { const g = require('./glyphs.json'); for (const k in g) GL[k] = g[k]; }
+let thumbs = null;
+function setThumbs(playing) {
+  if (process.platform !== 'win32' || !win || thumbs === playing) return; thumbs = playing;
+  const im = k => nativeImage.createFromDataURL(GL[k]), cmd = c => () => js(`window.nativeCommand&&nativeCommand('${c}')`);
+  try { win.setThumbarButtons([{ tooltip: 'Anterior', icon: im('prev'), click: cmd('prev') }, { tooltip: playing ? 'Pausar' : 'Reproducir', icon: im(playing ? 'pause' : 'play'), click: cmd(playing ? 'pause' : 'play') }, { tooltip: 'Siguiente', icon: im('next'), click: cmd('next') }]); } catch (e) {}
+}
+let big = null;
+function mini(on) {
+  if (!win || !!big === !!on) return;
+  if (on) {
+    big = { b: win.getNormalBounds(), max: win.isMaximized() }; if (big.max) win.unmaximize();
+    const a = require('electron').screen.getDisplayMatching(win.getBounds()).workArea, w = 380, h = 640;
+    win.setAlwaysOnTop(true, 'floating'); win.setBounds({ x: a.x + a.width - w - 18, y: a.y + a.height - h - 18, width: w, height: h });
+  } else { win.setAlwaysOnTop(false); win.setBounds(big.b); if (big.max) win.maximize(); big = null; }
+  js(`window.pcMiniOn&&pcMiniOn(${!!on})`);
+}
+
 // ---------- bridge: calls that return a value ----------
 const sync = {
   trackInfo(id) { const e = byId.get(+id); if (!e) return '{}'; return JSON.stringify({ rate: e.t.rate || 0, bits: e.t.bits || 0, bitrate: e.t.bitrate || 0, mime: e.mime }); },
-  deviceInfo() { return JSON.stringify({ model: os.hostname(), manufacturer: 'PC', android: 'Windows ' + os.release(), sdk: 0, webview: process.versions.chrome, app: VERSION }); },
-  appVersion() { return VERSION; },
+  deviceInfo() { return JSON.stringify({ model: os.hostname(), manufacturer: 'PC', android: 'Windows ' + os.release(), sdk: 0, webview: process.versions.chrome, app: ota.version() || VERSION }); },
+  appVersion() { return ota.version() || VERSION; },
   pcFolders() { return JSON.stringify({ folders: cfg.folders, dl: cfg.dl }); },
   pcDiscordState() { return JSON.stringify({ on: cfg.discord !== false, connected: discord.connected() }); },
 };
@@ -173,7 +249,8 @@ let fileOut = null;
 const calls = {
   requestLibrary: () => scan(),
   nowPlaying(title, artist, album, playing, id, dur, pos) {
-    if (win) win.setTitle(title ? `${title}${artist ? ' — ' + artist : ''} · Música` : 'Música');
+    if (win) win.setTitle(title ? `${title}${artist ? ' — ' + artist : ''} · Musyl` : 'Musyl');
+    setThumbs(!!playing);
     discord.update({ title, artist, album, playing: !!playing, dur: (+dur || 0) / 1000, pos: (+pos || 0) / 1000 });
   },
   pcDiscord(on) { cfg.discord = !!on; saveCfg(); discord.setEnabled(!!on); },
@@ -182,7 +259,7 @@ const calls = {
     try {
       const h = new URL(url).hostname;
       if (!LYRIC_HOSTS.some(x => h === x || h.endsWith('.' + x))) throw new Error('host');
-      const r = await fetch(url, { headers: { 'User-Agent': 'Musica-PC/' + VERSION, ...(h.endsWith('163.com') ? { Referer: 'https://music.163.com/' } : {}) }, signal: AbortSignal.timeout(15000) });
+      const r = await fetch(url, { headers: { 'User-Agent': 'Musyl-PC/' + VERSION, ...(h.endsWith('163.com') ? { Referer: 'https://music.163.com/' } : {}) }, signal: AbortSignal.timeout(15000) });
       code = r.status; body = await r.text();
     } catch (e) { code = 0; }
     js(`window.nativeHttp&&nativeHttp(${JSON.stringify(id)},${code},${JSON.stringify(body)})`);
@@ -225,12 +302,17 @@ const calls = {
   copy(t) { clipboard.writeText(String(t)); },
   openExternal(u) { if (/^https:\/\//.test(u)) shell.openExternal(u); },
   openPath(p) { shell.openPath(p); },
+  ready() { ota.ready(); },
+  pcMini(on) { mini(!!on); },
+  applyUpdate() { applyUpdate(); },
   async checkUpdate(manual) {
     try {
-      const r = await fetch('https://raw.githubusercontent.com/sylagge/syl-music/main/update.json', { cache: 'no-store', signal: AbortSignal.timeout(15000) });
-      const j = await r.json(), pc = j.pc;
-      const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
-      if (pc && newer(pc.version, VERSION)) js(`window.nativeUpdate&&nativeUpdate(${JSON.stringify({ version: pc.version, notes: pc.notes || '', url: pc.url, size: pc.size || 0 })},${!!manual})`);
+      const r = await fetch(RAW + 'update.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+      const j = await r.json(), pc = j.pc, w = j.web, now = ota.version() || VERSION; offer = null;
+      const full = u => /^https:/.test(u) ? u : RAW + u;
+      if (pc && pc.sig && newer(pc.version, VERSION)) offer = { kind: 'pc', version: pc.version, notes: pc.notes || '', url: full(pc.url), size: pc.size || 0, sha256: pc.sha256, sig: pc.sig };
+      else if (w && w.pcMin && !newer(w.pcMin, VERSION) && newer(w.version, now) && ota.st().bad !== w.version) offer = { kind: 'web', version: w.version, notes: j.notes || '', url: full(w.url), size: w.size || 0, min: w.min, sha256: w.sha256, sig: w.sig };
+      if (offer) js(`window.nativeUpdate&&nativeUpdate(${JSON.stringify({ version: offer.version, notes: offer.notes, url: offer.url, size: offer.size, kind: offer.kind, current: now })},${!!manual})`);
       else if (manual) js('window.nativeUpdate&&nativeUpdate(null,true)');
     } catch (e) { if (manual) js("window.nativeUpdateError&&nativeUpdateError('No pude revisar si hay actualizaciones.')"); }
   },
@@ -261,7 +343,7 @@ const calls = {
     // the phone's own "Escuchar juntos" page, in its own window, started automatically
     js("window.nativeCommand&&nativeCommand('pause')");
     if (listenWin && !listenWin.isDestroyed()) { listenWin.focus(); return; }
-    listenWin = new BrowserWindow({ width: 460, height: 820, minWidth: 360, minHeight: 560, backgroundColor: '#000000', title: 'Escuchar juntos · Música', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
+    listenWin = new BrowserWindow({ width: 460, height: 820, minWidth: 360, minHeight: 560, backgroundColor: '#000000', title: 'Escuchar juntos · Musyl', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'),
       webPreferences: { contextIsolation: true, nodeIntegration: false, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false } });
     listenWin.setMenuBarVisibility(false);
     listenWin.webContents.on('did-finish-load', () => listenWin.webContents.executeJavaScript("setTimeout(()=>{const g=document.getElementById('go');g&&g.click()},500)").catch(() => {}));
@@ -276,11 +358,14 @@ ipcMain.on('async', (e, name, args) => { try { calls[name] && calls[name](...arg
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1180, height: 820, minWidth: 380, minHeight: 600, backgroundColor: '#000000', title: 'Música', autoHideMenuBar: true,
+    width: 1280, height: 840, minWidth: 360, minHeight: 560, ...(cfg.win || {}),
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#ffffff', height: 32 }, backgroundColor: '#000000', title: 'Musyl', autoHideMenuBar: true,
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false },
   });
   win.setMenuBarVisibility(false);
+  if (cfg.winMax) win.maximize();
+  win.on('close', () => { if (big) { cfg.win = big.b; cfg.winMax = big.max; } else { cfg.win = win.getNormalBounds(); cfg.winMax = win.isMaximized(); } delete cfg.win.x; delete cfg.win.y; saveCfg(); });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(`http://127.0.0.1:${PORT}/`)) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); } });
   win.loadURL(`http://127.0.0.1:${PORT}/index.html`);
@@ -290,7 +375,8 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(async () => {
-    loadCfg();
+    app.setAppUserModelId('com.musicalocal.pc');
+    loadCfg(); cleanOld();
     await startServer();
     discord.init(cfg.discord !== false);
     await session.defaultSession.cookies.set({ url: `http://127.0.0.1:${PORT}`, name: 'mk', value: TOKEN, httpOnly: true, sameSite: 'strict' });

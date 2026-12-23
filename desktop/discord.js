@@ -66,8 +66,8 @@ async function update(np) {
   const art = await coverUrl(np.title, np.artist);
   const act = {
     type: 2, status_display_type: 2,
-    details: clip(np.title), state: clip(np.artist || 'Música'),
-    assets: { large_image: art || 'musica', large_text: clip(np.album || np.title), small_image: art ? 'musica' : undefined, small_text: art ? 'Música' : undefined },
+    details: clip(np.title), state: clip(np.artist || 'Musyl'),
+    assets: { large_image: art || 'musica', large_text: clip(np.album || np.title), small_image: art ? 'musica' : undefined, small_text: art ? 'Musyl' : undefined },
     timestamps: np.dur ? { start, end: start + np.dur * 1000 } : { start },
     instance: false,
   };

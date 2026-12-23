@@ -10,5 +10,13 @@
     "min": 44,
     "sha256": "bc76a0d5214d58c4f4763f117455f2dd36e9b4af1413230448988f979d21a74b",
     "sig": "mfc22pTMX/ZHh8irRdlgtA8EAqVUHLEHvOmdhbUBE2o0jKk6JTKorXgMCDQu+AaO18Q4FC3kqzxlIh3+wJInfFd3MBD9Kjob6fjq/oKBzJmlRQ3OzYhxuO7sDZhc2zDgtCpXpTchUcQg/HyKyfhm7RxSSRm5mwPPKdZPvUS2EErmvzE5le3VsfkluHw7uXk6e4IoDvcSrGAGYvFKelEs2Qsh6dVD+D1sLTRusoy0x5lF0MW7dV5s8g3fAU6qhta0S7VoMxQR99mZHda6Pzrzg+/GYqE/hIqOtP14Kp6/K64IkDhd1p5X7+H7slAaqIozxh54uiir6mrsYSjCmmabDw=="
+  },
+  "pc": {
+    "version": "4.0.0",
+    "notes": "- Musyl llega a la computadora con diseño nuevo para pantalla grande\n- Epicenter nuevo y modos de sonido de un toque\n- DJ con IA, artistas separados y todos los reproductores\n- Mini reproductor siempre visible y atajos de teclado\n- Las próximas actualizaciones se hacen desde la app",
+    "url": "https://github.com/sylagge/syl-music/raw/pc/Musyl-PC-4.0.0.exe",
+    "size": 75091018,
+    "sha256": "a6cdc2c8f6e450dc6616699429ba80b49258fc3cd215e9d2ce959b63339df51a",
+    "sig": "VK87JJvi7EV9yI68DvlAh3yyhLUr14lrcWkEVCAaATIBdviuCklWL+TZuHcxYu3NtPxC/LyGhwfXpi4Vo5W3L+70W0847gAwrgBGu9DHpF46+x1HtIBP7tAMyECKHnpDuKPdI024Mee9HjjOu5NZV/xZdojIrZRC03L1PWyRIuwR/McGKDmo2bPesrJDR945cwyxGMhSKu4ps1hXh8EpyXUAPFVBADEOkx4I5ZsHFRCcgL4LmyOgmEO71M0dfRKCfCX0ZY0Ix262qT4tBSjKPC42wFDdQRw8yRwvJV3WZemhKK+1e9Vm+Pvj46N1+pk3cjA3gI0y2mulDQ+97gXqgg=="
   }
 }

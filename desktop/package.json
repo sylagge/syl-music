@@ -1,8 +1,8 @@
 {
-  "name": "musica-pc",
-  "productName": "Música",
-  "version": "1.1.0",
-  "description": "Música: reproductor de música local con Epicenter, letras y conexión con tu teléfono",
+  "name": "musyl-pc",
+  "productName": "Musyl",
+  "version": "4.0.0",
+  "description": "Musyl: reproductor de música local con Epicenter, letras y conexión con tu teléfono",
   "main": "main.js",
   "author": "sylagge",
   "license": "UNLICENSED",
@@ -22,13 +22,15 @@
   },
   "build": {
     "appId": "com.musicalocal.pc",
-    "productName": "Música",
-    "artifactName": "Musica-PC-${version}.exe",
+    "productName": "Musyl",
+    "artifactName": "Musyl-PC-${version}.exe",
     "files": [
       "main.js",
       "preload.js",
       "phone.js",
       "discord.js",
+      "key.pem",
+      "glyphs.json",
       "package.json",
       "icon.png",
       "app/**"
