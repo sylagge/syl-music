@@ -1,17 +1,8 @@
 {
-  "version": "5.0.0",
-  "notes": "- Bajos mega profundos: el bajo de tus canciones ya no se pierde, ni en las que vienen muy fuertes\n- Diez temas vivos y uno con tu color favorito\n- Reproductores nuevos: Pulso y Casete\n- Sonido inteligente, claridad, amplitud y modo Mega bajo\n- Prueba de audífonos y ajuste distinto para cada canción\n- Tu 2026 en música, en Inicio",
-  "apk": "releases/Musica-3.1.0.apk",
-  "size": 652649,
-  "web": {
-    "version": "5.0.0",
-    "url": "releases/web-5.0.0.html",
-    "size": 976406,
-    "min": 44,
-    "sha256": "20b778e029f25dcb6f9a88823907108da6c50084c102b6fd74a627a94209673c",
-    "sig": "nBajMa8NQ9XoiswrE5C5ciW5vUl1I+ZBZuCIBtFMNcFRVtHJGzDVZJ0Fc0HDWAGx0ofX+BzlCwDFRRa7ftS8d2QKicv4+zHBfN+ai3jkkizZsVVsBz43mjNYgH88wbr1zvg/feee290WMQxOkB2f4q+I3deTEl7aBma3kH0oBK1OH+EamkI/NUR/9A4qTt5AnbfddbSHguEI8PB+AYeaVKdQWy1FJtNTjPEevIuWesOwdxo0lcRAZ/lgQJS9sWY46QZ22B6mZvxh1TDFXfSkcluUCj7QDCfucQiolVKPze5/OA/N6u5BGxcCLm3E51yPJuN1169aIOUbPmeL4wCwVg==",
-    "pcMin": "4.0.0"
-  },
+  "version": "5.1.0",
+  "notes": "- Salida Dual: tu música por Bluetooth y por USB-C o cable al mismo tiempo\n- Volumen, corrección de audífonos y sonido propio para cada salida\n- Calibrador de eco y ajuste guardado para cada par de dispositivos\n- Si una salida falla, la otra sigue sin cortes",
+  "apk": "releases/Musica-5.1.0.apk",
+  "size": 697705,
   "pc": {
     "version": "4.0.0",
     "notes": "- Musyl llega a la computadora con diseño nuevo para pantalla grande\n- Epicenter nuevo y modos de sonido de un toque\n- DJ con IA, artistas separados y todos los reproductores\n- Mini reproductor siempre visible y atajos de teclado\n- Las próximas actualizaciones se hacen desde la app",
@@ -19,5 +10,14 @@
     "size": 75091018,
     "sha256": "a6cdc2c8f6e450dc6616699429ba80b49258fc3cd215e9d2ce959b63339df51a",
     "sig": "VK87JJvi7EV9yI68DvlAh3yyhLUr14lrcWkEVCAaATIBdviuCklWL+TZuHcxYu3NtPxC/LyGhwfXpi4Vo5W3L+70W0847gAwrgBGu9DHpF46+x1HtIBP7tAMyECKHnpDuKPdI024Mee9HjjOu5NZV/xZdojIrZRC03L1PWyRIuwR/McGKDmo2bPesrJDR945cwyxGMhSKu4ps1hXh8EpyXUAPFVBADEOkx4I5ZsHFRCcgL4LmyOgmEO71M0dfRKCfCX0ZY0Ix262qT4tBSjKPC42wFDdQRw8yRwvJV3WZemhKK+1e9Vm+Pvj46N1+pk3cjA3gI0y2mulDQ+97gXqgg=="
+  },
+  "web": {
+    "version": "5.1.0",
+    "url": "releases/web-5.1.0.html",
+    "size": 997810,
+    "min": 45,
+    "sha256": "8e3b56d7fc4ea61223f539c450463049307b4cab6865a49c3f48e87b011ef57a",
+    "sig": "tJ23+AtMQcSUPhjAIa0McZgEdLncnREO79WU8MZxBzDhirNX+rZdUOij1f8EKjdOu04ZKkRbTSsGO2Gr3wZTvGdwyR94ZZHu6O6L2BeopnES4CyDApuXC2NwZU9R3PouwcITIqLJhW4t4eLMza3ZsM6HzzlgrP1YIEBjkHui0RbvzM6UPUMzoCvYu8s5P1MkwRJsnXK4QtVXdHPR9tOM4ZSNQT7/6CZSnUpslStyYdexs+OPzHK9ibi4Xx6Kf0baSzdh3fdN/tMp61ubx0SInthOgTyGN5qXv6is2gjXnqlmsgErj5qb/8nR4cjnzW8xz41wJ9LUXDJYoWM/Dz22vA==",
+    "pcMin": "4.0.0"
   }
 }

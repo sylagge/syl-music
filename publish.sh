@@ -32,7 +32,12 @@ if [ $WEB = 0 ]; then
  python3 - "$V" "$NOTES" "$(stat -c %s "releases/Musica-$V.apk")" <<'PY'
 import json,sys
 v,notes,size=sys.argv[1],sys.argv[2].replace('\\n','\n'),int(sys.argv[3])
-json.dump({"version":v,"notes":notes,"apk":f"releases/Musica-{v}.apk","size":size},open("update.json","w"),ensure_ascii=False,indent=2)
+try: old=json.load(open("update.json"))
+except Exception: old={}
+j={"version":v,"notes":notes,"apk":f"releases/Musica-{v}.apk","size":size}
+for k in ("pc","web"):
+    if k in old: j[k]=old[k]
+json.dump(j,open("update.json","w"),ensure_ascii=False,indent=2)
 PY
 else
  # las pantallas nuevas necesitan como mínimo la parte Android que hay ahora mismo en el repositorio

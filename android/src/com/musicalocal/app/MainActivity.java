@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
     Updater updater;
     Ota ota;
     Extras extras;
+    DualOut dual;
     final Handler ui = new Handler(Looper.getMainLooper());
     final ArtCache artCache = new ArtCache();
 
@@ -58,6 +59,7 @@ public class MainActivity extends Activity {
         ota = new Ota(this);
         updater = new Updater(this);
         extras = new Extras(this);
+        dual = new DualOut(this);
         noisy = new NoisyRx();
         registerReceiver(noisy, new android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY));
         screenRx = new ScreenRx();
@@ -420,6 +422,7 @@ public class MainActivity extends Activity {
         try { if (screenRx != null) unregisterReceiver(screenRx); } catch (Exception ignored) { }
         if (share != null) { share.stop(); share = null; }
         if (dlna != null) { dlna.stop(); dlna = null; }
+        if (dual != null) dual.stop();
         if (instance == this) instance = null;
         stopService(new Intent(this, PlaybackService.class));
         if (web != null) { web.destroy(); web = null; }

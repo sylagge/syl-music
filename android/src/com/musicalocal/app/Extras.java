@@ -75,7 +75,7 @@ class Extras {
         return o.toString();
     }
 
-    void pushOutput() { a.js("window.nativeOutput&&nativeOutput(" + output() + ")"); }
+    void pushOutput() { a.js("window.nativeOutput&&nativeOutput(" + output() + ");window.nativeDualDevices&&nativeDualDevices()"); }
 
     void showSwitcher() {
         try {
