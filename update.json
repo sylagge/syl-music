@@ -1,15 +1,16 @@
 {
-  "version": "4.0.0",
-  "notes": "- Epicenter nuevo desde cero: más profundo, sin ensuciar las voces y con un solo control\n- Isla dinámica: la canción y los avisos viven arriba\n- Sonido tiene su propia pestaña y el cajón de mil opciones desapareció\n- Reproductor nuevo: Póster\n- Portadas que vuelan, animaciones con resorte y botón Deshacer",
+  "version": "5.0.0",
+  "notes": "- Bajos mega profundos: el bajo de tus canciones ya no se pierde, ni en las que vienen muy fuertes\n- Diez temas vivos y uno con tu color favorito\n- Reproductores nuevos: Pulso y Casete\n- Sonido inteligente, claridad, amplitud y modo Mega bajo\n- Prueba de audífonos y ajuste distinto para cada canción\n- Tu 2026 en música, en Inicio",
   "apk": "releases/Musica-3.1.0.apk",
   "size": 652649,
   "web": {
-    "version": "4.0.0",
-    "url": "releases/web-4.0.0.html",
-    "size": 915194,
+    "version": "5.0.0",
+    "url": "releases/web-5.0.0.html",
+    "size": 976406,
     "min": 44,
-    "sha256": "bc76a0d5214d58c4f4763f117455f2dd36e9b4af1413230448988f979d21a74b",
-    "sig": "mfc22pTMX/ZHh8irRdlgtA8EAqVUHLEHvOmdhbUBE2o0jKk6JTKorXgMCDQu+AaO18Q4FC3kqzxlIh3+wJInfFd3MBD9Kjob6fjq/oKBzJmlRQ3OzYhxuO7sDZhc2zDgtCpXpTchUcQg/HyKyfhm7RxSSRm5mwPPKdZPvUS2EErmvzE5le3VsfkluHw7uXk6e4IoDvcSrGAGYvFKelEs2Qsh6dVD+D1sLTRusoy0x5lF0MW7dV5s8g3fAU6qhta0S7VoMxQR99mZHda6Pzrzg+/GYqE/hIqOtP14Kp6/K64IkDhd1p5X7+H7slAaqIozxh54uiir6mrsYSjCmmabDw=="
+    "sha256": "20b778e029f25dcb6f9a88823907108da6c50084c102b6fd74a627a94209673c",
+    "sig": "nBajMa8NQ9XoiswrE5C5ciW5vUl1I+ZBZuCIBtFMNcFRVtHJGzDVZJ0Fc0HDWAGx0ofX+BzlCwDFRRa7ftS8d2QKicv4+zHBfN+ai3jkkizZsVVsBz43mjNYgH88wbr1zvg/feee290WMQxOkB2f4q+I3deTEl7aBma3kH0oBK1OH+EamkI/NUR/9A4qTt5AnbfddbSHguEI8PB+AYeaVKdQWy1FJtNTjPEevIuWesOwdxo0lcRAZ/lgQJS9sWY46QZ22B6mZvxh1TDFXfSkcluUCj7QDCfucQiolVKPze5/OA/N6u5BGxcCLm3E51yPJuN1169aIOUbPmeL4wCwVg==",
+    "pcMin": "4.0.0"
   },
   "pc": {
     "version": "4.0.0",
