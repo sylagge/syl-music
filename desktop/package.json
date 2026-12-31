@@ -1,7 +1,7 @@
 {
   "name": "musyl-pc",
   "productName": "Musyl",
-  "version": "4.0.0",
+  "version": "6.0.0",
   "description": "Musyl: reproductor de música local con Epicenter, letras y conexión con tu teléfono",
   "main": "main.js",
   "author": "sylagge",
