@@ -1,6 +1,6 @@
 {
-  "version": "6.1.0",
-  "notes": "- Controla la música de tu PC desde Musyl: la encuentra sola en tu Wi-Fi, sin cámara ni navegador\n- Los botones de volumen del teléfono mueven el volumen de la computadora\n- Necesita Musyl 6.1 en la PC, con Control remoto encendido\n- Se quitó por completo Salida Dual",
+  "version": "6.1.1",
+  "notes": "- PC: arreglado el volumen que podía quedarse casi en cero al moverlo desde el teléfono\n- PC: nueva pantalla Salida de sonido, con prueba y para elegir la bocina\n- PC: si el sonido se detiene, Musyl lo recupera solo",
   "apk": "releases/Musica-6.1.0.apk",
   "size": 697705,
   "pc": {
@@ -12,12 +12,12 @@
     "sig": "a8nFosEdOs8oqM5lUzfZUOh1NflF3JcTqV/ThqIJMIAT4thLvwUbZCtXRh1j4WacJ4XEmmIW1k6UfxqowR5DWOIP52KHU4o6SCOAflB7S+TvFctqLUgvPDyj/MwLXQ4aDtLxR743GwnUZBBV/2aZlALnAiWTwNotf6AmGz0L9J7+2evcKpAcKTcTlbrlBeEQKhc1YoVh5JDUCM4Q2ok0zgbbu3aoLMw24T940SZUiY93RvYtg0LjJA8ah1+M5z2Nt5E4EqkhDTQL/HkG6S4oFBy9q6jxIxilueywY4C8Hl3NkZUvDP2RWrpoqv6gi9slzff7jOnkKS5UGdrhmLfZ6Q=="
   },
   "web": {
-    "version": "6.0.0",
-    "url": "releases/web-6.0.0.html",
-    "size": 1004635,
-    "min": 44,
-    "sha256": "2bf9dae32b3f6789a7714d8235cca23639b90cc8410ad19e2ee9e061ca0e3754",
-    "sig": "lOr9TnvXVukU9b4yqFtqr2yAw5mpMK30Mk4heexwNiK6lwjZCZeJ9CgwYYR6yM7zNJc7tZWlZYmcQQgAeOMaKE2DwfOq3YnRUeTCDXZh4Lm/ESIXdwksPYUqZPu9yJfweHn675DU/f3O3d+Rshzfxi+VI/3Mlr9R0Z5G7MQ024YthTUXRmfjy7048ll/SMbQz/FYcjslbDCJNkuHM1qVcQK+pZAxxNjc8Zvik1pnqbilyKpSMqF512aD09z0MiQs9JUn2xxdohtu5Y15zOJVuLPGMwt0vq6ZKYgAZIVaISN0VYKUGqVIwtMWGJhITLX4A+rhpgGZzPHy+MbVImd0wA==",
+    "version": "6.1.1",
+    "url": "releases/web-6.1.1.html",
+    "size": 1022524,
+    "min": 46,
+    "sha256": "c28ccfff9c444beba0cd1bd88fa3fa81ea6123a88f09517581a15999360dca69",
+    "sig": "ZxSQNOFbWdcAw1F1ckmAxiB/hZNUqX8BLc3VjLoUyIXeqgsdwN7LHS0IR7Ndp1R+yxv2RG8qyLe9b1awF9pdx2E/08/ayPAVsX5gb151dQtOcQ+bzOywFGuv02qkgE91QB+39wwX9l7ZRhzyaJn9Nkcqcx27HVmqVdwnf766zeKfg6u/a4JoOizLJaWClHxPCWrGyC4YNk89QaYW6xVBali9AWiP4UocGU9YBJscC6SPnARvHNoPMwjCSWDW1p+kY6rU4XrkMGY7aGXTbwGFo7gUnQWqEY1fPUoMDiR0vwMS7kKS0+YC0US2HAzOYn94pYrMEyXaiTje66MoXJgicA==",
     "pcMin": "4.0.0"
   }
 }
