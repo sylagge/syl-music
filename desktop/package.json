@@ -1,14 +1,15 @@
 {
   "name": "musyl-pc",
   "productName": "Musyl",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "Musyl: reproductor de música local con Epicenter, letras y conexión con tu teléfono",
   "main": "main.js",
   "author": "sylagge",
   "license": "UNLICENSED",
   "private": true,
   "dependencies": {
-    "music-metadata": "7.14.0"
+    "music-metadata": "7.14.0",
+    "ws": "8.18.0"
   },
   "devDependencies": {
     "electron": "33.2.1",
@@ -29,6 +30,8 @@
       "preload.js",
       "phone.js",
       "discord.js",
+      "remote.js",
+      "remote.html",
       "key.pem",
       "glyphs.json",
       "package.json",

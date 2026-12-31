@@ -15,4 +15,5 @@ contextBridge.exposeInMainWorld('AndroidBridge', {
   deleteSongs: ids => A('deleteSongs', ids), lyricLine: () => {},
   pcFolders: () => S('pcFolders'), pcAddFolder: () => A('pcAddFolder'), pcRemoveFolder: p => A('pcRemoveFolder', p), pcOpen: p => A('openPath', p),
   pcScanPhones: () => A('pcScanPhones'), pcConnect: (ip, port, pin) => A('pcConnect', ip, port, pin), pcDownload: j => A('pcDownload', j), pcCancel: () => A('pcCancel'), pcListen: (ip, port, pin) => A('pcListen', ip, port, pin), pcDiscord: on => A('pcDiscord', on), pcDiscordState: () => S('pcDiscordState'),
+  rmInfo: () => S('rmInfo'), rmStart: () => A('rmStart'), rmStop: () => A('rmStop'), rmRenew: () => A('rmRenew'), rmHello: j => A('rmHello', j), rmPush: (s, to) => A('rmPush', s, to),
 });

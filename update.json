@@ -4,12 +4,12 @@
   "apk": "releases/Musica-5.1.0.apk",
   "size": 697705,
   "pc": {
-    "version": "4.0.0",
-    "notes": "- Musyl llega a la computadora con diseño nuevo para pantalla grande\n- Epicenter nuevo y modos de sonido de un toque\n- DJ con IA, artistas separados y todos los reproductores\n- Mini reproductor siempre visible y atajos de teclado\n- Las próximas actualizaciones se hacen desde la app",
-    "url": "https://github.com/sylagge/syl-music/raw/pc/Musyl-PC-4.0.0.exe",
-    "size": 75091018,
-    "sha256": "a6cdc2c8f6e450dc6616699429ba80b49258fc3cd215e9d2ce959b63339df51a",
-    "sig": "VK87JJvi7EV9yI68DvlAh3yyhLUr14lrcWkEVCAaATIBdviuCklWL+TZuHcxYu3NtPxC/LyGhwfXpi4Vo5W3L+70W0847gAwrgBGu9DHpF46+x1HtIBP7tAMyECKHnpDuKPdI024Mee9HjjOu5NZV/xZdojIrZRC03L1PWyRIuwR/McGKDmo2bPesrJDR945cwyxGMhSKu4ps1hXh8EpyXUAPFVBADEOkx4I5ZsHFRCcgL4LmyOgmEO71M0dfRKCfCX0ZY0Ix262qT4tBSjKPC42wFDdQRw8yRwvJV3WZemhKK+1e9Vm+Pvj46N1+pk3cjA3gI0y2mulDQ+97gXqgg=="
+    "version": "6.1.0",
+    "notes": "- Control remoto: maneja la música de esta computadora desde tu teléfono, escaneando un código\n- Pausa, cambia, busca, ordena la cola y mueve el volumen, el Epicenter y los FX al instante\n- Incluye todo lo de la 6.0: bajo natural, FX y luces al ritmo",
+    "url": "https://github.com/sylagge/syl-music/raw/pc/Musyl-PC-6.1.0.exe",
+    "size": 75141002,
+    "sha256": "4e9103c3cd018c76707642740b2039c2f45a0f4c8f34fe8c3b17e6682b317bbc",
+    "sig": "a8nFosEdOs8oqM5lUzfZUOh1NflF3JcTqV/ThqIJMIAT4thLvwUbZCtXRh1j4WacJ4XEmmIW1k6UfxqowR5DWOIP52KHU4o6SCOAflB7S+TvFctqLUgvPDyj/MwLXQ4aDtLxR743GwnUZBBV/2aZlALnAiWTwNotf6AmGz0L9J7+2evcKpAcKTcTlbrlBeEQKhc1YoVh5JDUCM4Q2ok0zgbbu3aoLMw24T940SZUiY93RvYtg0LjJA8ah1+M5z2Nt5E4EqkhDTQL/HkG6S4oFBy9q6jxIxilueywY4C8Hl3NkZUvDP2RWrpoqv6gi9slzff7jOnkKS5UGdrhmLfZ6Q=="
   },
   "web": {
     "version": "6.0.0",

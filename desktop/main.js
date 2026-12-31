@@ -7,6 +7,7 @@ const path = require('path'), fs = require('fs'), os = require('os');
 const { Readable } = require('stream');
 const phone = require('./phone');
 const discord = require('./discord');
+const remote = require('./remote');
 
 
 const AUD = /\.(mp3|flac|m4a|aac|ogg|oga|opus|wav|aif|aiff|wma)$/i;
@@ -19,6 +20,7 @@ const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String
 app.setName('Musyl');
 app.setPath('userData', process.env.MUSYL_DATA || path.join(app.getPath('appData'), 'Música'));
 
+const RM = () => ({ js, cfg, save: saveCfg, art: artFor });
 let win = null, listenWin = null, cfg = null, cache = {}, byId = new Map(), scanning = false, rescanAgain = false;
 const UD = () => app.getPath('userData');
 const cfgPath = () => path.join(UD(), 'config.json');
@@ -237,6 +239,7 @@ function mini(on) {
 
 // ---------- bridge: calls that return a value ----------
 const sync = {
+  rmInfo: () => JSON.stringify(remote.info()),
   trackInfo(id) { const e = byId.get(+id); if (!e) return '{}'; return JSON.stringify({ rate: e.t.rate || 0, bits: e.t.bits || 0, bitrate: e.t.bitrate || 0, mime: e.mime }); },
   deviceInfo() { return JSON.stringify({ model: os.hostname(), manufacturer: 'PC', android: 'Windows ' + os.release(), sdk: 0, webview: process.versions.chrome, app: ota.version() || VERSION }); },
   appVersion() { return ota.version() || VERSION; },
@@ -339,6 +342,11 @@ const calls = {
     scan();
   },
   pcCancel() { phone.cancel(); },
+  async rmStart() { const ok = await remote.start(RM()); cfg.remote = ok; saveCfg(); js(`window.rmReady&&rmReady(${ok})`); },
+  rmStop() { remote.stop(); cfg.remote = false; saveCfg(); js('window.rmReady&&rmReady(true)'); },
+  rmRenew() { remote.renew(); js('window.rmReady&&rmReady(true)'); },
+  rmHello(j) { remote.hello(JSON.parse(j)); if (cfg.remote) remote.start(RM()).then(ok => js(`window.rmReady&&rmReady(${ok})`)); },
+  rmPush(s, to) { remote.push(String(s), to); },
   pcListen(ip, port, pin) {
     // the phone's own "Escuchar juntos" page, in its own window, started automatically
     js("window.nativeCommand&&nativeCommand('pause')");
