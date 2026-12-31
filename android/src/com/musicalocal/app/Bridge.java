@@ -99,14 +99,6 @@ public class Bridge {
     void say(String t) { tts.speak(t, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "dj"); }
 
     @JavascriptInterface public String output() { return a.extras.output(); }
-    // dual output (Bluetooth + USB / aux at the same time)
-    @JavascriptInterface public String dualDevices() { return a.dual.devices(); }
-    @JavascriptInterface public void dualStart(String json) { a.dual.start(json); }
-    @JavascriptInterface public void dualSet(String json) { a.dual.set(json); }
-    @JavascriptInterface public void dualPush(String wet, String dry) { a.dual.push(wet, dry); }
-    @JavascriptInterface public void dualCalibrate(boolean on) { a.dual.calibrate(on); }
-    @JavascriptInterface public void dualHold(boolean on) { a.dual.hold(on); }
-    @JavascriptInterface public void dualStop() { a.dual.stop(); }
     @JavascriptInterface public void showOutputSwitcher() { a.ui.post(() -> a.extras.showSwitcher()); }
     @JavascriptInterface public String trackInfo(String id) {
         try { return a.extras.info(android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, Long.parseLong(id))); }

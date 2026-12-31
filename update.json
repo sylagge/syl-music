@@ -1,6 +1,6 @@
 {
-  "version": "5.1.0",
-  "notes": "- Salida Dual: tu música por Bluetooth y por USB-C o cable al mismo tiempo\n- Volumen, corrección de audífonos y sonido propio para cada salida\n- Calibrador de eco y ajuste guardado para cada par de dispositivos\n- Si una salida falla, la otra sigue sin cortes",
+  "version": "6.0.0",
+  "notes": "- Bajo natural: el Epicenter se hizo de nuevo y ya no fabrica sonido, solo sube el bajo que grabó el artista\n- FX: Slowed + reverb, Nightcore, Bajo el agua, Estadio, Robot, Eco y más, con botones para tocar en vivo\n- Luces, láser, chispas y fuegos artificiales al ritmo de la música\n- Sonido ordenado en cuatro secciones\n- Se quitó Salida Dual\n- Arreglos en pantallas chicas y en horizontal",
   "apk": "releases/Musica-5.1.0.apk",
   "size": 697705,
   "pc": {
@@ -12,12 +12,12 @@
     "sig": "VK87JJvi7EV9yI68DvlAh3yyhLUr14lrcWkEVCAaATIBdviuCklWL+TZuHcxYu3NtPxC/LyGhwfXpi4Vo5W3L+70W0847gAwrgBGu9DHpF46+x1HtIBP7tAMyECKHnpDuKPdI024Mee9HjjOu5NZV/xZdojIrZRC03L1PWyRIuwR/McGKDmo2bPesrJDR945cwyxGMhSKu4ps1hXh8EpyXUAPFVBADEOkx4I5ZsHFRCcgL4LmyOgmEO71M0dfRKCfCX0ZY0Ix262qT4tBSjKPC42wFDdQRw8yRwvJV3WZemhKK+1e9Vm+Pvj46N1+pk3cjA3gI0y2mulDQ+97gXqgg=="
   },
   "web": {
-    "version": "5.1.0",
-    "url": "releases/web-5.1.0.html",
-    "size": 997810,
-    "min": 45,
-    "sha256": "8e3b56d7fc4ea61223f539c450463049307b4cab6865a49c3f48e87b011ef57a",
-    "sig": "tJ23+AtMQcSUPhjAIa0McZgEdLncnREO79WU8MZxBzDhirNX+rZdUOij1f8EKjdOu04ZKkRbTSsGO2Gr3wZTvGdwyR94ZZHu6O6L2BeopnES4CyDApuXC2NwZU9R3PouwcITIqLJhW4t4eLMza3ZsM6HzzlgrP1YIEBjkHui0RbvzM6UPUMzoCvYu8s5P1MkwRJsnXK4QtVXdHPR9tOM4ZSNQT7/6CZSnUpslStyYdexs+OPzHK9ibi4Xx6Kf0baSzdh3fdN/tMp61ubx0SInthOgTyGN5qXv6is2gjXnqlmsgErj5qb/8nR4cjnzW8xz41wJ9LUXDJYoWM/Dz22vA==",
+    "version": "6.0.0",
+    "url": "releases/web-6.0.0.html",
+    "size": 1004635,
+    "min": 44,
+    "sha256": "2bf9dae32b3f6789a7714d8235cca23639b90cc8410ad19e2ee9e061ca0e3754",
+    "sig": "lOr9TnvXVukU9b4yqFtqr2yAw5mpMK30Mk4heexwNiK6lwjZCZeJ9CgwYYR6yM7zNJc7tZWlZYmcQQgAeOMaKE2DwfOq3YnRUeTCDXZh4Lm/ESIXdwksPYUqZPu9yJfweHn675DU/f3O3d+Rshzfxi+VI/3Mlr9R0Z5G7MQ024YthTUXRmfjy7048ll/SMbQz/FYcjslbDCJNkuHM1qVcQK+pZAxxNjc8Zvik1pnqbilyKpSMqF512aD09z0MiQs9JUn2xxdohtu5Y15zOJVuLPGMwt0vq6ZKYgAZIVaISN0VYKUGqVIwtMWGJhITLX4A+rhpgGZzPHy+MbVImd0wA==",
     "pcMin": "4.0.0"
   }
 }

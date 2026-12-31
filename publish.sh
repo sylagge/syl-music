@@ -41,7 +41,7 @@ json.dump(j,open("update.json","w"),ensure_ascii=False,indent=2)
 PY
 else
  # las pantallas nuevas necesitan como mínimo la parte Android que hay ahora mismo en el repositorio
- MIN=$(grep -o 'versionCode="[0-9]*"' android/AndroidManifest.xml | grep -o '[0-9]*')
+ MIN=${MIN:-$(grep -o 'versionCode="[0-9]*"' android/AndroidManifest.xml | grep -o '[0-9]*')}
  F="releases/web-$V.html"; cp web/index.html "$F"
  SHA=$(sha256sum "$F" | cut -d' ' -f1)
  T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
