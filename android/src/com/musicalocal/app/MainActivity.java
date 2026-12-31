@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
     Updater updater;
     Ota ota;
     Extras extras;
+    final PcRemote pc = new PcRemote(this);
     final Handler ui = new Handler(Looper.getMainLooper());
     final ArtCache artCache = new ArtCache();
 
@@ -389,7 +390,11 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) { return pc.key(e) || super.dispatchKeyEvent(e); }
+
+    @Override
     public void onBackPressed() {
+        if (pc.on()) { pc.close(); return; }
         web.evaluateJavascript("window.nativeBack?nativeBack():false", v -> {
             if (!"true".equals(v)) moveTaskToBack(true);
         });
@@ -418,6 +423,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         try { if (noisy != null) unregisterReceiver(noisy); } catch (Exception ignored) { }
         try { if (screenRx != null) unregisterReceiver(screenRx); } catch (Exception ignored) { }
+        pc.close();
         if (share != null) { share.stop(); share = null; }
         if (dlna != null) { dlna.stop(); dlna = null; }
         if (instance == this) instance = null;

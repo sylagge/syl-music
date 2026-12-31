@@ -1,7 +1,7 @@
 {
-  "version": "6.0.0",
-  "notes": "- Bajo natural: el Epicenter se hizo de nuevo y ya no fabrica sonido, solo sube el bajo que grabó el artista\n- FX: Slowed + reverb, Nightcore, Bajo el agua, Estadio, Robot, Eco y más, con botones para tocar en vivo\n- Luces, láser, chispas y fuegos artificiales al ritmo de la música\n- Sonido ordenado en cuatro secciones\n- Se quitó Salida Dual\n- Arreglos en pantallas chicas y en horizontal",
-  "apk": "releases/Musica-5.1.0.apk",
+  "version": "6.1.0",
+  "notes": "- Controla la música de tu PC desde Musyl: la encuentra sola en tu Wi-Fi, sin cámara ni navegador\n- Los botones de volumen del teléfono mueven el volumen de la computadora\n- Necesita Musyl 6.1 en la PC, con Control remoto encendido\n- Se quitó por completo Salida Dual",
+  "apk": "releases/Musica-6.1.0.apk",
   "size": 697705,
   "pc": {
     "version": "6.1.0",
